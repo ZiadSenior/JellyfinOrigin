@@ -1,0 +1,33 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
+  "packages": [
+    {
+      "id": "tv.jellyfinorigin.app",
+      "title": "Jellyfin Origin",
+      "iconUri": "https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/pkg/largeIcon.png",
+      "pool": "main",
+      "manifestUrl": "https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/api/apps/tv.jellyfinorigin.app/manifest.json",
+      "shortDescription": "A native Jellyfin client for LG webOS, written in C. Unofficial.",
+      "fullDescriptionUrl": "apps/tv.jellyfinorigin.app/full_description.html",
+      "manifest": {
+        "id": "tv.jellyfinorigin.app",
+        "version": "0.2.0",
+        "type": "native",
+        "title": "Jellyfin Origin",
+        "appDescription": "A native Jellyfin client for LG webOS, written in C. Unofficial.",
+        "iconUri": "https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/pkg/largeIcon.png",
+        "sourceUrl": "https://github.com/ZiadSenior/JellyfinOrigin",
+        "rootRequired": false,
+        "ipkUrl": "https://github.com/ZiadSenior/JellyfinOrigin/releases/download/v0.2.0/tv.jellyfinorigin.app_0.2.0_arm.ipk",
+        "ipkHash": {
+          "sha256": "52ee4f3553db31bda336f7dd5c01fe7fd13d04b07c3aeed174ceefa46d50431d"
+        }
+      }
+    }
+  ]
+}

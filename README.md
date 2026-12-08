@@ -25,10 +25,15 @@
 
 ## Install
 
-Download the latest `.ipk` from [Releases](https://github.com/ZiadSenior/JellyfinOrigin/releases) and install it onto your LG webOS TV (webOS 3+ ARMv7, tested on webOS 4.4.0) using any of:
-- **webOS Dev Manager**
-- **Homebrew Channel**
-- **Glasshouse**
+### Option 1: Homebrew Channel / Glasshouse Repository (recommended)
+Add this repository URL in **Homebrew Channel** or **Glasshouse**:
+
+```text
+https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/apps.json
+```
+
+### Option 2: Manual `.ipk` Install
+Download the latest `.ipk` from [Releases](https://github.com/ZiadSenior/JellyfinOrigin/releases) and install it onto your LG webOS TV (webOS 3+ ARMv7, tested on webOS 4.4.0) using **webOS Dev Manager**, **Homebrew Channel**, or **Glasshouse**.
 
 ## Building from Source (Windows)
 
