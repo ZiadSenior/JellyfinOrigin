@@ -1673,6 +1673,9 @@ typedef struct {
   char msId[128];
   char playSessionId[128];
   char playMethod[32];
+  char container[24];
+  char vcodec[32];
+  double bitrate;
   SubEntry *subs;
   int nsubs;
   JfAudioTrack audio[16];
@@ -2442,7 +2445,8 @@ static unsigned streamTok;
 static cJSON *build_webos_device_profile(int forceTranscode);
 
 static void record_stream_meta(const char *url, const char *msId, const char *sessId,
-                               const char *method, const SubEntry *subs, int nsubs,
+                               const char *method, const char *container, const char *vcodec, double bitrate,
+                               const SubEntry *subs, int nsubs,
                                const JfAudioTrack *audio, int naudio, int curAudioIdx) {
   StreamMeta *sm = &streamMetas[streamMetaAt++ % PSESS_MAX];
   free(sm->subs);
@@ -2451,6 +2455,9 @@ static void record_stream_meta(const char *url, const char *msId, const char *se
   copy_str(sm->msId, sizeof sm->msId, msId);
   copy_str(sm->playSessionId, sizeof sm->playSessionId, sessId);
   copy_str(sm->playMethod, sizeof sm->playMethod, method);
+  copy_str(sm->container, sizeof sm->container, container);
+  copy_str(sm->vcodec, sizeof sm->vcodec, vcodec);
+  sm->bitrate = bitrate;
   if (subs && nsubs > 0) {
     sm->subs = malloc((size_t)nsubs * sizeof *sm->subs);
     if (sm->subs) {
@@ -2464,6 +2471,18 @@ static void record_stream_meta(const char *url, const char *msId, const char *se
     sm->naudio = n;
   }
   sm->curAudioIdx = curAudioIdx;
+}
+
+int jf_stream_play_info(const char *streamUrl, JfPlayInfo *out) {
+  if (!out) return 0;
+  memset(out, 0, sizeof *out);
+  const StreamMeta *sm = find_stream_meta(streamUrl);
+  if (!sm) return 0;
+  copy_str(out->playMethod, sizeof out->playMethod, sm->playMethod);
+  copy_str(out->container, sizeof out->container, sm->container);
+  copy_str(out->vcodec, sizeof out->vcodec, sm->vcodec);
+  out->bitrate = sm->bitrate;
+  return 1;
 }
 
 int jf_stream_audio_tracks(const char *streamUrl, JfAudioTrack *out, int max, int *curIdx) {
@@ -2498,10 +2517,13 @@ int jf_hls_switch_audio(const char *hlsUrl, int audioStreamIndex, char *outUrl, 
   }
 
   /* Copy sm fields before calling record_stream_meta in case the ring buffer overwrites sm */
-  char msId[128], sessId[128], method[32];
+  char msId[128], sessId[128], method[32], container[24], vcodec[32];
   copy_str(msId, sizeof msId, sm->msId);
   copy_str(sessId, sizeof sessId, sm->playSessionId);
   copy_str(method, sizeof method, sm->playMethod);
+  copy_str(container, sizeof container, sm->container);
+  copy_str(vcodec, sizeof vcodec, sm->vcodec);
+  double bitrate = sm->bitrate;
   JfAudioTrack audio[16];
   int naudio = sm->naudio;
   if (naudio > 0) memcpy(audio, sm->audio, (size_t)naudio * sizeof audio[0]);
@@ -2512,7 +2534,7 @@ int jf_hls_switch_audio(const char *hlsUrl, int audioStreamIndex, char *outUrl, 
     if (subs) memcpy(subs, sm->subs, (size_t)nsubs * sizeof *subs);
     else nsubs = 0;
   }
-  record_stream_meta(outUrl, msId, sessId, method, subs, nsubs, audio, naudio, audioStreamIndex);
+  record_stream_meta(outUrl, msId, sessId, method, container, vcodec, bitrate, subs, nsubs, audio, naudio, audioStreamIndex);
   free(subs);
   return 1;
 }
@@ -2649,7 +2671,9 @@ static void append_jf_hls_stream(Stream **items, int *count, int *cap,
            remux ? "HLS (no re-encode)" : "HLS Transcode");
   s->nsubs = nsubs;
   int curAud = parse_hls_audio_idx(s->url, auds, nauds);
-  record_stream_meta(s->url, msId, sessId, remux ? "DirectStream" : "Transcode", subs, nsubs, auds, nauds, curAud);
+  record_stream_meta(s->url, msId, sessId, remux ? "DirectStream" : "Transcode",
+                     "ts (HLS)", vcodec, js_num(ms, "Bitrate", 0),
+                     subs, nsubs, auds, nauds, curAud);
 }
 
 static void finish_stream_req(JfStreamReq *r) {
@@ -2750,7 +2774,9 @@ static void on_jf_playback_info(int st, const unsigned char *b, size_t n, void *
           if (cont[0]) snprintf(s->filename, sizeof s->filename, "%s.%s", msName[0] ? msName : "video", cont);
           s->size = sz;
           s->nsubs = nsubs;
-          record_stream_meta(s->url, msId, sessId, "DirectPlay", subs, nsubs, auds, nauds, -1);
+          record_stream_meta(s->url, msId, sessId, "DirectPlay",
+                             cont, vcodec, js_num(ms, "Bitrate", 0),
+                             subs, nsubs, auds, nauds, -1);
         }
         if (!transUrl[0]) needHls = 1;
       }

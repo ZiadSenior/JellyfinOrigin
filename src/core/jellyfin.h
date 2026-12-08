@@ -41,6 +41,14 @@ typedef struct {
 int jf_stream_audio_tracks(const char *streamUrl, JfAudioTrack *out, int max, int *curIdx);
 int jf_hls_switch_audio(const char *hlsUrl, int audioStreamIndex, char *outUrl, size_t cap);
 
+typedef struct {
+  char playMethod[32];
+  char container[24];
+  char vcodec[32];
+  double bitrate;
+} JfPlayInfo;
+int jf_stream_play_info(const char *streamUrl, JfPlayInfo *out);
+
 const char *jf_device_id(void);
 void jf_ws_pump(void);
 void jf_ws_stop(void);

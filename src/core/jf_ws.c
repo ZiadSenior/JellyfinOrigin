@@ -391,7 +391,7 @@ static int ws_connect(WsConn *c, const char *server, const char *token, const ch
   int rn = snprintf(req, sizeof req,
                     "GET %s/socket?api_key=%s&deviceId=%s HTTP/1.1\r\n"
                     "Host: %s%s%s\r\n"
-                    "Authorization: MediaBrowser Client=\"Jellyfin Origin\", Device=\"LG webOS TV\", DeviceId=\"%s\", Version=\"0.2.1\", Token=\"%s\"\r\n"
+                    "Authorization: MediaBrowser Client=\"Jellyfin Origin\", Device=\"LG webOS TV\", DeviceId=\"%s\", Version=\"0.2.2\", Token=\"%s\"\r\n"
                     "X-Emby-Token: %s\r\n"
                     "Upgrade: websocket\r\n"
                     "Connection: Upgrade\r\n"

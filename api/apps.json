@@ -16,16 +16,16 @@
       "fullDescriptionUrl": "apps/tv.jellyfinorigin.app/full_description.html",
       "manifest": {
         "id": "tv.jellyfinorigin.app",
-        "version": "0.2.1",
+        "version": "0.2.2",
         "type": "native",
         "title": "Jellyfin Origin",
         "appDescription": "A native Jellyfin client for LG webOS, written in C. Unofficial.",
         "iconUri": "https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/pkg/largeIcon.png",
         "sourceUrl": "https://github.com/ZiadSenior/JellyfinOrigin",
         "rootRequired": false,
-        "ipkUrl": "https://github.com/ZiadSenior/JellyfinOrigin/releases/download/v0.2.1/tv.jellyfinorigin.app_0.2.1_arm.ipk",
+        "ipkUrl": "https://github.com/ZiadSenior/JellyfinOrigin/releases/download/v0.2.2/tv.jellyfinorigin.app_0.2.2_arm.ipk",
         "ipkHash": {
-          "sha256": "9a07bb7f2f89a41293bd98767a18b267a17a7430d8d60fe614b53c3020830e47"
+          "sha256": "c24f0770fd2b300775f0c315fd29f5ab96f92457284cd4854c44ca85b5f8d661"
         }
       }
     }

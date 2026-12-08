@@ -148,6 +148,7 @@ static struct {
   /* next episode from the closest source */
   int nextTried; struct { unsigned tok; int done, has; double bs, until; char vid[SB_VID], info[700], url[SB_URL_MAX], addon[96], binge[96]; Stream best; } nx;
   int ended; double endGoAt; double metaRetryAt; int wrong; /* 1: what plays is not the file this place was kept in (wrong_file), -1: it is, 0: not known yet */
+  int showStats; /* Playback Info overlay toggled from the player button bar */
   /* the paused screensaver, the file size, the picture size */
   double liveT0, steadyAt; /* the first frame came / playing steadily since */ double vidAt; /* the stream asked for (a channel with no picture 12 s on: its next stream) */
   int ssOn; double ssAt, ssCheckAt, lastAct; double size; char sizeTxt[24]; unsigned sizeTok; int httpSt, sizeAns, canNext; double errAt; int lastVw, lastVh; double aspRefreshAt;
@@ -1349,6 +1350,7 @@ static void build_btns(void) {
   if (!P.isTrailer) B("aud", "p_aud", T("Audio"), 0);
   if (!P.isTrailer && !live_title()) B("spd", "", T("Speed"), 0); /* (its face: the speed, as a number) */
   const char *am = !strcmp(P.aspect, "fill") ? "Fill the screen" : !strcmp(P.aspect, "zoom") ? "Zoom" : "Original"; B("asp", "p_asp", T(am), 0);
+  if (!P.isTrailer) B("nfo", "info", T("Playback info"), 0);
   #undef B
   P.nbtn = i; if (P.bIdx >= i) P.bIdx = 0; if (fid) for (int k = 0; k < i; k++) if (!strcmp(P.btns[k].id, fid)) P.bIdx = k;
   for (int k = 0; k < i; k++) { P.btns[k].lw = P.btns[k].lb[0] ? text_width(P.btns[k].lb, 24, 700, 0) + 22 : 0; P.btns[k].w = P.btns[k].big ? 94 : 78; }
@@ -2093,6 +2095,7 @@ static struct { float y, h, ux, uw, dx, dw, ox, ow; } PZ; /* the card's parts, f
 static void hub_from_player(void) { close_tray(); P.osd = 0; P.mode = 6; hub_open(1, P.id); } /* the live hub over the channel playing (mode 6) */
 static void act(const char *id) {
   if (!strcmp(id, "pp")) toggle(); else if (!strcmp(id, "beg")) from_start(); else if (!strcmp(id, "asp")) next_aspect(); else if (!strcmp(id, "spd")) next_speed(); else if (!strcmp(id, "nxt")) next_auto(); else if (!strcmp(id, "cc")) cc_toggle();
+  else if (!strcmp(id, "nfo")) { P.showStats = !P.showStats; sound_play(SND_TOGGLE); }
   else if (!strcmp(id, "chn")) { hub_from_player(); return; }
   else open_tray(!strcmp(id, "eps") ? 1 : !strcmp(id, "src") ? 2 : !strcmp(id, "aud") ? 3 : 4);
   arm_hide();
@@ -3252,8 +3255,8 @@ typedef struct { int has; double s, e; } PSeg;
 typedef struct { float a, dy; double d, t, be; int f, sk, lv, chs, nchap, kc; const PChap *chap; int skipsOk; PSeg seg[3]; /* a, dy: its showing and rise; be: buffered to; f: focused; sk: a seek on; chs: chapters shown (kc: the one at t) */
   float knA, hvA, hvP; int hvPic; float skA, skS, stripK; const char *seekTxt; int seekDir; const char *chapNm; double chapAt; const char *netTxt; } BarV; /* the knob; the pointer's bubble (hvPic: its picture over it); the seek pill, its chapter's name and when that changed; live network speed */
 static void prev_pic(double t, float cx, float bottom, float a);
-static const char *net_speed_sample(void) {
-  if (!strcmp(store_get("showNetSpeed", "true"), "false")) return "";
+static const char *net_speed_read(int ignoreSetting) {
+  if (!ignoreSetting && !strcmp(store_get("showNetSpeed", "true"), "false")) return "";
   static char netSpd[32];
   static unsigned long long prevRx;
   static double lastAt;
@@ -3293,6 +3296,103 @@ static const char *net_speed_sample(void) {
     }
   }
   return netSpd;
+}
+static const char *net_speed_sample(void) { return net_speed_read(0); }
+
+static void draw_play_stats(void) {
+  if (!P.showStats || !P.open || !P.started || P.closing) return;
+  static char rows[10][2][128];
+  static int nrows;
+  static double refAt;
+  double now = now_();
+  if (!nrows || now - refAt >= 0.5) {
+    refAt = now;
+    nrows = 0;
+    #define ADD_STAT(K, ...) do { if (nrows < 10) { snprintf(rows[nrows][0], 128, "%s", K); snprintf(rows[nrows][1], 128, __VA_ARGS__); nrows++; } } while (0)
+
+    JfPlayInfo pi;
+    int hasPi = jf_stream_play_info(P.url, &pi);
+    const char *pm = hasPi && pi.playMethod[0]
+      ? (!strcmp(pi.playMethod, "DirectStream") ? "Remux (HLS)" : !strcmp(pi.playMethod, "Transcode") ? "Transcode (HLS)" : "Direct Play")
+      : (P.isHls ? "HLS" : "Direct Play");
+    ADD_STAT("Play Method", "%s", pm);
+
+    if (hasPi && pi.container[0]) ADD_STAT("Container", "%s", pi.container);
+    else if (P.isHls) ADD_STAT("Container", "ts (HLS)");
+
+    char hdr[32] = "";
+    video_hdr(hdr, sizeof hdr);
+    double fps = video_fps();
+    char fpsTxt[24] = "", vcTxt[40] = "", hdrTxt[40] = "";
+    if (hasPi && pi.vcodec[0]) snprintf(vcTxt, sizeof vcTxt, " · %s", pi.vcodec);
+    if (fps > 0) snprintf(fpsTxt, sizeof fpsTxt, " · %.3g fps", fps);
+    if (hdr[0] && strcmp(hdr, "none")) snprintf(hdrTxt, sizeof hdrTxt, " · %s", hdr);
+    ADD_STAT("Video", "%dx%d%s%s%s", video_width(), video_height(), vcTxt, fpsTxt, hdrTxt);
+
+    if (P.isHls && !strcmp(P.st.addon, "Jellyfin")) {
+      JfAudioTrack jfa[16]; int curJf = -1, nj = jf_stream_audio_tracks(P.url, jfa, 16, &curJf);
+      const JfAudioTrack *sel = NULL;
+      for (int i = 0; i < nj; i++) if (jfa[i].idx == curJf) { sel = &jfa[i]; break; }
+      if (sel) {
+        const char *ln = lang_name(sel->lang);
+        ADD_STAT("Audio", "%s%s%s%s", sel->codec[0] ? sel->codec : "Unknown",
+                 sel->channels == 6 ? " 5.1" : sel->channels == 8 ? " 7.1" : sel->channels == 2 ? " 2.0" : "",
+                 (*ln || sel->lang[0]) ? " · " : "",
+                 *ln ? ln : sel->lang);
+      }
+    } else {
+      VidTrack ts[16]; int na = aud_list(ts, 16); int cur = P.curAud >= 0 ? P.curAud : video_audio_current();
+      const VidTrack *sel = NULL;
+      for (int i = 0; i < na; i++) if (ts[i].idx == cur) { sel = &ts[i]; break; }
+      if (sel) {
+        char ab[32]; aud_label(sel, ab, sizeof ab);
+        const char *ln = lang_name(sel->lang);
+        ADD_STAT("Audio", "%s%s%s", ab[0] ? ab : "Unknown", (*ln || sel->lang[0]) ? " · " : "",
+                 *ln ? ln : sel->lang);
+      }
+    }
+
+    if (!strcmp(P.curSub, "off")) {
+      ADD_STAT("Subtitles", "Off");
+    } else if (asssubs_on()) {
+      ADD_STAT("Subtitles", "ASS (libass)");
+    } else if (!strncmp(P.curSub, "emb:", 4)) {
+      int n = atoi(P.curSub + 4), k = -1;
+      for (int i = 0; i < P.nEmb; i++) if (P.emb[i].idx == n) { k = i; break; }
+      ADD_STAT("Subtitles", "%s%s%s", k >= 0 && P.emb[k].lang[0] ? P.emb[k].lang : "Embedded",
+               (k >= 0 && k < 16 && embTag[k][0]) ? " · " : "",
+               (k >= 0 && k < 16 && embTag[k][0]) ? embTag[k] : "");
+    } else {
+      ADD_STAT("Subtitles", "%s", P.pick.lang[0] ? P.pick.lang : "External");
+    }
+
+    double br = hasPi && pi.bitrate > 0 ? pi.bitrate : (P.st.size > 0 && dur() > 0 ? P.st.size * 8.0 / dur() : 0);
+    if (br > 0) ADD_STAT("Bitrate", "%.1f Mbps", br / 1e6);
+
+    const char *ns = net_speed_read(1);
+    if (ns && ns[0]) ADD_STAT("Network", "%s", ns);
+
+    double t = video_time(), d = dur(), buf = video_buffered_end() - t;
+    ADD_STAT("Buffer", "+%.1f s", buf > 0 ? buf : 0.0);
+
+    const char *vs = paused() ? "Paused" : video_state() == VID_BUFFERING ? "Buffering" : video_state() == VID_PLAYING ? "Playing" : "Loading";
+    char pt[16], dt2[16]; fmt_time(t, pt, sizeof pt); fmt_time(d, dt2, sizeof dt2);
+    ADD_STAT("State", "%s · %s / %s (%g\xc3\x97)", vs, pt, dt2, plRate);
+    #undef ADD_STAT
+  }
+
+  float x = 48, y = 48 + (P.p2pA.v > 0.01f || P.srcA.v > 0.01f ? 58.0f : 0.0f);
+  float w = 620, pad = 20, lh = 32, h = pad * 2 + 40 + nrows * lh;
+  gfx_shadow(x, y + 10, w, h, 16, 28, BLACK_A(140));
+  gfx_rrect(x, y, w, h, 16, RGBA(14, 13, 22, 218));
+  gfx_ring(x, y, w, h, 16, 1, WHITE_A(34));
+  text_draw(T("Playback Info"), x + pad, y + pad, 24, 800, ACC2, 0, w - pad * 2, ALIGN_LEFT);
+  float ry = y + pad + 38;
+  for (int i = 0; i < nrows; i++) {
+    text_draw(rows[i][0], x + pad, ry, 20, 600, WHITE_A(155), 0, 145, ALIGN_LEFT);
+    text_draw(rows[i][1], x + pad + 150, ry, 20, 600, WHITE_A(245), 0, w - pad * 2 - 150, ALIGN_LEFT);
+    ry += lh;
+  }
 }
 static void bar_draw(const BarV *b) {
   float W = SB_W, H = SB_H, bx = 72, rowTop = H - 54 - 94, L25 = text_line_height(25), barTop = rowTop - 30 - L25, trkC = barTop + L25 / 2;
@@ -3345,6 +3445,7 @@ static void draw_osd(void) {
   if (P.dimT.v > 0.001f) { gfx_opacity_push(P.dimT.v); gfx_rrect_v(0, 0, W, 240, 0, BLACK_A(140), BLACK_A(0)); gfx_opacity_pop(); }
   if (P.vig.v > 0.001f) gfx_alpha_tex(vigTex, 0, 0, W, H, BLACK_A((int)(255 * P.vig.v)));
   draw_subs();
+  draw_play_stats();
   /* buffering: a quarter of the ring turning */
   if (P.bufA.v > 0.001f) { gfx_opacity_push(P.bufA.v); float cx = W / 2, cy = H / 2 - 62 + 40; gfx_ring(cx - 40, cy - 40, 80, 80, 40, 5, WHITE_A(36));
     float ph = clock_ph(0.9) * 6.2832f; for (int i = 0; i <= 20; i++) { float an = ph - 2.356f + 1.5708f * i / 20; gfx_circle(cx + cosf(an) * 37.5f, cy + sinf(an) * 37.5f, 2.5f, ACC2); }
