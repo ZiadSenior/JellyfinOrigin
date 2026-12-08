@@ -1900,6 +1900,53 @@ void lib_set_progress(const char *id, const Item *it, const char *vid, double to
   }
 }
 
+void jf_reset_progress(const char *id, const char *vid) {
+  if (!id || !*id) return;
+  cJSON *l = lib_get(id);
+  if (l) {
+    cJSON *s = cJSON_GetObjectItemCaseSensitive(l, "state");
+    if (s) {
+      set_num(s, "timeOffset", 0);
+      set_num(s, "duration", 0);
+      set_str(s, "video_id", "");
+    }
+    lib_save(l);
+    store_flush();
+  }
+
+  const char *targetId = (vid && *vid) ? vid : id;
+  for (int i = 0; i < META_CAP; i++) {
+    cJSON *m = metaMem[i].meta;
+    if (!m) continue;
+    if (!strcmp(js_str(m, "id", ""), id)) set_num(m, "_jfPosTicks", 0);
+    const cJSON *v;
+    cJSON_ArrayForEach(v, js_arr(m, "videos")) {
+      if (!strcmp(js_str(v, "id", ""), targetId)) {
+        set_num((cJSON *)v, "_jfPosTicks", 0);
+      }
+    }
+  }
+
+  const char *srv = jf_server_url();
+  const char *uid = sb_user_id();
+  if (!srv[0] || !uid[0] || !sb_auth_key()) return;
+
+  char url[512], hdr[512];
+  jf_auth_header(hdr, sizeof hdr);
+  snprintf(url, sizeof url, "%s/UserItems/%s/UserData?userId=%s", srv, targetId, uid);
+  net_post_hdr_t(url, "{\"PlaybackPositionTicks\":0}", "application/json", hdr, 8000, NULL, NULL);
+
+  snprintf(url, sizeof url, "%s/Sessions/Playing/Stopped", srv);
+  cJSON *o = cJSON_CreateObject();
+  cJSON_AddStringToObject(o, "ItemId", targetId);
+  cJSON_AddStringToObject(o, "MediaSourceId", targetId);
+  cJSON_AddNumberToObject(o, "PositionTicks", 0);
+  char *body = cJSON_PrintUnformatted(o);
+  cJSON_Delete(o);
+  net_post_hdr_t(url, body, "application/json", hdr, 8000, NULL, NULL);
+  free(body);
+}
+
 /* Watched state helpers (driven by Jellyfin _jfPlayed + local lib state) */
 static int cmp_vid_key(const void *a, const void *b) {
   const double *x = a, *y = b;

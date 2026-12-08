@@ -21,6 +21,7 @@ void jf_report_play_start(const char *vid, const char *streamUrl);
 void jf_report_play_paused(int paused);
 void jf_report_play_stopped(const char *vid, double posMs);
 void jf_report_play_stopped_sync(void);
+void jf_reset_progress(const char *id, const char *vid);
 
 void jf_account_save(const char *profId, const char *server, const char *token, const char *uid, const char *uname);
 void jf_account_delete(const char *profId);

@@ -19,6 +19,7 @@ void   video_pause(void);
 void   video_set_rate(float rate);
 int    video_rate_refused(void);              /* 1 once after the platform refused the speed asked (it plays at 1x again) */           /* the playback speed (0.5-2, 1 normal): kept over loads until set again; the sound keeps its pitch where the platform can */
 void   video_seek(double sec);
+int    video_seek_failed(void);
 double video_time(void);
 double video_duration(void);                 /* 0 while unknown */
 double video_buffered_end(void);             /* seconds buffered ahead (absolute position) */

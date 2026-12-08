@@ -78,7 +78,8 @@ static void plane_no_crop(void) { pthread_mutex_lock(&planeMu); noCrop = 1; crop
 static int surfW = 1920, surfH = 1080;
 /* the main thread's own (seek debounce, recovery) */
 static int seekWait; static Uint32 seekWaitAt; /* a seek sent, its seekDone not yet seen */
-static double seekTarget = -1; static Uint32 seekAt; static int seekRefusedTries; static Uint32 seekRetryAt;
+static double seekTarget = -1, seekSentPos = -1; static Uint32 seekAt; static int seekRefusedTries; static Uint32 seekRetryAt;
+static volatile int seekFailed;
 static struct { int on; double at; int aud, txt, pause; } resume; /* pause: paused again once loaded (a film that died behind another app, paused: #69) */
 extern int app_behind(void); /* core/away.c */
 
@@ -292,13 +293,17 @@ static bool on_event(LSHandle *h, LSMessage *m, void *ctx) {
     double code = num_of(p, "\"errorCode\":"); char txt[96]; str_in(p, NULL, "\"errorText\":\"", txt, sizeof txt);
     if (code == 200) S.audioUnsup = 1;                                        /* the picture goes on without this audio */
     else if (strstr(p, "is not running")) S.died = 1;                         /* the pipeline died: loaded again by video_pump */
-    else if (strstr(p, "seek Failure") || code == 108 || code == 107) { if (seekRefusedTries < 3) { seekRefusedTries++; seekRetryAt = SDL_GetTicks() + 800u * seekRefusedTries; } }
+    else if (strstr(p, "seek Failure") || code == 108 || code == 107) { if (seekRefusedTries < 3) { seekRefusedTries++; seekRetryAt = SDL_GetTicks() + 800u * seekRefusedTries; } else { seekFailed = 1; seekWait = 0; seekSentPos = -1; } }
     else if (code != 0) { size_t l = S.error ? strlen(S.err) : 0; if (l < sizeof S.err - 8) snprintf(S.err + l, sizeof S.err - l, "%s%.0f %s", l ? "; " : "", code, txt); S.error = 1; S.playing = 0; S.st = VID_ERROR; } /* every code of the failure ("202 Media Not Found; 100 Playing error; 203 ..."): the player reads the reason from them */
   }
   { double v = num_of(p, "\"currentTime\":"); int wait = seekWait && SDL_GetTicks() - seekWaitAt < 8000; /* (a seek on its way: the old place may still be reported) */
     if (v >= 0 && seekTarget < 0 && !wait) { v /= 1000.0;
       if (hold && S.st != VID_BUFFERING && lastCT >= 0 && v - lastCT > 0.05 && v - lastCT < 2) hold = 0; /* the picture runs again (moving on as playback does, not a jump) */
       if (timed.on) v += timed.off;
+      if (seekSentPos >= 0) {
+        if (S.st == VID_PLAYING && fabs(v - seekSentPos) > 15.0) seekFailed = 1;
+        seekWait = 0; seekSentPos = -1;
+      }
       lastCT = v; S.pos = v; posAt = SDL_GetTicks() / 1000.0; } }
   { double v = num_of(p, "\"duration\":"); if (timed.on) S.dur = timed.dur; else if (v > 0) S.dur = v / 1000.0; }
   pthread_mutex_unlock(&mu);
@@ -395,7 +400,7 @@ int video_init(const char *ignored) {
 }
 static void stop_session(void) {
   pthread_mutex_lock(&mu); char mid[64]; snprintf(mid, sizeof mid, "%s", S.mediaId); session++; memset(&S, 0, sizeof S); S.st = VID_IDLE; S.curTxt = -1; pthread_mutex_unlock(&mu);
-  seekTarget = -1; seekRefusedTries = 0; seekRetryAt = 0; seekWait = 0; hold = 0; lastCT = -1;
+  seekTarget = -1; seekSentPos = -1; seekFailed = 0; seekRefusedTries = 0; seekRetryAt = 0; seekWait = 0; hold = 0; lastCT = -1;
   if (mid[0]) { char b[128]; snprintf(b, sizeof b, "{\"mediaId\":\"%s\"}", mid); call("unload", b, NULL, NULL); }
 }
 void video_unload(void) { resume.on = 0; resume.pause = 0; S.diedBehind = 0; timed.on = 0; url[0] = 0; stop_session(); }
@@ -454,7 +459,8 @@ static void seek_now(double sec) {
     pthread_mutex_lock(&mu); int aud = S.curAud, txt = S.curTxt; pthread_mutex_unlock(&mu);
     timed.off = sec; snprintf(url, sizeof url, "%s?t=%.3f", timed.base, sec); fprintf(stderr, "[video] the stream again from %.0f s\n", sec);
     resume.on = 1; resume.at = 0; resume.aud = aud; resume.txt = txt; start_load(); return; }
-  seekWait = 1; seekWaitAt = SDL_GetTicks(); char mid[64]; pthread_mutex_lock(&mu); snprintf(mid, sizeof mid, "%s", S.mediaId); pthread_mutex_unlock(&mu); if (!mid[0]) return; char b[160]; snprintf(b, sizeof b, "{\"mediaId\":\"%s\",\"position\":%d}", mid, (int)(sec * 1000)); call("seek", b, NULL, NULL); }
+  seekWait = 1; seekWaitAt = SDL_GetTicks(); seekSentPos = sec; seekFailed = 0; char mid[64]; pthread_mutex_lock(&mu); snprintf(mid, sizeof mid, "%s", S.mediaId); pthread_mutex_unlock(&mu); if (!mid[0]) return; char b[160]; snprintf(b, sizeof b, "{\"mediaId\":\"%s\",\"position\":%d}", mid, (int)(sec * 1000)); call("seek", b, NULL, NULL); }
+int video_seek_failed(void) { int r = seekFailed; seekFailed = 0; return r; }
 /* the TV reports the time only now and then (on some sets every few seconds): between reports it runs on with the
    clock while playing, and stands where it was when paused (a paused frame asked again lands on the right second), while
    buffering and from a seek until the picture moves again (a set that reports rarely: let go after 10 s of play) */

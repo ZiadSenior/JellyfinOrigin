@@ -2801,6 +2801,12 @@ void player_away(int behind) {
   awayHold = 1; if (!paused() && video_state() == VID_PLAYING) { pause_now(); fprintf(stderr, "[player] behind another app: paused at %.0f s\n", video_time()); } }
 void player_tick(float dt) {
   speed_tick(); taste_watch_tick(dt);
+  if (video_seek_failed()) {
+    if (!P.isHls && !strcmp(P.st.addon, "Jellyfin"))
+      toast(T("Seeking isn\xe2\x80\x99t supported on this Direct Play file \xe2\x80\x94 try Remux (HLS) in Sources"), 5000, "Jellyfin");
+    else
+      toast(T("Seeking isn\xe2\x80\x99t supported on this file"), 4000, NULL);
+  }
   if (awayHold && (!P.open || P.closing)) awayHold = 0;
   if (awayHold && video_state() == VID_PLAYING) { extern int app_behind(void); if (app_behind()) { pause_now(); fprintf(stderr, "[player] behind another app: held as it started\n"); } }
   status_tick(); pw_tick(); ps_tick(); if (getenv("SB_PREV_LOG")) sp_dev_log(); { static double npAt; if (now_() - npAt > 1) { npAt = now_(); np_tick(); } }
