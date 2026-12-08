@@ -3244,8 +3244,50 @@ static void cc_icon(float x, float y, float sz, uint32_t col, uint32_t gap) {
    the intro / recap / credits marks, the progress, the knob, the pointer's time and the seek pill */
 typedef struct { int has; double s, e; } PSeg;
 typedef struct { float a, dy; double d, t, be; int f, sk, lv, chs, nchap, kc; const PChap *chap; int skipsOk; PSeg seg[3]; /* a, dy: its showing and rise; be: buffered to; f: focused; sk: a seek on; chs: chapters shown (kc: the one at t) */
-  float knA, hvA, hvP; int hvPic; float skA, skS, stripK; const char *seekTxt; int seekDir; const char *chapNm; double chapAt; } BarV; /* the knob; the pointer's bubble (hvPic: its picture over it); the seek pill, its chapter's name and when that changed */
+  float knA, hvA, hvP; int hvPic; float skA, skS, stripK; const char *seekTxt; int seekDir; const char *chapNm; double chapAt; const char *netTxt; } BarV; /* the knob; the pointer's bubble (hvPic: its picture over it); the seek pill, its chapter's name and when that changed; live network speed */
 static void prev_pic(double t, float cx, float bottom, float a);
+static const char *net_speed_sample(void) {
+  if (!strcmp(store_get("showNetSpeed", "true"), "false")) return "";
+  static char netSpd[32];
+  static unsigned long long prevRx;
+  static double lastAt;
+  static int havePrev;
+  double now = now_();
+  if (!havePrev || now - lastAt >= 1.0) {
+    FILE *f = fopen("/proc/net/dev", "r");
+    unsigned long long rx = 0;
+    int gotAny = 0;
+    if (f) {
+      char line[512];
+      int ln = 0;
+      while (fgets(line, sizeof line, f)) {
+        if (++ln <= 2) continue;
+        char *col = strchr(line, ':');
+        if (!col) continue;
+        *col = 0;
+        char *ifn = line;
+        while (*ifn == ' ' || *ifn == '\t') ifn++;
+        if (!strcmp(ifn, "lo")) continue;
+        unsigned long long ifRx = 0;
+        if (sscanf(col + 1, "%llu", &ifRx) == 1) { rx += ifRx; gotAny = 1; }
+      }
+      fclose(f);
+    }
+    if (gotAny) {
+      double dt = now - lastAt;
+      double bps = (havePrev && rx >= prevRx && dt > 0.1) ? (double)(rx - prevRx) / dt : 0.0;
+      if (bps >= 1048576.0) snprintf(netSpd, sizeof netSpd, "%.1f MB/s", bps / 1048576.0);
+      else if (bps >= 1024.0) snprintf(netSpd, sizeof netSpd, "%.0f KB/s", bps / 1024.0);
+      else snprintf(netSpd, sizeof netSpd, "0.0 MB/s");
+      prevRx = rx;
+      lastAt = now;
+      havePrev = 1;
+    } else {
+      netSpd[0] = 0;
+    }
+  }
+  return netSpd;
+}
 static void bar_draw(const BarV *b) {
   float W = SB_W, H = SB_H, bx = 72, rowTop = H - 54 - 94, L25 = text_line_height(25), barTop = rowTop - 30 - L25, trkC = barTop + L25 / 2;
   { gfx_opacity_push(b->a); gfx_offset_push(0, b->dy); double d = b->d; double t = b->t; float p = d > 0 ? (float)(t / d) : 0; if (p < 0) p = 0; if (p > 1) p = 1;
@@ -3256,6 +3298,9 @@ static void bar_draw(const BarV *b) {
     if (lv) { const char *lt = T("LIVE"); float lw = text_width(lt, 22, 800, 1) + 44, lh = 10 + text_line_height(22), lx = W - bx - lw, ly = barTop + (L25 - lh) / 2;
       gfx_rrect(lx, ly, lw, lh, lh / 2, RGB(0xe0, 0x2b, 0x2b)); gfx_circle(lx + 16, ly + lh / 2, 4.5f, WHITE_A(255)); text_draw(lt, lx + 28, ly + 5, 22, 800, WHITE_A(255), 1, 0, ALIGN_LEFT); }
     else text_draw(c2, W - bx, barTop, 25, 600, WHITE_A(184), 0, 0, ALIGN_RIGHT);
+    if (b->netTxt && b->netTxt[0]) {
+      txt_sh(b->netTxt, W - bx, barTop - text_line_height(22) - 10, 22, 600, WHITE_A(184), 0, 0, ALIGN_RIGHT, 128);
+    }
     int chs = b->chs && !lv, nseg = chs ? b->nchap : 1, kc = chs ? b->kc : 0;
     for (int sg = 0; sg < nseg; sg++) { /* chapters: the line in pieces, a small gap at each start; the piece being seeked through a little brighter */
       float s0 = sg && chs ? tx + tw * (float)(b->chap[sg].s / d) + 2 : tx - 1, s1 = chs && sg + 1 < nseg ? tx + tw * (float)(b->chap[sg + 1].s / d) - 2 : tx + tw + 1; if (s1 - s0 < 1) continue;
@@ -3378,7 +3423,7 @@ static void draw_osd(void) {
     gfx_offset_pop(); gfx_opacity_pop(); }
   else if (P.barA.v > 0.001f) { BarV b; memset(&b, 0, sizeof b); b.a = P.barA.v; b.dy = P.barY.v; b.d = dur(); b.t = P.seekT >= 0 ? P.seekT : video_time(); b.be = b.d > 0 ? video_buffered_end() : 0; b.f = P.mode == 1 && P.row == 1; b.sk = P.skOn; b.lv = live_bcast();
     b.chs = chapters_on() && !b.lv; b.nchap = P.nchap; b.chap = P.chap; b.kc = b.chs ? chap_at(b.t) : 0; b.skipsOk = P.skipsOk; b.seg[0] = (PSeg){ P.intro.has, P.intro.s, P.intro.e }; b.seg[1] = (PSeg){ P.recap.has, P.recap.s, P.recap.e }; b.seg[2] = (PSeg){ P.outro.has, P.outro.s, P.outro.e };
-    b.knA = P.knA.v; b.hvA = P.hvA.v; b.hvP = P.hvP; b.hvPic = P.seekT < 0; b.skA = P.skA.v; b.skS = P.skS.v; b.stripK = seekK.v; b.seekTxt = P.seekTxt; b.seekDir = P.seekDir; char cb[64];
+    b.knA = P.knA.v; b.hvA = P.hvA.v; b.hvP = P.hvP; b.hvPic = P.seekT < 0; b.skA = P.skA.v; b.skS = P.skS.v; b.stripK = seekK.v; b.seekTxt = P.seekTxt; b.seekDir = P.seekDir; b.netTxt = net_speed_sample(); char cb[64];
     if (b.chs && b.skA > 0.001f && P.seekTxt[0]) { if (b.kc != P.chLast) { P.chLast = b.kc; P.chAt = now_(); } b.chapNm = chap_name(b.kc, cb, sizeof cb); b.chapAt = P.chAt; } /* the chapter, faint, over the time */
     bar_draw(&b); } /* (the bar itself: bar_draw, above) */
   /* the buttons: one accent pill slides under the focused one and its name fades in */

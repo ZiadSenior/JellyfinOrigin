@@ -147,6 +147,7 @@ static int jf_opts(void) {
   jfS[n].info = 1; jfS[n].raw = 1; n++;
   set_s(&jfS[n++], "jfMaxBitrate", "Max streaming bitrate", "Limit network bitrate (triggers HLS transcode above this)", JF_BITRATE, 5, "120000000");
   set_s(&jfS[n++], "jfPlayMode", "Playback mode", "Direct Play uses original codecs when supported by TV", JF_PLAYMODE, 2, "auto");
+  set_s(&jfS[n++], "showNetSpeed", "Network speed on seek bar", "Show live download speed (MB/s) above the seek bar", OO, 2, "true");
   set_act(&jfS[n++], "__jfSync", "Refresh libraries now", "Sync libraries, Continue Watching and Favorites from Jellyfin");
   return n;
 }
