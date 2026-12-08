@@ -42,6 +42,10 @@ python tools/setup_toolchain.py
 python tools/build_win.py --ipk
 ```
 
+## AI Disclosure
+
+The Jellyfin backend integration (REST API, PlaybackInfo/HLS fallback, Trickplay, Media Segments, and WebSocket notifications), Jellyfin-specific UI modifications, Windows cross-compilation scripts, and logo asset replacement in this fork were developed with AI coding assistance on top of the open-source `stremio-origin/webos` codebase, and tested on real LG webOS 4.4.0 hardware.
+
 ## License & Attribution
 
 Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
