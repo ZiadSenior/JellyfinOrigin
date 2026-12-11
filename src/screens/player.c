@@ -109,7 +109,7 @@ static void mo_tick(Mo *m, float dt) { if (!m->on) return; m->t += dt; if (m->t 
 static float kf(double at, float dur, const float *c, float delay) { if (!at) return 1; return bez(c, (float)((app_now() - at - delay * ANIM_SPEED) / (dur * ANIM_SPEED))); }
 
 /* ---- state ---- */
-#define MAXBTN 12
+#define MAXBTN 14
 #define MAXROW 64
 typedef struct { int k; /* 0 note 1 skel 2 ep 3 src 4 chip; ls: a subtitle row's list, 1 OpenSubtitles 2 the addons' */ char lb[200], sub[120], ov[300], th[512], vl[48], tag[12]; int on, spin, tool, hid, grey; int i, ls; const cJSON *v; Stream *st; char u[1024]; float d, hh, ww, vw; uint32_t sw; int vwt; } TItem; /* vwt: the value's weight (0: 700), a font row's in its own font */ /* hh, ww, vw: measured on first draw (items are made fresh, zeroed) */
 typedef struct { char title[64], vl[32]; TItem *items; int n; } TCol;
@@ -149,6 +149,10 @@ static struct {
   int nextTried; struct { unsigned tok; int done, has; double bs, until; char vid[SB_VID], info[700], url[SB_URL_MAX], addon[96], binge[96]; Stream best; } nx;
   int ended; double endGoAt; double metaRetryAt; int wrong; /* 1: what plays is not the file this place was kept in (wrong_file), -1: it is, 0: not known yet */
   int showStats; /* Playback Info overlay toggled from the player button bar */
+  int locked; /* controls locked: ignores all keys/pointer except holding OK to unlock */
+  int lockHold; /* 1 while OK is held to unlock */
+  double lockHoldAt; /* now_() when OK was pressed while locked */
+  double lockHintAt; /* now_() when lock engaged or a key was pressed while locked */
   /* the paused screensaver, the file size, the picture size */
   double liveT0, steadyAt; /* the first frame came / playing steadily since */ double vidAt; /* the stream asked for (a channel with no picture 12 s on: its next stream) */
   int ssOn; double ssAt, ssCheckAt, lastAct; double size; char sizeTxt[24]; unsigned sizeTok; int httpSt, sizeAns, canNext; double errAt; int lastVw, lastVh; double aspRefreshAt;
@@ -1351,6 +1355,7 @@ static void build_btns(void) {
   if (!P.isTrailer && !live_title()) B("spd", "", T("Speed"), 0); /* (its face: the speed, as a number) */
   const char *am = !strcmp(P.aspect, "fill") ? "Fill the screen" : !strcmp(P.aspect, "zoom") ? "Zoom" : "Original"; B("asp", "p_asp", T(am), 0);
   if (!P.isTrailer) B("nfo", "info", T("Playback info"), 0);
+  if (!P.isTrailer) B("lck", "pf_lock", T("Lock controls"), 0);
   #undef B
   P.nbtn = i; if (P.bIdx >= i) P.bIdx = 0; if (fid) for (int k = 0; k < i; k++) if (!strcmp(P.btns[k].id, fid)) P.bIdx = k;
   for (int k = 0; k < i; k++) { P.btns[k].lw = P.btns[k].lb[0] ? text_width(P.btns[k].lb, 24, 700, 0) + 22 : 0; P.btns[k].w = P.btns[k].big ? 94 : 78; }
@@ -2096,6 +2101,12 @@ static void hub_from_player(void) { close_tray(); P.osd = 0; P.mode = 6; hub_ope
 static void act(const char *id) {
   if (!strcmp(id, "pp")) toggle(); else if (!strcmp(id, "beg")) from_start(); else if (!strcmp(id, "asp")) next_aspect(); else if (!strcmp(id, "spd")) next_speed(); else if (!strcmp(id, "nxt")) next_auto(); else if (!strcmp(id, "cc")) cc_toggle();
   else if (!strcmp(id, "nfo")) { P.showStats = !P.showStats; sound_play(SND_TOGGLE); }
+  else if (!strcmp(id, "lck")) {
+    P.locked = 1; P.lockHold = 0; P.lockHintAt = now_();
+    close_tray(); hide_osd();
+    sound_play(SND_TOGGLE);
+    return;
+  }
   else if (!strcmp(id, "chn")) { hub_from_player(); return; }
   else open_tray(!strcmp(id, "eps") ? 1 : !strcmp(id, "src") ? 2 : !strcmp(id, "aud") ? 3 : 4);
   arm_hide();
@@ -2116,9 +2127,28 @@ static void back(void) {
 }
 static void ss_exit(void) { P.ssOn = 0; P.lastAct = now_(); }
 static void try_next(void);
+static float lock_hold_k(void) {
+  if (!P.lockHold) return 0;
+  float x = (float)((now_() - P.lockHoldAt - 0.15) / 1.35);
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+}
 void player_key(int k, int down) {
-  if (!down) { if (P.open && P.mode == 6 && k == K_OK) hub_ok_up(); return; } /* (the hub over the picture: OK let go, a tap; held, its streams) */
+  if (!down) {
+    if (P.open && P.locked && k == K_OK) P.lockHold = 0;
+    if (P.open && P.mode == 6 && k == K_OK) hub_ok_up();
+    return;
+  } /* (the hub over the picture: OK let go, a tap; held, its streams) */
   if (!P.open) return; if (shrinkAt > 0) return; /* (going back into its box) */ app_touch();
+  if (P.locked) {
+    if (!P.started || !P.live || P.failed) { P.locked = 0; P.lockHold = 0; }
+    else {
+      P.lastAct = now_();
+      if (P.ssOn) { ss_exit(); return; }
+      P.lockHintAt = now_();
+      if (k == K_OK && !P.lockHold) { P.lockHold = 1; P.lockHoldAt = now_(); sound_play(SND_HOLD); }
+      return;
+    }
+  }
   if (P.pw.on && k != K_BACK) { if (k == K_OK) pw_end("Play now"); return; } /* (waiting for the previews: OK plays at once, Back closes, nothing else) */
   P.lastAct = now_(); if (P.ssOn) { ss_exit(); return; } /* the key that wakes the screensaver does nothing else */
   if (P.failed && P.canNext && k == K_OK) { try_next(); return; }
@@ -2541,7 +2571,20 @@ int player_cast_state(double *pos, double *du, char *title, int cap) {
   if (P.failed) return 5;
   if (bestTok && !P.started) return 6; /* (CAST_CHOOSING: finding the best stream) */
   if (P.pw.on) return 1; /* (held on its first frame for the seek previews: loading, never "paused", to a phone) */
-  VidState vs = video_state(); if (!P.live) return vs == VID_ERROR ? 5 : 1;
+  VidState vs = video_state();
+  if (P.locked) {
+    if (P.failed || vs == VID_ENDED) { P.locked = 0; P.lockHold = 0; }
+    else if (P.lockHold) {
+      P.lockHintAt = now_();
+      if (!app_ok_down()) {
+        P.lockHold = 0;
+      } else if (lock_hold_k() >= 1.0f) {
+        P.locked = 0; P.lockHold = 0; P.lockHintAt = 0;
+        sound_play(SND_TOGGLE);
+        toast(T("Controls unlocked"), 2000, NULL);
+      }
+    }
+  } if (!P.live) return vs == VID_ERROR ? 5 : 1;
   *pos = video_time(); *du = dur();
   return vs == VID_ENDED ? 4 : vs == VID_ERROR ? 5 : paused() ? 3 : vs == VID_LOADING || vs == VID_BUFFERING ? 1 : 2;
 }
@@ -2835,6 +2878,19 @@ void player_tick(float dt) {
   close_step(); if (P.closing) return;
   if (P.resolving) { const char *st = p2p_status(); if (strcmp(st, status)) set_status(st); return; } /* the art: nothing for a few seconds, then why it is slow ("Finding peers…", "Getting the file list…") */
   VidState vs = video_state();
+  if (P.locked) {
+    if (P.failed || vs == VID_ENDED) { P.locked = 0; P.lockHold = 0; }
+    else if (P.lockHold) {
+      P.lockHintAt = now_();
+      if (!app_ok_down()) {
+        P.lockHold = 0;
+      } else if (lock_hold_k() >= 1.0f) {
+        P.locked = 0; P.lockHold = 0; P.lockHintAt = 0;
+        sound_play(SND_TOGGLE);
+        toast(T("Controls unlocked"), 2000, NULL);
+      }
+    }
+  }
   /* Trakt: what plays, every frame (it decides when to tell; trailers and live broadcasts never) */
   if (!P.isTrailer && !live_bcast() && !wrong_file()) { int ep = episodic(); ScrobbleItem si = { P.type, P.id, P.name, P.year, ep ? P.season : -1, ep ? P.episode : -1 };
     scrobble_player(&si, vs == VID_PLAYING && video_live() ? 1 : paused() ? 2 : 0, video_time(), dur()); }
@@ -3394,6 +3450,29 @@ static void draw_play_stats(void) {
     ry += lh;
   }
 }
+
+static void draw_lock_pill(void) {
+  if (!P.locked || !P.open || !P.started || P.closing) return;
+  float a = P.lockHold ? 1.0f : (P.lockHintAt > 0 ? clampf((float)((2.6 - (now_() - P.lockHintAt)) / 0.4), 0.0f, 1.0f) : 0.0f);
+  if (a <= 0.005f) return;
+  const char *msg = T("Controls locked  ·  Hold OK to unlock");
+  float isz = 26, tw = text_width(msg, 24, 600, 0), pw = 24 + isz + 12 + tw + 24, ph = 64, px = SB_W / 2 - pw / 2, py = SB_H - 130;
+  gfx_opacity_push(a);
+  gfx_shadow(px, py + 8, pw, ph, ph / 2, 26, BLACK_A(130));
+  lglass_shell(px, py, pw, ph, ph / 2, RGBA(14, 13, 22, 200), 1);
+  if (P.lockHold) {
+    float hp = ease_apply(EASE_IN_OUT, lock_hold_k());
+    if (hp > 0.0f) {
+      gfx_clip_push(px, py, pw * hp, ph);
+      gfx_rrect(px, py, pw, ph, ph / 2, acc_a(0.35f));
+      gfx_clip_pop();
+      hold_trace_draw(px, py, pw, ph, ph / 2, hp);
+    }
+  }
+  icon_draw("pf_lock", px + 24, py + (ph - isz) / 2, isz, WHITE_A(255));
+  text_draw(msg, px + 24 + isz + 12, py + (ph - text_line_height(24)) / 2, 24, 600, WHITE_A(245), 0, 0, ALIGN_LEFT);
+  gfx_opacity_pop();
+}
 static void bar_draw(const BarV *b) {
   float W = SB_W, H = SB_H, bx = 72, rowTop = H - 54 - 94, L25 = text_line_height(25), barTop = rowTop - 30 - L25, trkC = barTop + L25 / 2;
   { gfx_opacity_push(b->a); gfx_offset_push(0, b->dy); double d = b->d; double t = b->t; float p = d > 0 ? (float)(t / d) : 0; if (p < 0) p = 0; if (p > 1) p = 1;
@@ -3446,6 +3525,7 @@ static void draw_osd(void) {
   if (P.vig.v > 0.001f) gfx_alpha_tex(vigTex, 0, 0, W, H, BLACK_A((int)(255 * P.vig.v)));
   draw_subs();
   draw_play_stats();
+  draw_lock_pill();
   /* buffering: a quarter of the ring turning */
   if (P.bufA.v > 0.001f) { gfx_opacity_push(P.bufA.v); float cx = W / 2, cy = H / 2 - 62 + 40; gfx_ring(cx - 40, cy - 40, 80, 80, 40, 5, WHITE_A(36));
     float ph = clock_ph(0.9) * 6.2832f; for (int i = 0; i <= 20; i++) { float an = ph - 2.356f + 1.5708f * i / 20; gfx_circle(cx + cosf(an) * 37.5f, cy + sinf(an) * 37.5f, 2.5f, ACC2); }
@@ -4063,6 +4143,11 @@ static void ptr_tray(float x, float y, int down) {
 }
 void player_ptr(int type, float x, float y) {
   if (!P.open || P.closing || !P.live) return; /* the art is up (resolving): nothing to point at */
+  if (P.locked) {
+    if (type == 1) { P.lockHintAt = now_(); if (!P.lockHold) { P.lockHold = 1; P.lockHoldAt = now_(); sound_play(SND_HOLD); } }
+    else if (type == 2) P.lockHold = 0;
+    return;
+  }
   float L25 = text_line_height(25), barTop = SB_H - 54 - 94 - 30 - L25; /* the bar's row, its times included (the track alone is a few pixels high) */
   int onBar = y >= barTop && y <= barTop + L25, onBtns = y >= SB_H - 54 - 94 && y <= SB_H - 54;
   if (type == 2) { if (P.barDown && onBar) { ptr_hv(1, x); double d = dur(); if (d > 0) { P.seekT = P.hvP * d; P.seekScrub = 1; commit_seek(); } } P.barDown = 0; return; } /* the bar seeks on release, where the pointer is then */
