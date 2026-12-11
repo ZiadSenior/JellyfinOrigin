@@ -1,0 +1,41 @@
+{
+  "version": "0.5.0",
+  "items": [
+    {
+      "icon": "wn_people",
+      "title": "SyncPlay",
+      "text": "Watch together in sync with other Jellyfin clients from the player tray or Settings > Jellyfin."
+    },
+    {
+      "icon": "p_subs",
+      "title": "OpenSubtitles & Subtitles",
+      "text": "Browse Jellyfin external subtitles alongside embedded tracks, or search and download via OpenSubtitles."
+    },
+    {
+      "icon": "pf_lock",
+      "title": "Lock Controls",
+      "text": "Lock player controls including accidental Home presses, and hold OK to unlock."
+    },
+    {
+      "icon": "info",
+      "title": "Stats & Network Speed",
+      "text": "Toggle Stats for nerds in the player and view live MB/s download speed above the seek bar."
+    },
+    {
+      "icon": "reviews",
+      "title": "IMDb & Critic Reviews",
+      "text": "Hold OK on any movie, series, or episode to view IMDb, Rotten Tomatoes, Metacritic, and TMDB ratings."
+    },
+    {
+      "icon": "g_bolt",
+      "title": "Cleaner & Faster",
+      "text": "Removed unused Stremio, Trakt, and torrent engines and pointed in-app updates directly to Jellyfin Origin."
+    }
+  ],
+  "support": {
+    "title": "Jellyfin Origin",
+    "message": "Open-source Jellyfin client for LG webOS",
+    "url": "",
+    "github": "https://github.com/ZiadSenior/JellyfinOrigin"
+  }
+}

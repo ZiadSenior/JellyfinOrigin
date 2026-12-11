@@ -1,0 +1,64 @@
+<p align="center">
+  <img src="assets/logo.png" width="160" alt="Jellyfin Origin" align="middle">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/platform-lg.svg" height="72" alt="LG webOS" align="middle">
+</p>
+
+<h1 align="center">Jellyfin Origin for LG webOS</h1>
+
+<p align="center">A native C11 / SDL2 / OpenGL ES 2.0 Jellyfin client for LG webOS TVs, combining Stremio Origin's smooth TV interface and video pipeline with full native Jellyfin server integration.</p>
+
+<p align="center"><em>Jellyfin is a trademark of the Jellyfin contributors. LG is a trademark of LG Electronics. This project is independent and unofficial.</em></p>
+
+## Features
+
+- **Smooth Native UI:** 60/48 Hz OpenGL ES 2.0 TV interface ported from [stremio-origin/webos](https://github.com/stremio-origin/webos) — zero browser/Chromium overhead, designed for older and newer webOS TVs alike.
+- **Jellyfin Authentication:** Connect directly to your Jellyfin server via **Quick Connect** or username & password.
+- **Dynamic Libraries & Browse:** Home rows (Continue Watching, Next Up, Latest per library), Discover, Search, and a **Library** tab listing every Jellyfin library you have access to.
+- **Multi-User Account Switching:** Sign in and save multiple Jellyfin user accounts on the TV and switch between them (with Jellyfin profile avatars).
+- **Direct Play + Automatic HLS Remux Fallback:** Plays original MKV/MP4 codecs directly when supported by the TV, and automatically falls back to lossless **Remux (HLS)** (`DirectStream`) if webOS rejects a high-track-count MKV container — with multi-track **Audio** switching during HLS playback.
+- **Styled ASS Subtitles & OpenSubtitles:** Hardware-accelerated `libass` rendering with embedded fonts, custom sizing, colors, position, brightness, delay, external + embedded subtitle listing, and in-player **OpenSubtitles** search/download via Jellyfin's Open Subtitles plugin (with multi-language filtering in Settings).
+- **Jellyfin SyncPlay:** Create, join, refresh, and leave SyncPlay watch-party groups from the player tray or **Settings → Jellyfin** with synchronized play/pause, seek, queue changes, and readiness handshakes.
+- **Lock Controls:** Lock player controls (with bounce-back guard against accidental Home button presses) and hold **OK** to unlock.
+- **Live Network Speed & Stats for Nerds:** Real-time `MB/s` download readout above the seek bar (configurable in Settings) and an in-player playback telemetry overlay.
+- **IMDb, Critic & TMDB Reviews:** Hold **OK** on any movie, series, or episode for IMDb, Rotten Tomatoes, Metacritic, and TMDB ratings and reviews, plus **Reset Progress** to start over cleanly.
+- **In-App Updates:** Automatic release checking against `ZiadSenior/JellyfinOrigin` with Homebrew Channel install support.
+- **Trickplay Seek Previews:** Smooth thumbnail strip previews while scrubbing via Jellyfin's `/Videos/{id}/Trickplay` tiles.
+- **Media Segments:** Automatic **Skip Intro / Recap / Credits** prompts powered by Jellyfin `/MediaSegments/{id}`.
+- **Session & Dashboard Sync:** Accurate `/Sessions/Playing`, pause/resume progress ticks, and immediate `/Sessions/Playing/Stopped` + `/Videos/ActiveEncodings` cleanup on exit or stop.
+- **Admin Dashboard Messages:** Persistent WebSocket client supporting Jellyfin Admin Dashboard **Send Message** (`DisplayMessage`) toast notifications over menus and video playback.
+
+## Install
+
+### Option 1: Homebrew Channel / Glasshouse Repository (recommended)
+Add this repository URL in **Homebrew Channel** or **Glasshouse**:
+
+```text
+https://raw.githubusercontent.com/ZiadSenior/JellyfinOrigin/main/apps.json
+```
+
+### Option 2: Manual `.ipk` Install
+Download the latest `.ipk` from [Releases](https://github.com/ZiadSenior/JellyfinOrigin/releases) and install it onto your LG webOS TV (webOS 3+ ARMv7, tested on webOS 4.4.0) using **webOS Dev Manager**, **Homebrew Channel**, or **Glasshouse**.
+
+## Building from Source (Windows)
+
+Requires Python 3.10+.
+
+```powershell
+# 1. Download Zig + webOS ARMv7 buildroot sysroot into .toolchain/
+python tools/setup_toolchain.py
+
+# 2. Cross-compile and package dist/tv.jellyfinorigin.app_<version>_arm.ipk
+python tools/build_win.py --ipk
+```
+
+## AI Disclosure
+
+The Jellyfin backend integration (REST API, PlaybackInfo/HLS fallback, Trickplay, Media Segments, and WebSocket notifications), Jellyfin-specific UI modifications, Windows cross-compilation scripts, and logo asset replacement in this fork were developed with AI coding assistance on top of the open-source `stremio-origin/webos` codebase, and tested on real LG webOS 4.4.0 hardware.
+
+## License & Attribution
+
+Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
+
+- UI, native SDL2/GLES2 engine, `libass` subtitle renderer, and webOS media pipeline derived from [stremio-origin/webos](https://github.com/stremio-origin/webos) (GPLv3).
+- Jellyfin playback & compatibility behavior inspired by [Litefin](https://github.com/MoazSalem/litefin).
