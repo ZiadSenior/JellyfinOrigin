@@ -620,7 +620,7 @@ static int pics_here(void) { return pics_lg() || pics_always(); }
 /* the decoders looked for ahead, only where a picture track may be drawn here and may be chosen: by the app (the file
    has no text track) or by the viewer (the subtitles' list open); a film with no picture track loads nothing */
 static void pics_preload(int listOpen) { int pic = 0, txt = 0; for (int i = 0; i < P.nEmb && i < 16; i++) { if (embKind[i] == 3) pic = 1; else if (embKind[i]) txt = 1; } if (pic && pics_here() && (listOpen || !txt)) (void)picsubs_known(); }
-static int pics_ours(int i) { return i >= 0 && i < 16 && embKind[i] == 3 && P.mkvTracksOk && mkv && pics_here() && picsubs_available(); }
+static int pics_ours(int i) { return i >= 0 && i < 16 && embKind[i] == 3 && P.mkvTracksOk && mkv && pics_here() && picsubs_available() && picsubs_supports(embTag[i]); }
 static int pics_ours_n(int n) { for (int i = 0; i < P.nEmb && i < 16; i++) if (P.emb[i].idx == n) return pics_ours(i); return 0; }
 static void set_emb_sub(int n) {
   int pic = 0; for (int i = 0; i < P.nEmb && i < 16; i++) if (P.emb[i].idx == n && embKind[i] == 3) pic = 1; /* (pictures: the TV draws them, or this app does: pics_ours) */

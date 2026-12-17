@@ -11,6 +11,7 @@ typedef struct { unsigned id, gen; int n, cw, ch; double s, e; PicRect r[PIC_MAX
 int  picsubs_available(void);            /* the library has the decoders (looked for in the background on the first ask: "no" until then) */
 int  picsubs_known(void);                /* the library looked for (found or not): asks it on the first call */
 int  picsubs_codec_ok(const char *codec); /* "S_HDMV/PGS", "S_VOBSUB", "S_DVBSUB" */
+int  picsubs_supports(const char *tagOrCodec); /* whether loaded decoder supports tag/codec ("PGS", "VobSub", "DVB", etc.) */
 /* the source of packets: by default the film's reader (mkv_pic_at); the self-test passes its own */
 typedef int (*PicSrc)(void *ud, double t, MkvPic *out, int max, double *next, unsigned *ser);
 void picsubs_open(MkvSession *m, int n, const char *codec, const unsigned char *priv, long privLen); /* starts (or restarts) for that track */
