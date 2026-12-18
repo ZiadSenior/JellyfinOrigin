@@ -19,7 +19,6 @@
 #include "cJSON.h"
 #include "core/profiles.h"
 #include "core/profsync.h"
-#include "core/scrobble.h"
 #include "screens/whos.h"
 #include <stdlib.h>
 #include "ui/gfx.h"
@@ -120,7 +119,7 @@ static cJSON *on_prof(const char *t, const cJSON *m) {
     if (n && !strcmp(id, profiles_active())) app_refresh_boards(); /* (once for the message: Continue Watching, Upcoming, Trakt's rows) */
     if (cJSON_GetArraySize(items) >= 200) { cJSON *sm = profsync_set_meta(id); if (sm) cJSON_AddItemToArray(out, sm); } }
   if (!cJSON_GetArraySize(out)) { cJSON_Delete(out); return NULL; } return out; }
-static int on_trakt(void) { return scrobble_on(); }
+static int on_trakt(void) { return 0; }
 static void on_cmd(int cmd, double pos) { static const char *N[] = { "", "pause", "resume", "seek", "stop", "playnow" }; if (cmd > 0 && cmd < 6) fprintf(stderr, "[cast] %s from the phone\n", N[cmd]); app_activity(); player_cast(cmd, pos); } /* (a phone's pause is activity: the screen saver never comes at once over it) */
 static void on_track(const char *k, const char *id, int ms) { app_activity(); player_cast_track(k, id, ms); }
 static int on_state(double *pos, double *dur, char *title, int cap) { int s = player_cast_state(pos, dur, title, cap); if (s && !title[0]) snprintf(title, (size_t)cap, "%s", castTitle); return s; } /* (no title known here: the phone's own) */

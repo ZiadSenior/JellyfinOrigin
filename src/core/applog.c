@@ -10,7 +10,6 @@
 #include "core/net.h"
 #include "core/update.h"
 #include "core/stremio.h"
-#include "core/scrobble.h"
 #include "platform/plat.h"
 #include "cJSON.h"
 #include <stdio.h>
@@ -347,7 +346,7 @@ static char *share_snapshot(void) {
     if (!strcmp(rs, "cast")) { snprintf(l, sizeof l, "\n== phones ==\nconnected now: %d\n", cast_phones()); b_add(&b, l); } }
   { static char cr[3200]; if (app_breadcrumbs(cr, sizeof cr) > 0) { b_add(&b, "\n== the last inputs ==\n"); b_add(&b, cr); } } /* (keys and clicks, where; never typed text) */
   return b.p; }
-static int shSigned = -1, shTrakt = -1; /* signed in, Trakt connected: read on the main thread as a share starts (yes or no only) */
+static int shSigned = -1; /* signed in: read on the main thread as a share starts (yes or no only) */
 /* a kept line scrubbed again for a share; a crash record's own lines ("[crash] map", stack, pc and lr: written raw by
    the signal handler) left whole here: their address ranges and ids name where it crashed, and the share's scrub
    (logscrub_share) still cleans their paths */
@@ -372,7 +371,7 @@ char *applog_bundle(void) {
   char rs[24] = "?", av[24] = "?"; if (rss >= 0) snprintf(rs, sizeof rs, "%ld", rss / 1024); if (avail >= 0) snprintf(av, sizeof av, "%ld", avail / 1024);
   if (avail >= 0) snprintf(l, sizeof l, "\nnative · app %s MB · TV free %s MB · up %u s", rs, av, (unsigned)(SDL_GetTicks() / 1000)); else snprintf(l, sizeof l, "\nnative · app %s MB · up %u s", rs, (unsigned)(SDL_GetTicks() / 1000)); b_add(&b, l); /* (free memory only where the system tells it: never a "?") */
   { const char *ph = plat_log_header(); if (ph && *ph) { snprintf(l, sizeof l, "\n%s", ph); b_add(&b, l); } } /* the platform's own: the build's processor, the RAM, the storage, how the last session ended */
-  if (shSigned >= 0) { snprintf(l, sizeof l, "\naccount: signed in %s · Trakt %s", shSigned ? "yes" : "no", shTrakt == 1 ? "yes" : shTrakt == 2 ? "signed out by Trakt" : "no"); b_add(&b, l); }
+  if (shSigned >= 0) { snprintf(l, sizeof l, "\naccount: signed in %s", shSigned ? "yes" : "no"); b_add(&b, l); }
   { snprintf(l, sizeof l, "\nnetwork: %s", crashrep_net()); b_add(&b, l); } /* (as the TV last told it; "?" where the platform does not say) */ /* (states only, no names; read on the main thread as the share started) */
   b_add(&b, "\n\n== app ==\n");
   /* the last 400 lines of the kept file (each scrubbed again, as the helper did), else the ones in memory */
@@ -495,7 +494,7 @@ int applog_share_start(void) {
   int busy = SH.running;
   pthread_mutex_unlock(&mu);
   if (busy) return 1; /* the running share answers this one too (whether anything was logged since the last one is decided in the job, once every line is in) */
-  { shSigned = sb_signed_in() ? 1 : 0; shTrakt = scrobble_state() == TRAKT_LINKED ? 1 : scrobble_state() == TRAKT_RELINK ? 2 : 0; }
+  shSigned = sb_signed_in() ? 1 : 0;
   { char *sn = share_snapshot(); pthread_mutex_lock(&mu); free(shSnap); shSnap = sn; pthread_mutex_unlock(&mu); } /* (the addons and settings, on the main thread that owns them) */
   char code[5]; if (!logseal_code(code)) { share_set(-1, "seal"); return 1; }
   pthread_mutex_lock(&mu); SH.running = 1; SH.state = 0; SH.out[0] = 0; memcpy(SH.code, code, 5); SH.at = SDL_GetTicks() / 1000.0; pthread_mutex_unlock(&mu);

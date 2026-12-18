@@ -4,15 +4,11 @@
 #include "core/stremio.h"
 #include "core/update.h"
 #include "core/notify.h"
-#include "core/scrobble.h"
-#include "core/traktrows.h"
-#include "core/traktwatch.h"
 #include "core/forcedsubs.h"
 #include "core/net.h"
 #include "core/store.h"
 #include "core/profiles.h"
 #include "core/profsync.h"
-#include "core/profcarry.h"
 #include "core/json.h"
 #include "core/i18n.h"
 #include "core/addons.h"
@@ -532,9 +528,6 @@ void sb_logout(void) {
 
 void sb_forget_local(void) {
   profiles_account_leave();
-  if (scrobble_state() != TRAKT_OFF) scrobble_unlink();
-  tw_forget();
-  traktrows_forget();
   store_remove("notifs");
   store_root_remove("authKey");
   store_root_remove("jfToken");
@@ -1507,9 +1500,6 @@ static void on_switch_sync(int changed, void *ud) {
 static void on_person(void) {
   jf_account_apply_active();
   meta_clear_all();
-  scrobble_reload();
-  tw_reload();
-  traktrows_forget();
   libVer++;
   board_invalidate();
   notify_refresh();
@@ -1719,11 +1709,6 @@ int lib_cw_info(const Item *it, CwInfo *out) {
   out->pct = (float)(to / d);
   out->leftMin = (float)((d - to) / 60000.0);
   return 1;
-}
-
-float lib_trakt_resume(const char *id, const char *vid) {
-  (void)id; (void)vid;
-  return 0;
 }
 
 /* Playback session tracking for Jellyfin /Sessions/Playing* */

@@ -10,8 +10,6 @@
 #include "core/profiles.h"
 #include "core/notify.h"
 #include "core/best.h"
-#include "core/scrobble.h"
-#include "core/trakt.h"
 #include "core/app.h"
 #include "platform/plat.h"
 #include <SDL2/SDL.h>
@@ -271,7 +269,6 @@ int taste_ready(void) { return npool ? (poolCold ? 2 : 1) : 0; }
 static int quickSoon, quickNet; static unsigned coldLib;
 static void on_switch(void) { chosenMood = -1; moodFromMore = -1; pool_load(); buildAfter = npool && !poolQuick ? app_now() + 20 : app_now(); quickSoon = !npool; buildDay = 0; ver++; }
 void taste_init(void) { profiles_on_switch(on_switch); pool_load(); if (getenv("SB_TASTE_MOOD")) chosenMood = atoi(getenv("SB_TASTE_MOOD")); /* (development: a mood lit from the start, for a picture) */ if (getenv("SB_TASTE_NOPOOL")) pool_free(); /* (development: as a profile with no pool yet) */ buildAfter = npool && !poolQuick ? 25 : 0; quickSoon = !npool; if (getenv("SB_TASTE_REBUILD")) { rebuildSoon = 1; poolAt = 0; } } /* (development: SB_TASTE_REBUILD=1 builds again at start, to measure a day's build) */
-static void trakt_ask(Job *j);
 static void start_worker(void);
 static void taste_audit(void);
 static void sims_tick(void);
@@ -286,7 +283,6 @@ void taste_tick(int playing) {
     if (job->quick == 1 && !npool) quickNet = 1; /* (nothing kept to make picks from: a small build over the network next) */
     if (!job->quick) buildDay = today(); free(job->seeds); free(job->excl); free(job->quiet); free(job); job = NULL; }
   sims_tick(); /* (the similar titles' work; the "plays here" check is gone: the owner, 2026-12-01) */
-  if (job && running == 1 && !jobDone && job->xAt > 0 && (job->xwait <= 0 || app_now() - job->xAt > 8) && !job->in.xcode) { job->xwait = 0; start_worker(); } /* (Trakt answered, or took too long) */
   if (job || playing || !SB_TASTE_ROW) return;
   /* a pool made from an empty library (a new device, the library still on its way): made again once the library has come and settled */
   { static unsigned seen; static double changed; unsigned lv = lib_version(); if (lv != seen) { seen = lv; changed = app_now(); }
@@ -298,20 +294,9 @@ void taste_tick(int playing) {
   int due = poolQuick || (buildDay != today() && (!npool || wall() - poolAt > 20 * 3600.0 || strcmp(poolFor, profiles_active())));
   if (!due && !rebuildSoon) return; if (rebuildSoon && npool && wall() - poolAt < 90 && !due) return; /* (marks a few at a time: one re-rank for them) */
   rebuildSoon = 0; job = snapshot(); if (!job) return; jobDone = 0; stopNow = 0; running = 1; job->xAt = app_now();
-  trakt_ask(job); }
-/* Trakt's related titles (linked only): the five strongest loved titles' lists asked first, the build starts when they
-   are in or after 8 s (cached 30 days in the graph's facts: the links stay) */
-static void on_trakt_rel(int st, const unsigned char *b, size_t n, void *ud) {
-  (void)n; int k = (int)(intptr_t)ud; if (!job || !job->xwait) return; job->xwait--; cJSON *j = st == 200 ? net_json(b) : NULL; const cJSON *e; int tv = k >= 1000; k %= 1000;
-  cJSON_ArrayForEach(e, j) { if (job->nx >= 60) break; int tm = (int)js_num(js_obj(e, "ids"), "tmdb", 0); if (tm <= 0) continue; snprintf(job->xid[job->nx], 16, "%s", job->seeds[k].id); job->xcode[job->nx] = tm * 2 + tv; job->nx++; }
-  net_json_free(j); }
+  start_worker(); }
 static void start_worker(void) { job->in.xid = (const char (*)[16])job->xid; job->in.xcode = job->xcode; job->in.nx = job->nx;
   if (pthread_create(&th, NULL, worker, job)) { free(job->seeds); free(job->excl); free(job->quiet); free(job); job = NULL; running = 0; } }
-static void trakt_ask(Job *j) {
-  j->xwait = 0; if (SB_TASTE_TRAKT && scrobble_state() == TRAKT_LINKED && trakt_has_key()) {
-    int used[5], nu = 0; for (int t = 0; t < 5; t++) { int b = -1; for (int i = 0; i < j->in.nseeds; i++) { int u = 0; for (int q = 0; q < nu; q++) u |= used[q] == i; if (u || j->seeds[i].w < 3) continue; if (b < 0 || j->seeds[i].w > j->seeds[b].w || (j->seeds[i].w == j->seeds[b].w && j->seeds[i].t > j->seeds[b].t)) b = i; } if (b < 0) break; used[nu++] = b;
-      char p[96]; int tv = j->seeds[b].ty == 's'; snprintf(p, sizeof p, "/%s/%s/related?limit=10", tv ? "shows" : "movies", j->seeds[b].id); if (trakt_request(p, on_trakt_rel, (void *)(intptr_t)(b + (tv ? 1000 : 0)))) j->xwait++; } }
-  if (!j->xwait) start_worker(); }
 
 /* ---- the pills: For you, the moods, More ---- */
 static const char *const MOOD_EN[TMD_N] = { "For you", "Funny", "Thrilling", "Feel-good", "Dark", "Mind-bending", "Romantic", "Scary", "True story", "Epic",

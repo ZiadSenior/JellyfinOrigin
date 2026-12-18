@@ -1,7 +1,6 @@
 /* The title page: cover art, logo, meta, the facts, the synopsis and the faces, the buttons, seasons and episodes.
    Buttons + seasons + episodes are one block that slides up over the synopsis as you go down. */
 #include "screens/detail.h"
-#include "core/traktwatch.h"
 #include "ui/spoil.h"
 #include "core/credits.h"
 #include "screens/cwmenu.h"
@@ -79,13 +78,13 @@ static void load_watched(void) {
   D.ver++; free(D.watched); D.watched = NULL; D.resVid[0] = 0; D.resPct = 0; if (!is_series()) return;
   cJSON *lib = lib_get(ID()); const cJSON *st = js_obj(lib, "state"); const cJSON *videos = js_arr(D.meta, "videos");
   int n = videos ? cJSON_GetArraySize(videos) : 0;
-  if ((lib || tw_on()) && n) { D.watched = calloc(n, sizeof(int)); if (D.watched) lib_ep_watched_map(lib, videos, D.watched); } /* (not in the library: Trakt's marks alone) */
+  if (lib && n) { D.watched = calloc(n, sizeof(int)); if (D.watched) lib_ep_watched_map(lib, videos, D.watched); }
   if (st) { const char *v = js_str(st, "video_id", ""); double d = js_num(st, "duration", 0); if (*v && d > 0) { snprintf(D.resVid, sizeof D.resVid, "%s", v); D.resPct = (float)(js_num(st, "timeOffset", 0) / d); } }
 }
 static int ep_watched(const cJSON *v) {
   if (!D.watched) return 0; const cJSON *videos = js_arr(D.meta, "videos"); int i = 0; const cJSON *x; cJSON_ArrayForEach(x, videos) { if (x == v) return D.watched[i]; i++; } return 0;
 }
-static int watched_now(void) { cJSON *it = lib_get(ID()); if (!it && !tw_on()) return 0; return is_series() ? lib_series_watched(it, js_arr(D.meta, "videos")) : it ? lib_movie_watched(it) : tw_movie(ID()); }
+static int watched_now(void) { cJSON *it = lib_get(ID()); if (!it) return 0; return is_series() ? lib_series_watched(it, js_arr(D.meta, "videos")) : lib_movie_watched(it); }
 static const char *first_unwatched(void) {
   for (int s = 0; s < D.nseasons; s++) { if (D.seasons[s].n == 0) continue; for (int e = 0; e < D.seasons[s].neps; e++) if (!ep_watched(D.seasons[s].eps[e])) return js_str(D.seasons[s].eps[e], "id", NULL); }
   return D.nseasons && D.seasons[0].neps ? js_str(D.seasons[0].eps[0], "id", NULL) : NULL;

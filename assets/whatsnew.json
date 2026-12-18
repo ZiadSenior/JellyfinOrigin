@@ -1,15 +1,20 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "items": [
+    {
+      "icon": "wn_lib",
+      "title": "Watch Paths",
+      "text": "Follow 20 major franchises (MCU, Star Wars, Middle-earth, Harry Potter, and more) in Release, Chronological, or custom watch orders from Home."
+    },
+    {
+      "icon": "p_subs",
+      "title": "Built-in PGS Subtitles & OpenSubtitles",
+      "text": "Play Blu-ray PGS picture subtitles natively, browse Jellyfin external subtitles alongside embedded tracks, or download from OpenSubtitles."
+    },
     {
       "icon": "wn_people",
       "title": "SyncPlay",
       "text": "Watch together in sync with other Jellyfin clients from the player tray or Settings > Jellyfin."
-    },
-    {
-      "icon": "p_subs",
-      "title": "OpenSubtitles & Subtitles",
-      "text": "Browse Jellyfin external subtitles alongside embedded tracks, or search and download via OpenSubtitles."
     },
     {
       "icon": "pf_lock",
@@ -25,11 +30,6 @@
       "icon": "reviews",
       "title": "IMDb & Critic Reviews",
       "text": "Hold OK on any movie, series, or episode to view IMDb, Rotten Tomatoes, Metacritic, and TMDB ratings."
-    },
-    {
-      "icon": "g_bolt",
-      "title": "Cleaner & Faster",
-      "text": "Removed unused Stremio, Trakt, and torrent engines and pointed in-app updates directly to Jellyfin Origin."
     }
   ],
   "support": {

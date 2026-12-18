@@ -1,7 +1,7 @@
 /* The formatting is rough and I'm not going to bother. Pull requests that fix it are welcome; complaints without one help neither me nor the end user. */
 #include <stdint.h>
 #include <math.h>
-/* Stremio Origin, native. The window, the GL context, the frame loop; everything else is in
+/* Jellyfin Origin, native. The window, the GL context, the frame loop; everything else is in
    core/, ui/ and screens/. */
 #include <SDL2/SDL.h>
 #include <stdio.h>
