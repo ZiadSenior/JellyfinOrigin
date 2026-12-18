@@ -1,0 +1,65 @@
+{
+  "$schema": "./schema.json",
+  "id": "dcau",
+  "name": "DC Animated Universe",
+  "shortName": "DCAU",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 50,
+  "theme": { "accent": "#d6457a", "emblem": "gargoyle" },
+  "nodes": [
+    { "key": "btas", "tmdb": 2098, "imdb": "tt0103359", "tvdb": 76168, "type": "tv", "title": "Batman: The Animated Series", "year": 1992, "group": "Gotham",
+      "introduces": [{ "name": "Batman", "actor": "Kevin Conroy" }, { "name": "The Joker", "actor": "Mark Hamill" }, { "name": "Alfred Pennyworth", "actor": "Efrem Zimbalist Jr." }, { "name": "Commissioner Gordon", "actor": "Bob Hastings" }, { "name": "Harvey Bullock", "actor": "Robert Costanzo" }, { "name": "Robin (Dick Grayson)", "actor": "Loren Lester" }, { "name": "Harley Quinn", "actor": "Arleen Sorkin" }, { "name": "Catwoman", "actor": "Adrienne Barbeau" }, { "name": "Two-Face", "actor": "Richard Moll" }, { "name": "Poison Ivy", "actor": "Diane Pershing" }, { "name": "The Penguin", "actor": "Paul Williams" }, { "name": "Mr. Freeze", "actor": "Michael Ansara" }, { "name": "The Riddler", "actor": "John Glover" }, { "name": "Scarecrow", "actor": "Henry Polic II" }, { "name": "Mad Hatter", "actor": "Roddy McDowall" }, { "name": "Clayface", "actor": "Ron Perlman" }, { "name": "Ra's al Ghul", "actor": "David Warner" }, { "name": "Talia al Ghul", "actor": "Helen Slater" }, { "name": "Bane", "actor": "Henry Silva" }, { "name": "Batgirl", "actor": "Melissa Gilbert" }, { "name": "Zatanna", "actor": "Julie Brown" }] },
+    { "key": "mask-of-the-phantasm", "tmdb": 14919, "imdb": "tt0106364", "type": "movie", "title": "Batman: Mask of the Phantasm", "year": 1993, "group": "Gotham",
+      "introduces": [{ "name": "Andrea Beaumont", "actor": "Dana Delany" }, { "name": "Carl Beaumont", "actor": "Stacy Keach" }, { "name": "Salvatore Valestra", "actor": "Abe Vigoda" }] },
+    { "key": "stas", "tmdb": 4303, "imdb": "tt0115378", "tvdb": 71788, "type": "tv", "title": "Superman: The Animated Series", "year": 1996, "group": "Metropolis",
+      "introduces": [{ "name": "Superman", "actor": "Tim Daly" }, { "name": "Lois Lane", "actor": "Dana Delany" }, { "name": "Lex Luthor", "actor": "Clancy Brown" }, { "name": "Jimmy Olsen", "actor": "David Kaufman" }, { "name": "Perry White", "actor": "George Dzundza" }, { "name": "Mercy Graves", "actor": "Lisa Edelstein" }, { "name": "Jonathan Kent", "actor": "Mike Farrell" }, { "name": "Martha Kent", "actor": "Shelley Fabares" }, { "name": "Brainiac", "actor": "Corey Burton" }, { "name": "Darkseid", "actor": "Michael Ironside" }, { "name": "Supergirl", "actor": "Nicholle Tom" }, { "name": "Metallo", "actor": "Malcolm McDowell" }, { "name": "Livewire", "actor": "Lori Petty" }, { "name": "Lobo", "actor": "Brad Garrett" }, { "name": "The Flash", "actor": "Charlie Schlatter" }, { "name": "Green Lantern (Kyle Rayner)", "actor": "Michael P. Greco" }, { "name": "Aquaman", "actor": "Miguel Ferrer" }] },
+    { "key": "tnba", "tmdb": 4625, "imdb": "tt0118266", "tvdb": 77084, "type": "tv", "title": "The New Batman Adventures", "year": 1997, "group": "Gotham",
+      "introduces": [{ "name": "Robin (Tim Drake)", "actor": "Mathew Valencia" }, { "name": "The Creeper", "actor": "Jeff Bennett" }, { "name": "Etrigan", "actor": "Billy Zane" }, { "name": "Roxy Rocket", "actor": "Charity James" }] },
+    { "key": "subzero", "tmdb": 15805, "imdb": "tt0143127", "type": "movie", "title": "Batman & Mr. Freeze: SubZero", "year": 1998, "group": "Gotham",
+      "introduces": [{ "name": "Dr. Gregory Belson", "actor": "George Dzundza" }] },
+    { "key": "batman-beyond", "tmdb": 513, "imdb": "tt0147746", "tvdb": 75417, "type": "tv", "title": "Batman Beyond", "year": 1999, "group": "Neo-Gotham",
+      "introduces": [{ "name": "Terry McGinnis", "actor": "Will Friedle" }, { "name": "Max Gibson", "actor": "Cree Summer" }, { "name": "Dana Tan", "actor": "Lauren Tom" }, { "name": "Derek Powers", "actor": "Sherman Howard" }, { "name": "Inque", "actor": "Shannon Kenny" }, { "name": "Shriek", "actor": "Chris Mulkey" }, { "name": "Spellbinder", "actor": "Jon Cypher" }, { "name": "Zeta", "actor": "Gary Cole" }, { "name": "Agent Bennet", "actor": "Joe Spano" }] },
+    { "key": "static-shock", "tmdb": 1487, "imdb": "tt0247729", "tvdb": 79067, "type": "tv", "title": "Static Shock", "year": 2000, "group": "The League",
+      "introduces": [{ "name": "Static", "actor": "Phil LaMarr" }, { "name": "Gear", "actor": "Jason Marsden" }, { "name": "Robert Hawkins", "actor": "Kevin Michael Richardson" }, { "name": "Sharon Hawkins", "actor": "Michele Morgan" }, { "name": "Hotstreak", "actor": "Danny Cooksey" }] },
+    { "key": "return-of-the-joker", "tmdb": 16234, "imdb": "tt0233298", "type": "movie", "title": "Batman Beyond: Return of the Joker", "year": 2000, "group": "Neo-Gotham",
+      "introduces": [{ "name": "Dee Dee", "actor": "Melissa Joan Hart" }, { "name": "Ghoul", "actor": "Michael Rosenbaum" }] },
+    { "key": "zeta-project", "tmdb": 4508, "imdb": "tt0260662", "tvdb": 74182, "type": "tv", "title": "The Zeta Project", "year": 2001, "group": "Neo-Gotham",
+      "introduces": [{ "name": "Ro Rowan", "actor": "Julie Nathanson" }] },
+    { "key": "justice-league", "tmdb": 1618, "imdb": "tt0275137", "tvdb": 76320, "type": "tv", "title": "Justice League", "year": 2001, "group": "The League",
+      "introduces": [{ "name": "Wonder Woman", "actor": "Susan Eisenberg" }, { "name": "Green Lantern (John Stewart)", "actor": "Phil LaMarr" }, { "name": "Martian Manhunter", "actor": "Carl Lumbly" }, { "name": "Hawkgirl", "actor": "Maria Canals" }, { "name": "Vandal Savage", "actor": "Phil Morris" }, { "name": "Gorilla Grodd", "actor": "Powers Boothe" }, { "name": "Solomon Grundy", "actor": "Mark Hamill" }] },
+    { "key": "mystery-of-the-batwoman", "tmdb": 21683, "imdb": "tt0346578", "type": "movie", "title": "Batman: Mystery of the Batwoman", "year": 2003, "group": "Gotham",
+      "introduces": [{ "name": "Kathy Duquesne", "actor": "Kyra Sedgwick" }, { "name": "Rocky Ballantine", "actor": "Kelly Ripa" }] },
+    { "key": "jlu", "tmdb": 84200, "imdb": "tt6025022", "type": "tv", "title": "Justice League Unlimited", "year": 2004, "group": "The League",
+      "introduces": [{ "name": "Green Arrow", "actor": "Kin Shriner" }, { "name": "Black Canary", "actor": "Morena Baccarin" }, { "name": "The Question", "actor": "Jeffrey Combs" }, { "name": "Huntress", "actor": "Amy Acker" }, { "name": "Booster Gold", "actor": "Tom Everett Scott" }, { "name": "Captain Atom", "actor": "Chris Cox" }, { "name": "Amanda Waller", "actor": "CCH Pounder" }, { "name": "Vixen", "actor": "Gina Torres" }, { "name": "Doctor Fate", "actor": "Oded Fehr" }, { "name": "Captain Marvel", "actor": "Jerry O'Connell" }] },
+    { "key": "fatal-five", "tmdb": 537059, "imdb": "tt8752474", "type": "movie", "title": "Justice League vs. the Fatal Five", "year": 2019, "group": "The League",
+      "introduces": [{ "name": "Star Boy", "actor": "Elyes Gabel" }, { "name": "Jessica Cruz", "actor": "Diane Guerrero" }] }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "tagline": "As it aired",
+      "description": "Every show and film as it aired, from Batman: The Animated Series in 1992 to the 2019 reunion film Justice League vs. the Fatal Five.",
+      "keys": [
+        "btas", "mask-of-the-phantasm", "stas", "tnba", "subzero", "batman-beyond", "static-shock",
+        "return-of-the-joker", "zeta-project", "justice-league", "mystery-of-the-batwoman", "jlu", "fatal-five"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Gotham's early years and Metropolis first, then the League, then Neo-Gotham fifty years on with Terry McGinnis under the cowl.",
+      "keys": [
+        "btas", "mask-of-the-phantasm", "subzero", "stas", "tnba", "mystery-of-the-batwoman", "static-shock",
+        "justice-league", "jlu", "fatal-five", "batman-beyond", "return-of-the-joker", "zeta-project"
+      ]
+    },
+    "batman": {
+      "name": "Batman only",
+      "tagline": "Gotham to Neo-Gotham",
+      "description": "Just Batman's story, from the first animated series through The New Batman Adventures and on to Batman Beyond. Skips Superman, the League, Static Shock and The Zeta Project.",
+      "keys": [
+        "btas", "mask-of-the-phantasm", "subzero", "tnba", "mystery-of-the-batwoman", "batman-beyond", "return-of-the-joker"
+      ]
+    }
+  }
+}

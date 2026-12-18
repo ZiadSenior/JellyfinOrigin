@@ -12,8 +12,8 @@ static const char *now_key(const char *k, const HomeSlot *out, int n, const Cata
   for (int i = 0; i < n; i++) if (out[i].kind == 3 && defs[out[i].d].okey[0] && !strcmp(k + 2, defs[out[i].d].okey)) return out[i].key;
   return k; }
 int home_slots(HomeSlot *out, int max, const CatalogDef *defs, int nd, int band) {
-  static const char *const SK[2] = { "cw", "live" }, *const ST[2] = { "Continue Watching", "Live TV" }; static const int KD[2] = { 0, 2 }; int n = 0;
-  for (int i = 0; i < 2 && n < max; i++) { if (KD[i] == 2 && !band) continue; HomeSlot *h = &out[n++]; memset(h, 0, sizeof *h); snprintf(h->key, sizeof h->key, "%s", SK[i]); snprintf(h->title, sizeof h->title, "%s", ST[i]); h->kind = KD[i]; h->d = -1; }
+  static const char *const SK[3] = { "cw", "wp", "live" }, *const ST[3] = { "Continue Watching", "Watch Paths", "Live TV" }; static const int KD[3] = { 0, 5, 2 }; int n = 0;
+  for (int i = 0; i < 3 && n < max; i++) { if (KD[i] == 2 && !band) continue; HomeSlot *h = &out[n++]; memset(h, 0, sizeof *h); snprintf(h->key, sizeof h->key, "%s", SK[i]); snprintf(h->title, sizeof h->title, "%s", ST[i]); h->kind = KD[i]; h->d = -1; }
   for (int d = 0; d < nd && n < max; d++) { if (band && live_type(defs[d].type)) continue; HomeSlot *h = &out[n++]; memset(h, 0, sizeof *h);
     snprintf(h->key, sizeof h->key, "c:%.76s", defs[d].key[0] ? defs[d].key : defs[d].url); snprintf(h->title, sizeof h->title, "%s", defs[d].title); h->kind = 3; h->d = d; }
   cJSON *lay = cJSON_Parse(store_get("homeLayout", "")); cJSON *o = cJSON_GetObjectItemCaseSensitive(lay, "o"), *hd = cJSON_GetObjectItemCaseSensitive(lay, "h"), *e; int moved = 0;

@@ -1,0 +1,336 @@
+{
+  "$schema": "./schema.json",
+  "id": "conjuring",
+  "name": "The Conjuring Universe",
+  "shortName": "Conjuring",
+  "version": 1,
+  "category": "horror",
+  "popularity": 80,
+  "theme": {
+    "accent": "#5c7c8a",
+    "emblem": "holy-water"
+  },
+  "finale": {
+    "title": "The Conjuring: First Communion",
+    "tmdb": 1544162,
+    "type": "movie",
+    "releaseDate": "2027-09-10"
+  },
+  "nodes": [
+    {
+      "key": "the-conjuring",
+      "tmdb": 138843,
+      "imdb": "tt1457767",
+      "type": "movie",
+      "title": "The Conjuring",
+      "year": 2013,
+      "group": "The Warren Files",
+      "introduces": [
+        {
+          "name": "Lorraine Warren",
+          "actor": "Vera Farmiga"
+        },
+        {
+          "name": "Ed Warren",
+          "actor": "Patrick Wilson"
+        },
+        {
+          "name": "Carolyn Perron",
+          "actor": "Lili Taylor"
+        },
+        {
+          "name": "Roger Perron",
+          "actor": "Ron Livingston"
+        },
+        {
+          "name": "Judy Warren",
+          "actor": "Sterling Jerins"
+        },
+        {
+          "name": "Bathsheba",
+          "actor": "Joseph Bishara"
+        }
+      ]
+    },
+    {
+      "key": "annabelle",
+      "tmdb": 250546,
+      "imdb": "tt3322940",
+      "type": "movie",
+      "title": "Annabelle",
+      "year": 2014,
+      "group": "Annabelle",
+      "introduces": [
+        {
+          "name": "Mia Form",
+          "actor": "Annabelle Wallis"
+        },
+        {
+          "name": "John Form",
+          "actor": "Ward Horton"
+        },
+        {
+          "name": "Evelyn",
+          "actor": "Alfre Woodard"
+        },
+        {
+          "name": "Father Perez",
+          "actor": "Tony Amendola"
+        }
+      ]
+    },
+    {
+      "key": "the-conjuring-2",
+      "tmdb": 259693,
+      "imdb": "tt3065204",
+      "type": "movie",
+      "title": "The Conjuring 2",
+      "year": 2016,
+      "group": "The Warren Files",
+      "introduces": [
+        {
+          "name": "Valak",
+          "actor": "Bonnie Aarons"
+        },
+        {
+          "name": "Peggy Hodgson",
+          "actor": "Frances O'Connor"
+        },
+        {
+          "name": "Janet Hodgson",
+          "actor": "Madison Wolfe"
+        },
+        {
+          "name": "The Crooked Man",
+          "actor": "Javier Botet"
+        }
+      ]
+    },
+    {
+      "key": "annabelle-creation",
+      "tmdb": 396422,
+      "imdb": "tt5140878",
+      "type": "movie",
+      "title": "Annabelle: Creation",
+      "year": 2017,
+      "group": "Annabelle",
+      "introduces": [
+        {
+          "name": "Janice",
+          "actor": "Talitha Bateman"
+        },
+        {
+          "name": "Linda",
+          "actor": "Lulu Wilson"
+        },
+        {
+          "name": "Samuel Mullins",
+          "actor": "Anthony LaPaglia"
+        },
+        {
+          "name": "Esther Mullins",
+          "actor": "Miranda Otto"
+        },
+        {
+          "name": "Sister Charlotte",
+          "actor": "Stephanie Sigman"
+        }
+      ]
+    },
+    {
+      "key": "the-nun",
+      "tmdb": 439079,
+      "imdb": "tt5814060",
+      "type": "movie",
+      "title": "The Nun",
+      "year": 2018,
+      "group": "The Nun",
+      "introduces": [
+        {
+          "name": "Sister Irene",
+          "actor": "Taissa Farmiga"
+        },
+        {
+          "name": "Father Burke",
+          "actor": "Demián Bichir"
+        },
+        {
+          "name": "Frenchie",
+          "actor": "Jonas Bloquet"
+        }
+      ]
+    },
+    {
+      "key": "the-curse-of-la-llorona",
+      "tmdb": 480414,
+      "imdb": "tt4913966",
+      "type": "movie",
+      "title": "The Curse of La Llorona",
+      "year": 2019,
+      "group": "Standalone",
+      "introduces": [
+        {
+          "name": "Anna Tate-Garcia",
+          "actor": "Linda Cardellini"
+        },
+        {
+          "name": "Rafael Olvera",
+          "actor": "Raymond Cruz"
+        },
+        {
+          "name": "La Llorona",
+          "actor": "Marisol Ramirez"
+        }
+      ]
+    },
+    {
+      "key": "annabelle-comes-home",
+      "tmdb": 521029,
+      "imdb": "tt8350360",
+      "type": "movie",
+      "title": "Annabelle Comes Home",
+      "year": 2019,
+      "group": "Annabelle",
+      "introduces": [
+        {
+          "name": "Mary Ellen",
+          "actor": "Madison Iseman"
+        },
+        {
+          "name": "Daniela Rios",
+          "actor": "Katie Sarife"
+        },
+        {
+          "name": "Bob Palmeri",
+          "actor": "Michael Cimino"
+        }
+      ]
+    },
+    {
+      "key": "the-devil-made-me-do-it",
+      "tmdb": 423108,
+      "imdb": "tt7069210",
+      "type": "movie",
+      "title": "The Conjuring: The Devil Made Me Do It",
+      "year": 2021,
+      "group": "The Warren Files",
+      "introduces": [
+        {
+          "name": "Arne Cheyne Johnson",
+          "actor": "Ruairí O'Connor"
+        },
+        {
+          "name": "Debbie Glatzel",
+          "actor": "Sarah Catherine Hook"
+        },
+        {
+          "name": "David Glatzel",
+          "actor": "Julian Hilliard"
+        },
+        {
+          "name": "The Occultist",
+          "actor": "Eugenie Bondurant"
+        },
+        {
+          "name": "Kastner",
+          "actor": "John Noble"
+        }
+      ]
+    },
+    {
+      "key": "the-nun-2",
+      "tmdb": 968051,
+      "imdb": "tt10160976",
+      "type": "movie",
+      "title": "The Nun II",
+      "year": 2023,
+      "group": "The Nun",
+      "introduces": [
+        {
+          "name": "Sister Debra",
+          "actor": "Storm Reid"
+        },
+        {
+          "name": "Kate",
+          "actor": "Anna Popplewell"
+        },
+        {
+          "name": "Sophie",
+          "actor": "Katelyn Rose Downey"
+        }
+      ]
+    },
+    {
+      "key": "last-rites",
+      "tmdb": 1038392,
+      "imdb": "tt22898462",
+      "type": "movie",
+      "title": "The Conjuring: Last Rites",
+      "year": 2025,
+      "group": "The Warren Files",
+      "introduces": [
+        {
+          "name": "Tony Spera",
+          "actor": "Ben Hardy"
+        },
+        {
+          "name": "Janet Smurl",
+          "actor": "Rebecca Calder"
+        },
+        {
+          "name": "Jack Smurl",
+          "actor": "Elliot Cowan"
+        },
+        {
+          "name": "Heather Smurl",
+          "actor": "Kíla Lord Cassidy"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every film in the order it hit theaters, from the Perron haunting in 2013 to the Warrens' last case in Last Rites.",
+      "keys": [
+        "the-conjuring",
+        "annabelle",
+        "the-conjuring-2",
+        "annabelle-creation",
+        "the-nun",
+        "the-curse-of-la-llorona",
+        "annabelle-comes-home",
+        "the-devil-made-me-do-it",
+        "the-nun-2",
+        "last-rites"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "In-universe story order: Valak's abbey in 1952, the birth of Annabelle, the Warrens' cases through the 1970s, and the Smurl haunting of 1986.",
+      "keys": [
+        "the-nun",
+        "annabelle-creation",
+        "the-nun-2",
+        "annabelle",
+        "the-conjuring",
+        "annabelle-comes-home",
+        "the-curse-of-la-llorona",
+        "the-conjuring-2",
+        "the-devil-made-me-do-it",
+        "last-rites"
+      ]
+    },
+    "warrens": {
+      "name": "The Warren files",
+      "tagline": "Just the Warrens",
+      "description": "Just the four main films following Ed and Lorraine Warren. Skips the Annabelle, Nun and La Llorona spin-offs.",
+      "keys": [
+        "the-conjuring",
+        "the-conjuring-2",
+        "the-devil-made-me-do-it",
+        "last-rites"
+      ]
+    }
+  }
+}

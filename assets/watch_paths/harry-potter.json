@@ -1,0 +1,368 @@
+{
+  "$schema": "./schema.json",
+  "id": "harry-potter",
+  "name": "Harry Potter",
+  "shortName": "Potter",
+  "version": 1,
+  "category": "fantasy",
+  "popularity": 90,
+  "theme": {
+    "accent": "#d4af37",
+    "emblem": "focused-lightning"
+  },
+  "nodes": [
+    {
+      "key": "harry-potter-and-the-sorcerers-stone",
+      "tmdb": 671,
+      "imdb": "tt0241527",
+      "type": "movie",
+      "title": "Harry Potter and the Sorcerer's Stone",
+      "year": 2001,
+      "group": "Hogwarts Years",
+      "introduces": [
+        {
+          "name": "Harry Potter",
+          "actor": "Daniel Radcliffe"
+        },
+        {
+          "name": "Ron Weasley",
+          "actor": "Rupert Grint"
+        },
+        {
+          "name": "Hermione Granger",
+          "actor": "Emma Watson"
+        },
+        {
+          "name": "Albus Dumbledore",
+          "actor": "Richard Harris"
+        },
+        {
+          "name": "Rubeus Hagrid",
+          "actor": "Robbie Coltrane"
+        },
+        {
+          "name": "Severus Snape",
+          "actor": "Alan Rickman"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-chamber-of-secrets",
+      "tmdb": 672,
+      "imdb": "tt0295297",
+      "type": "movie",
+      "title": "Harry Potter and the Chamber of Secrets",
+      "year": 2002,
+      "group": "Hogwarts Years",
+      "introduces": [
+        {
+          "name": "Dobby",
+          "actor": "Toby Jones"
+        },
+        {
+          "name": "Lucius Malfoy",
+          "actor": "Jason Isaacs"
+        },
+        {
+          "name": "Gilderoy Lockhart",
+          "actor": "Kenneth Branagh"
+        },
+        {
+          "name": "Ginny Weasley",
+          "actor": "Bonnie Wright"
+        },
+        {
+          "name": "Arthur Weasley",
+          "actor": "Mark Williams"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-prisoner-of-azkaban",
+      "tmdb": 673,
+      "imdb": "tt0304141",
+      "type": "movie",
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "year": 2004,
+      "group": "Hogwarts Years",
+      "introduces": [
+        {
+          "name": "Sirius Black",
+          "actor": "Gary Oldman"
+        },
+        {
+          "name": "Remus Lupin",
+          "actor": "David Thewlis"
+        },
+        {
+          "name": "Peter Pettigrew",
+          "actor": "Timothy Spall"
+        },
+        {
+          "name": "Sybill Trelawney",
+          "actor": "Emma Thompson"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-goblet-of-fire",
+      "tmdb": 674,
+      "imdb": "tt0330373",
+      "type": "movie",
+      "title": "Harry Potter and the Goblet of Fire",
+      "year": 2005,
+      "group": "Hogwarts Years",
+      "introduces": [
+        {
+          "name": "Lord Voldemort",
+          "actor": "Ralph Fiennes"
+        },
+        {
+          "name": "Alastor 'Mad-Eye' Moody",
+          "actor": "Brendan Gleeson"
+        },
+        {
+          "name": "Cedric Diggory",
+          "actor": "Robert Pattinson"
+        },
+        {
+          "name": "Rita Skeeter",
+          "actor": "Miranda Richardson"
+        },
+        {
+          "name": "Fleur Delacour",
+          "actor": "Clémence Poésy"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-order-of-the-phoenix",
+      "tmdb": 675,
+      "imdb": "tt0373889",
+      "type": "movie",
+      "title": "Harry Potter and the Order of the Phoenix",
+      "year": 2007,
+      "group": "The Second Wizarding War",
+      "introduces": [
+        {
+          "name": "Dolores Umbridge",
+          "actor": "Imelda Staunton"
+        },
+        {
+          "name": "Luna Lovegood",
+          "actor": "Evanna Lynch"
+        },
+        {
+          "name": "Bellatrix Lestrange",
+          "actor": "Helena Bonham Carter"
+        },
+        {
+          "name": "Nymphadora Tonks",
+          "actor": "Natalia Tena"
+        },
+        {
+          "name": "Kingsley Shacklebolt",
+          "actor": "George Harris"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-half-blood-prince",
+      "tmdb": 767,
+      "imdb": "tt0417741",
+      "type": "movie",
+      "title": "Harry Potter and the Half-Blood Prince",
+      "year": 2009,
+      "group": "The Second Wizarding War",
+      "introduces": [
+        {
+          "name": "Horace Slughorn",
+          "actor": "Jim Broadbent"
+        },
+        {
+          "name": "Narcissa Malfoy",
+          "actor": "Helen McCrory"
+        },
+        {
+          "name": "Fenrir Greyback",
+          "actor": "Dave Legeno"
+        },
+        {
+          "name": "Lavender Brown",
+          "actor": "Jessie Cave"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-deathly-hallows-part-1",
+      "tmdb": 12444,
+      "imdb": "tt0926084",
+      "type": "movie",
+      "title": "Harry Potter and the Deathly Hallows - Part 1",
+      "year": 2010,
+      "group": "The Second Wizarding War",
+      "introduces": [
+        {
+          "name": "Xenophilius Lovegood",
+          "actor": "Rhys Ifans"
+        },
+        {
+          "name": "Rufus Scrimgeour",
+          "actor": "Bill Nighy"
+        },
+        {
+          "name": "Bathilda Bagshot",
+          "actor": "Hazel Douglas"
+        }
+      ]
+    },
+    {
+      "key": "harry-potter-and-the-deathly-hallows-part-2",
+      "tmdb": 12445,
+      "imdb": "tt1201607",
+      "type": "movie",
+      "title": "Harry Potter and the Deathly Hallows - Part 2",
+      "year": 2011,
+      "group": "The Second Wizarding War",
+      "introduces": [
+        {
+          "name": "Aberforth Dumbledore",
+          "actor": "Ciarán Hinds"
+        },
+        {
+          "name": "Helena Ravenclaw",
+          "actor": "Kelly Macdonald"
+        },
+        {
+          "name": "Griphook",
+          "actor": "Warwick Davis"
+        }
+      ]
+    },
+    {
+      "key": "fantastic-beasts-and-where-to-find-them",
+      "tmdb": 259316,
+      "imdb": "tt3183660",
+      "type": "movie",
+      "title": "Fantastic Beasts and Where to Find Them",
+      "year": 2016,
+      "group": "Fantastic Beasts",
+      "introduces": [
+        {
+          "name": "Newt Scamander",
+          "actor": "Eddie Redmayne"
+        },
+        {
+          "name": "Tina Goldstein",
+          "actor": "Katherine Waterston"
+        },
+        {
+          "name": "Jacob Kowalski",
+          "actor": "Dan Fogler"
+        },
+        {
+          "name": "Queenie Goldstein",
+          "actor": "Alison Sudol"
+        },
+        {
+          "name": "Credence Barebone",
+          "actor": "Ezra Miller"
+        },
+        {
+          "name": "Gellert Grindelwald",
+          "actor": "Johnny Depp"
+        }
+      ]
+    },
+    {
+      "key": "fantastic-beasts-the-crimes-of-grindelwald",
+      "tmdb": 338952,
+      "imdb": "tt4123430",
+      "type": "movie",
+      "title": "Fantastic Beasts: The Crimes of Grindelwald",
+      "year": 2018,
+      "group": "Fantastic Beasts",
+      "introduces": [
+        {
+          "name": "Young Albus Dumbledore",
+          "actor": "Jude Law"
+        },
+        {
+          "name": "Leta Lestrange",
+          "actor": "Zoë Kravitz"
+        },
+        {
+          "name": "Nagini",
+          "actor": "Claudia Kim"
+        },
+        {
+          "name": "Nicolas Flamel",
+          "actor": "Brontis Jodorowsky"
+        }
+      ]
+    },
+    {
+      "key": "fantastic-beasts-the-secrets-of-dumbledore",
+      "tmdb": 338953,
+      "imdb": "tt4123432",
+      "type": "movie",
+      "title": "Fantastic Beasts: The Secrets of Dumbledore",
+      "year": 2022,
+      "group": "Fantastic Beasts",
+      "introduces": [
+        {
+          "name": "Eulalie 'Lally' Hicks",
+          "actor": "Jessica Williams"
+        },
+        {
+          "name": "Aberforth Dumbledore (Young)",
+          "actor": "Richard Coyle"
+        },
+        {
+          "name": "Vicência Santos",
+          "actor": "Maria Fernanda Cândido"
+        },
+        {
+          "name": "Anton Vogel",
+          "actor": "Oliver Masucci"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every Wizarding World film in the order it came out: the original eight Harry Potter films followed by the Fantastic Beasts prequels.",
+      "keys": [
+        "harry-potter-and-the-sorcerers-stone",
+        "harry-potter-and-the-chamber-of-secrets",
+        "harry-potter-and-the-prisoner-of-azkaban",
+        "harry-potter-and-the-goblet-of-fire",
+        "harry-potter-and-the-order-of-the-phoenix",
+        "harry-potter-and-the-half-blood-prince",
+        "harry-potter-and-the-deathly-hallows-part-1",
+        "harry-potter-and-the-deathly-hallows-part-2",
+        "fantastic-beasts-and-where-to-find-them",
+        "fantastic-beasts-the-crimes-of-grindelwald",
+        "fantastic-beasts-the-secrets-of-dumbledore"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "In-universe story order, starting with Newt Scamander and the rise of Grindelwald in the 1920s–1930s, followed by Harry Potter's years at Hogwarts.",
+      "keys": [
+        "fantastic-beasts-and-where-to-find-them",
+        "fantastic-beasts-the-crimes-of-grindelwald",
+        "fantastic-beasts-the-secrets-of-dumbledore",
+        "harry-potter-and-the-sorcerers-stone",
+        "harry-potter-and-the-chamber-of-secrets",
+        "harry-potter-and-the-prisoner-of-azkaban",
+        "harry-potter-and-the-goblet-of-fire",
+        "harry-potter-and-the-order-of-the-phoenix",
+        "harry-potter-and-the-half-blood-prince",
+        "harry-potter-and-the-deathly-hallows-part-1",
+        "harry-potter-and-the-deathly-hallows-part-2"
+      ]
+    }
+  }
+}

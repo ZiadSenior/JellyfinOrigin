@@ -90,10 +90,12 @@ static int vsyncOn __attribute__((unused));   /* SB_VSYNC=1: let the driver wait
 #include "core/i18n.h"
 #include "core/stremio.h"
 #include "core/jellyfin.h"
+#include "core/watchpath.h"
 #include "screens/board.h"
 #include "screens/login.h"
 #include "screens/detail.h"
 #include "screens/similar.h"
+#include "screens/watchpath.h"
 #include "screens/cwmenu.h"
 #include "screens/search.h"
 #include "screens/settings.h"
@@ -277,11 +279,11 @@ int main(int argc, char **argv) {
   if (getenv("SB_CRASHCARD_FIT")) { extern int crashcard_fit_check(const char *assetDir); int bad = crashcard_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the crash card's words in every language) */
   if (getenv("SB_STUDIO_FIT")) { extern int studio_fit_check(const char *assetDir); int bad = studio_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the Appearance studio's words in every language against their boxes) */
   if (getenv("SB_PSTUDIO_FIT")) { extern int pstudio_fit_check(const char *assetDir); int bad = pstudio_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the Player studio's words in every language) */
-  text_set_rtl(i18n_rtl()); icon_init(plat_asset_dir()); sb_init();
+  text_set_rtl(i18n_rtl()); icon_init(plat_asset_dir()); sb_init(); wp_init(plat_asset_dir());
   crashrep_stage("account"); app_init(); player_init(); crashrep_stage("frame");
   app_register(SCR_LOGIN, &loginScreen); app_register(SCR_HOME, &homeScreen); app_register(SCR_DISC, &discScreen); app_register(SCR_LIB, &libScreen);
-  app_register(SCR_DETAIL, &detailScreen); app_register(SCR_SIM, &simScreen); app_register(SCR_SEARCH, &searchScreen); app_register(SCR_SET, &setScreen); app_card_menu_hook = cwmenu_show;
-  if (sb_signed_in() || getenv("SB_SKIP_LOGIN")) { app_go(SCR_HOME, NULL, 1); splash_start(1, 0); } /* SB_SKIP_LOGIN: the default rows without an account (development) */
+  app_register(SCR_DETAIL, &detailScreen); app_register(SCR_SIM, &simScreen); app_register(SCR_WP, &wpScreen); app_register(SCR_SEARCH, &searchScreen); app_register(SCR_SET, &setScreen); app_card_menu_hook = cwmenu_show;
+  if (sb_signed_in() || getenv("SB_SKIP_LOGIN")) { if (sb_signed_in()) wp_refresh(); app_go(SCR_HOME, NULL, 1); splash_start(1, 0); } /* SB_SKIP_LOGIN: the default rows without an account (development) */
   else { app_splash_done = 1; app_go(SCR_LOGIN, NULL, 1); }
 
   const char *shot = getenv("SB_SHOT"); int shotAt = shot ? atoi(getenv("SB_SHOT_FRAME") ? getenv("SB_SHOT_FRAME") : "40") : -1;

@@ -417,7 +417,7 @@ def package_ipk(bin_path: Path) -> Path:
     for p in sorted((ROOT / "assets").glob("icons*.json")):
         entries.append((f"assets/{p.name}", p.read_bytes(), 0o644))
 
-    for sub in ("fonts", "i18n", "sounds", "guide", "flags"):
+    for sub in ("fonts", "i18n", "sounds", "guide", "flags", "watch_paths"):
         sub_dir = ROOT / "assets" / sub
         if sub_dir.is_dir():
             for p in sorted(sub_dir.rglob("*")):

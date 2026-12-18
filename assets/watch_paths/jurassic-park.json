@@ -1,0 +1,590 @@
+{
+  "$schema": "./schema.json",
+  "id": "jurassic-park",
+  "name": "Jurassic Park",
+  "shortName": "Jurassic Park",
+  "version": 1,
+  "category": "sci-fi",
+  "popularity": 80,
+  "theme": {
+    "accent": "#e23123",
+    "emblem": "velociraptor-tracks"
+  },
+  "nodes": [
+    {
+      "key": "jurassic-park",
+      "tmdb": 329,
+      "imdb": "tt0107290",
+      "type": "movie",
+      "title": "Jurassic Park",
+      "year": 1993,
+      "group": "Jurassic Park",
+      "introduces": [
+        {
+          "name": "Dr. Alan Grant",
+          "actor": "Sam Neill"
+        },
+        {
+          "name": "Dr. Ellie Sattler",
+          "actor": "Laura Dern"
+        },
+        {
+          "name": "Dr. Ian Malcolm",
+          "actor": "Jeff Goldblum"
+        },
+        {
+          "name": "John Hammond",
+          "actor": "Richard Attenborough"
+        },
+        {
+          "name": "Lex Murphy",
+          "actor": "Ariana Richards"
+        },
+        {
+          "name": "Tim Murphy",
+          "actor": "Joseph Mazzello"
+        },
+        {
+          "name": "Dr. Henry Wu",
+          "actor": "BD Wong"
+        },
+        {
+          "name": "Dennis Nedry",
+          "actor": "Wayne Knight"
+        },
+        {
+          "name": "Lewis Dodgson",
+          "actor": "Cameron Thor"
+        },
+        {
+          "name": "Mr. DNA",
+          "actor": "Greg Burson"
+        },
+        {
+          "name": "Robert Muldoon",
+          "actor": "Bob Peck"
+        },
+        {
+          "name": "Donald Gennaro",
+          "actor": "Martin Ferrero"
+        },
+        {
+          "name": "Ray Arnold",
+          "actor": "Samuel L. Jackson"
+        },
+        {
+          "name": "Dr. Harding",
+          "actor": "Jerry Molen"
+        }
+      ]
+    },
+    {
+      "key": "the-lost-world-jurassic-park",
+      "tmdb": 330,
+      "imdb": "tt0119567",
+      "type": "movie",
+      "title": "The Lost World: Jurassic Park",
+      "year": 1997,
+      "group": "Jurassic Park",
+      "introduces": [
+        {
+          "name": "Dr. Sarah Harding",
+          "actor": "Julianne Moore"
+        },
+        {
+          "name": "Kelly Curtis",
+          "actor": "Vanessa Lee Chester"
+        },
+        {
+          "name": "Nick Van Owen",
+          "actor": "Vince Vaughn"
+        },
+        {
+          "name": "Eddie Carr",
+          "actor": "Richard Schiff"
+        },
+        {
+          "name": "Roland Tembo",
+          "actor": "Pete Postlethwaite"
+        },
+        {
+          "name": "Peter Ludlow",
+          "actor": "Arliss Howard"
+        },
+        {
+          "name": "Ajay Sidhu",
+          "actor": "Harvey Jason"
+        },
+        {
+          "name": "Dr. Robert Burke",
+          "actor": "Thomas F. Duffy"
+        },
+        {
+          "name": "Dieter Stark",
+          "actor": "Peter Stormare"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-park-iii",
+      "tmdb": 331,
+      "imdb": "tt0163025",
+      "type": "movie",
+      "title": "Jurassic Park III",
+      "year": 2001,
+      "group": "Jurassic Park",
+      "introduces": [
+        {
+          "name": "Paul Kirby",
+          "actor": "William H. Macy"
+        },
+        {
+          "name": "Amanda Kirby",
+          "actor": "Téa Leoni"
+        },
+        {
+          "name": "Billy Brennan",
+          "actor": "Alessandro Nivola"
+        },
+        {
+          "name": "Eric Kirby",
+          "actor": "Trevor Morgan"
+        },
+        {
+          "name": "Udesky",
+          "actor": "Michael Jeter"
+        },
+        {
+          "name": "Nash",
+          "actor": "Bruce A. Young"
+        },
+        {
+          "name": "Cooper",
+          "actor": "John Diehl"
+        },
+        {
+          "name": "Ben Hildebrand",
+          "actor": "Mark Harelik"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world",
+      "tmdb": 135397,
+      "imdb": "tt0369610",
+      "type": "movie",
+      "title": "Jurassic World",
+      "year": 2015,
+      "group": "Jurassic World",
+      "introduces": [
+        {
+          "name": "Owen Grady",
+          "actor": "Chris Pratt"
+        },
+        {
+          "name": "Claire Dearing",
+          "actor": "Bryce Dallas Howard"
+        },
+        {
+          "name": "Gray Mitchell",
+          "actor": "Ty Simpkins"
+        },
+        {
+          "name": "Zach Mitchell",
+          "actor": "Nick Robinson"
+        },
+        {
+          "name": "Simon Masrani",
+          "actor": "Irrfan Khan"
+        },
+        {
+          "name": "Vic Hoskins",
+          "actor": "Vincent D'Onofrio"
+        },
+        {
+          "name": "Barry Sembène",
+          "actor": "Omar Sy"
+        },
+        {
+          "name": "Lowery",
+          "actor": "Jake Johnson"
+        },
+        {
+          "name": "Vivian",
+          "actor": "Lauren Lapkus"
+        },
+        {
+          "name": "Karen Mitchell",
+          "actor": "Judy Greer"
+        },
+        {
+          "name": "Scott Mitchell",
+          "actor": "Andy Buckley"
+        },
+        {
+          "name": "Zara",
+          "actor": "Katie McGrath"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world-fallen-kingdom",
+      "tmdb": 351286,
+      "imdb": "tt4881806",
+      "type": "movie",
+      "title": "Jurassic World: Fallen Kingdom",
+      "year": 2018,
+      "group": "Jurassic World",
+      "introduces": [
+        {
+          "name": "Franklin Webb",
+          "actor": "Justice Smith"
+        },
+        {
+          "name": "Dr. Zia Rodriguez",
+          "actor": "Daniella Pineda"
+        },
+        {
+          "name": "Maisie Lockwood",
+          "actor": "Isabella Sermon"
+        },
+        {
+          "name": "Iris",
+          "actor": "Geraldine Chaplin"
+        },
+        {
+          "name": "Sir Benjamin Lockwood",
+          "actor": "James Cromwell"
+        },
+        {
+          "name": "Eli Mills",
+          "actor": "Rafe Spall"
+        },
+        {
+          "name": "Ken Wheatley",
+          "actor": "Ted Levine"
+        },
+        {
+          "name": "Mr. Eversoll",
+          "actor": "Toby Jones"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world-dominion",
+      "tmdb": 507086,
+      "imdb": "tt8041270",
+      "type": "movie",
+      "title": "Jurassic World Dominion",
+      "year": 2022,
+      "group": "Age of the Dinosaurs",
+      "introduces": [
+        {
+          "name": "Ramsay Cole",
+          "actor": "Mamoudou Athie"
+        },
+        {
+          "name": "Kayla Watts",
+          "actor": "DeWanda Wise"
+        },
+        {
+          "name": "Soyona Santos",
+          "actor": "Dichen Lachman"
+        },
+        {
+          "name": "Rainn Delacourt",
+          "actor": "Scott Haze"
+        },
+        {
+          "name": "Charlotte Lockwood",
+          "actor": "Elva Trill"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world-rebirth",
+      "tmdb": 1234821,
+      "imdb": "tt31036941",
+      "type": "movie",
+      "title": "Jurassic World Rebirth",
+      "year": 2025,
+      "group": "The New Era",
+      "introduces": [
+        {
+          "name": "Zora Bennett",
+          "actor": "Scarlett Johansson"
+        },
+        {
+          "name": "Dr. Henry Loomis",
+          "actor": "Jonathan Bailey"
+        },
+        {
+          "name": "Duncan Kincaid",
+          "actor": "Mahershala Ali"
+        },
+        {
+          "name": "Martin Krebs",
+          "actor": "Rupert Friend"
+        },
+        {
+          "name": "Reuben Delgado",
+          "actor": "Manuel Garcia-Rulfo"
+        },
+        {
+          "name": "Teresa Delgado",
+          "actor": "Luna Blaise"
+        },
+        {
+          "name": "Xavier Dobbs",
+          "actor": "David Iacono"
+        },
+        {
+          "name": "Isabella Delgado",
+          "actor": "Audrina Miranda"
+        },
+        {
+          "name": "LeClerc",
+          "actor": "Bechir Sylvain"
+        },
+        {
+          "name": "Nina",
+          "actor": "Philippine Velge"
+        },
+        {
+          "name": "Bobby Atwater",
+          "actor": "Ed Skrein"
+        }
+      ]
+    },
+    {
+      "key": "battle-at-big-rock",
+      "tmdb": 630322,
+      "imdb": "tt10942816",
+      "type": "movie",
+      "title": "Battle at Big Rock",
+      "year": 2019,
+      "group": "Age of the Dinosaurs",
+      "introduces": [
+        {
+          "name": "Dennis",
+          "actor": "André Holland"
+        },
+        {
+          "name": "Mariana",
+          "actor": "Natalie Martinez"
+        },
+        {
+          "name": "Kadasha",
+          "actor": "Melody Hurd"
+        },
+        {
+          "name": "Mateo",
+          "actor": "Pierson Salvador"
+        },
+        {
+          "name": "Greg",
+          "actor": "Chris Finlayson"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world-camp-cretaceous-s1",
+      "tmdb": 93741,
+      "imdb": "tt10436228",
+      "tvdb": 365066,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Jurassic World Camp Cretaceous (Season 1)",
+      "year": 2020,
+      "group": "Jurassic World",
+      "introduces": [
+        {
+          "name": "Darius Bowman",
+          "actor": "Paul-Mikél Williams"
+        },
+        {
+          "name": "Ben Pincus",
+          "actor": "Sean Giambrone"
+        },
+        {
+          "name": "Yasmina \"Yaz\" Fadoula",
+          "actor": "Kausar Mohammed"
+        },
+        {
+          "name": "Brooklynn",
+          "actor": "Jenna Ortega"
+        },
+        {
+          "name": "Kenji Kon",
+          "actor": "Ryan Potter"
+        },
+        {
+          "name": "Sammy Gutierrez",
+          "actor": "Raini Rodriguez"
+        }
+      ]
+    },
+    {
+      "key": "jurassic-world-camp-cretaceous-s2",
+      "tmdb": 93741,
+      "imdb": "tt10436228",
+      "tvdb": 365066,
+      "type": "tv",
+      "seasons": [
+        2
+      ],
+      "title": "Jurassic World Camp Cretaceous (Season 2)",
+      "year": 2021,
+      "group": "Jurassic World",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-camp-cretaceous-s3",
+      "tmdb": 93741,
+      "imdb": "tt10436228",
+      "tvdb": 365066,
+      "type": "tv",
+      "seasons": [
+        3
+      ],
+      "title": "Jurassic World Camp Cretaceous (Season 3)",
+      "year": 2021,
+      "group": "Jurassic World",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-camp-cretaceous-s4",
+      "tmdb": 93741,
+      "imdb": "tt10436228",
+      "tvdb": 365066,
+      "type": "tv",
+      "seasons": [
+        4
+      ],
+      "title": "Jurassic World Camp Cretaceous (Season 4)",
+      "year": 2021,
+      "group": "Jurassic World",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-camp-cretaceous-s5",
+      "tmdb": 93741,
+      "imdb": "tt10436228",
+      "tvdb": 365066,
+      "type": "tv",
+      "seasons": [
+        5
+      ],
+      "title": "Jurassic World Camp Cretaceous (Season 5)",
+      "year": 2022,
+      "group": "Jurassic World",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-chaos-theory-s1",
+      "tmdb": 237512,
+      "imdb": "tt29899148",
+      "tvdb": 440997,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Jurassic World Chaos Theory (Season 1)",
+      "year": 2024,
+      "group": "Age of the Dinosaurs",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-chaos-theory-s2",
+      "tmdb": 237512,
+      "imdb": "tt29899148",
+      "tvdb": 440997,
+      "type": "tv",
+      "seasons": [
+        2
+      ],
+      "title": "Jurassic World Chaos Theory (Season 2)",
+      "year": 2024,
+      "group": "Age of the Dinosaurs",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-chaos-theory-s3",
+      "tmdb": 237512,
+      "imdb": "tt29899148",
+      "tvdb": 440997,
+      "type": "tv",
+      "seasons": [
+        3
+      ],
+      "title": "Jurassic World Chaos Theory (Season 3)",
+      "year": 2025,
+      "group": "Age of the Dinosaurs",
+      "introduces": []
+    },
+    {
+      "key": "jurassic-world-chaos-theory-s4",
+      "tmdb": 237512,
+      "imdb": "tt29899148",
+      "tvdb": 440997,
+      "type": "tv",
+      "seasons": [
+        4
+      ],
+      "title": "Jurassic World Chaos Theory (Season 4)",
+      "year": 2025,
+      "group": "Age of the Dinosaurs",
+      "introduces": []
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Everything, in the order it came out.",
+      "keys": [
+        "jurassic-park",
+        "the-lost-world-jurassic-park",
+        "jurassic-park-iii",
+        "jurassic-world",
+        "jurassic-world-fallen-kingdom",
+        "battle-at-big-rock",
+        "jurassic-world-camp-cretaceous-s1",
+        "jurassic-world-camp-cretaceous-s2",
+        "jurassic-world-camp-cretaceous-s3",
+        "jurassic-world-camp-cretaceous-s4",
+        "jurassic-world-dominion",
+        "jurassic-world-camp-cretaceous-s5",
+        "jurassic-world-chaos-theory-s1",
+        "jurassic-world-chaos-theory-s2",
+        "jurassic-world-chaos-theory-s3",
+        "jurassic-world-rebirth",
+        "jurassic-world-chaos-theory-s4"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Follows the in-universe timeline pretty closely. The fully accurate timeline splits seasons.",
+      "keys": [
+        "jurassic-park",
+        "the-lost-world-jurassic-park",
+        "jurassic-park-iii",
+        "jurassic-world",
+        "jurassic-world-camp-cretaceous-s1",
+        "jurassic-world-camp-cretaceous-s2",
+        "jurassic-world-camp-cretaceous-s3",
+        "jurassic-world-camp-cretaceous-s4",
+        "jurassic-world-camp-cretaceous-s5",
+        "jurassic-world-fallen-kingdom",
+        "battle-at-big-rock",
+        "jurassic-world-chaos-theory-s1",
+        "jurassic-world-chaos-theory-s2",
+        "jurassic-world-chaos-theory-s3",
+        "jurassic-world-dominion",
+        "jurassic-world-chaos-theory-s4",
+        "jurassic-world-rebirth"
+      ]
+    }
+  }
+}

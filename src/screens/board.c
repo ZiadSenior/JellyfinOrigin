@@ -32,6 +32,7 @@
 #include "screens/tasteoffer.h"
 #include "screens/player.h"
 #include "screens/lib.h"
+#include "core/watchpath.h"
 
 #define MAXROWS 128 /* every installed catalog has its row (the answers' tokens carry the row in 7 bits) */
 #define FEAT_ROW (MAXROWS - 1) /* a token's row for a spotlight title */
@@ -69,7 +70,7 @@ typedef struct { char id[SB_ID], type[24], name[256], metaName[256], metaLine[96
 typedef struct { unsigned ver, lg; int spot, discName, discDesc, homeName, st, lyName; MetaParts mp, mpL; } HeroLay; /* (lyName, mpL: the layout's name lines and facts) */
 typedef struct {
   int kind;                       /* 0 home, 1 disc */
-  Row rows[MAXROWS]; int n, rowIdx, built; unsigned gen, libVer, adSig; /* (adSig: the addons on, for the profile in use, when its rows were asked for: core/stremio.c sb_addons_sig) */
+  Row rows[MAXROWS]; int n, rowIdx, built; unsigned gen, libVer, wpVer, adSig; /* (adSig: the addons on, for the profile in use, when its rows were asked for: core/stremio.c sb_addons_sig) */
   /* Discover's spotlight: this year's films and the trending series, alternating; it moves on every 4 s */
   Item feat[NFEAT]; int nfeat, featIdx, featOn, featLoad, featGotM, featGotS; ItemList featM, featS; double featAt, featArmAt; int swDir; /* featArmAt: when its timer started (the current dot fills up to featAt); swDir: the way the last move went */
   Tween spotY, rowsA, spotA, dotsA, dotW[NFEAT]; int heroSpot, dotsWant; double dotsGo; char scoped[SB_ID];
@@ -420,6 +421,9 @@ static void load_catalog_rows(Board *b, int disc, int keep) {
     if (slots[si].kind == 4) { int n0 = b->n; ItemList fy; memset(&fy, 0, sizeof fy); /* For you (core/taste.h): the picks for the moment, as a row */
       if (taste_row(&fy, 20) > 0) { Row *r = row_add(b, "For you", 0, 0); if (r) { r->items = fy; r->hidden = 0; } else itemlist_clear(&fy); } else { itemlist_clear(&fy); if (all) { Row *e = row_add(b, "For you", 0, 0); if (e) e->hidden = 0; } }
       if (b->n > n0) { Row *e = &b->rows[b->n - 1]; snprintf(e->key, sizeof e->key, "%s", slots[si].key); e->dim = slots[si].hidden != 0; } continue; }
+    if (slots[si].kind == 5) { int n0 = b->n; ItemList wp; memset(&wp, 0, sizeof wp);
+      if (wp_home_row(&wp) > 0) { Row *r = row_add(b, slots[si].title, 0, 0); if (r) { r->items = wp; r->hidden = 0; } else itemlist_clear(&wp); } else { itemlist_clear(&wp); if (all) { Row *e = row_add(b, slots[si].title, 0, 0); if (e) e->hidden = 0; } }
+      if (b->n > n0) { Row *e = &b->rows[b->n - 1]; snprintf(e->key, sizeof e->key, "%s", slots[si].key); e->dim = slots[si].hidden != 0; } continue; }
     if (slots[si].kind < 3) { int n0 = b->n; board_special_row(b, kp, nk, slots[si].kind);
       if (b->n == n0 && all) { Row *e = row_add(b, slots[si].title, slots[si].kind < 2, 0); if (e) { e->round = slots[si].kind == 2; e->hidden = 0; } } /* (editing: an empty one still has its place to move) */
       if (b->n > n0) { Row *e = &b->rows[b->n - 1]; snprintf(e->key, sizeof e->key, "%s", slots[si].key); e->dim = slots[si].hidden != 0; } continue; }
@@ -749,7 +753,7 @@ static void on_meta(cJSON *m, void *ud) {
       if (strcmp(dl, it->metaLine)) snprintf(it->metaLine, sizeof it->metaLine, "%s", dl); } }
   if (b->heroSet && !strcmp(b->hero.id, it->id)) { snprintf(b->hero.description, sizeof b->hero.description, "%s", it->description); snprintf(b->hero.metaLine, sizeof b->hero.metaLine, "%s", it->metaLine); b->heroVer++; }
 }
-static void meta_ask(Board *b, int row, int col) { Item *it = item_at(b, row, col); if (!it || !it->id[0]) return; /* (the details also when the catalog gave words: their facts are the title page's) */
+static void meta_ask(Board *b, int row, int col) { Item *it = item_at(b, row, col); if (!it || !it->id[0] || !strcmp(it->type, "watchpath")) return; /* (the details also when the catalog gave words: their facts are the title page's) */
   sb_meta(it->type, it->id, on_meta, (void *)(uintptr_t)(((uintptr_t)(b - boards) << 31) | ((uintptr_t)row << 20) | ((uintptr_t)(col & 0xfff) << 8) | (uintptr_t)(b->gen & 0xff))); }
 static void logo_src(const Item *it, char *out, size_t cap) { const TmdbLoc *L = tmdb_loc(it->type, it->id, 1); if (L && L->logo && L->logo[0]) snprintf(out, cap, "%s", L->logo); else sb_logo_of(it, out, cap); }
 /* the text art of the titles the hero may show next, asked for well before (at the exact size it is drawn: one
@@ -899,7 +903,7 @@ static void hero_tick(Board *b, float dt) {
   if (b->fadeHold > 0 && (now >= b->fadeHold || desc_ready(b, b->view.desc))) { b->fadeHold = 0; tween_to(&b->heroA, 1, fade_in(b), EASE_CSS_EASEOUT); }
   if (b->heroPhase == HP_GATHER) {
     const Item *it = &b->hero; char lu[512]; logo_src(it, lu, sizeof lu);
-    int loc = tmdb_wait(&b->hw, it->type, it->id, 1, TMDB_WAIT_HERO), logo = !lu[0] || img_loaded(lu) || img_failed(lu), meta = it->description[0] != 0 && sb_meta_cached(it->type, it->id) != NULL; /* the details too: their facts, not the catalog's, so the line never changes after it shows */
+    int loc = tmdb_wait(&b->hw, it->type, it->id, 1, TMDB_WAIT_HERO), logo = !lu[0] || img_loaded(lu) || img_failed(lu), meta = !strcmp(it->type, "watchpath") || (it->description[0] != 0 && sb_meta_cached(it->type, it->id) != NULL); /* the details too: their facts, not the catalog's, so the line never changes after it shows */
     if (lu[0] && !logo) img_get(lu, 520, 175, NULL);
     if (loc && logo && meta) { const TmdbLoc *L = tmdb_loc(it->type, it->id, 1); meta = desc_ready(b, L && L->overview && L->overview[0] ? L->overview : it->description); } /* its lines rasterised while it is invisible */
     if (hero_live(it)) { if (el >= b->heroFo + 0.01 && (logo || el >= 1.5)) { b->heroPhase = HP_IDLE; hero_put(b); } return; } /* a channel: its logo only */
@@ -1089,7 +1093,7 @@ int play_home_on(void) { return !home_rows_only() && best_on() && !strcmp(store_
 int app_ok_plays(const Item *it);
 /* the pill shows where OK plays: Play from Home on, any title or channel; off, only the cards OK already plays from
    (Continue Watching, a channel), so it always says what OK does. Never All channels */
-static int play_pill(Board *b) { const Item *it = &b->viewIt; if (!strcmp(b->view.id, LIVE_ALL_ID)) return 0; return play_home_on() || app_ok_plays(it); }
+static int play_pill(Board *b) { const Item *it = &b->viewIt; if (!strcmp(b->view.id, LIVE_ALL_ID) || !strcmp(b->view.type, "watchpath")) return 0; return play_home_on() || app_ok_plays(it); }
 static float play_h(int px) { return px * 2.0f; } /* the button's height */
 /* the button: a white pill, the play mark and Play or Resume in it, dark; beside it, quieter, the hint that holding OK opens the title's page. y its top */
 static float play_line_at(const Item *it, float x, float y, int px, float a, int al);
@@ -1189,9 +1193,10 @@ static void hero_draw(Board *b) {
 
 /* ---- the screen ---- */
 static void board_enter_k(Board *b) {
+  if (b->kind == 0) wp_refresh();
   int adCh = b->built && b->adSig != sb_addons_sig(); if (adCh && b->kind == 1) b->nfeat = 0; /* (made with other addons on: another profile's, or one switched since: its rows asked again, nothing kept) */
-  int fresh = !b->built || adCh || (b->kind == 0 && b->libVer != lib_version()), keep = b->n > 0 && !adCh;
-  if (fresh) { keepItems = b->built && keep && !adCh; b->built = 1; b->libVer = lib_version(); b->adSig = sb_addons_sig(); load_catalog_rows(b, b->kind == 1, keep); keepItems = 0; int rc = 0; for (int i = 0; i < b->n; i++) rc += b->rows[i].hasDef; fprintf(stderr, "[board] %s made: %d catalog rows (addons %08x%s)\n", b->kind ? "Discover" : "Home", rc, b->adSig, adCh ? ", changed" : ""); } /* (built before: only the library moved) */
+  int fresh = !b->built || adCh || (b->kind == 0 && (b->libVer != lib_version() || b->wpVer != wp_version())), keep = b->n > 0 && !adCh;
+  if (fresh) { keepItems = b->built && keep && !adCh; b->built = 1; b->libVer = lib_version(); b->wpVer = wp_version(); b->adSig = sb_addons_sig(); load_catalog_rows(b, b->kind == 1, keep); keepItems = 0; int rc = 0; for (int i = 0; i < b->n; i++) rc += b->rows[i].hasDef; fprintf(stderr, "[board] %s made: %d catalog rows (addons %08x%s)\n", b->kind ? "Discover" : "Home", rc, b->adSig, adCh ? ", changed" : ""); } /* (built before: only the library moved) */
   if (b->kind == 1) { feat_fill(b); feat_arm(b); fy_enter(b); /* (the rows are where they stay: nothing lowered or dimmed on arrival) */ } /* arriving on the spotlight: the rows start where they will rest (no slide down after) */
   if (app_splash_done) timer_start(&b->fade, 0.5f); /* every switch to this tab: the rows rise in one after another (row_in) */
   for (int i = 0; i < b->n; i++) { slide_row(&b->rows[i]); tween_set(&b->rows[i].off, b->rows[i].off.to); }
@@ -2095,12 +2100,12 @@ int board_home_ready(void) {
    first screen shows: the first title's details, translation, logo and backdrop, the first cards. 1 when all is in */
 static int board_warm(Board *b) {
   if (cur() == b) return 1;
-  if (!b->built) { b->built = 1; b->libVer = lib_version(); b->adSig = sb_addons_sig(); load_catalog_rows(b, b->kind == 1, 0); if (b->kind == 1) feat_fill(b); return 0; }
+  if (!b->built) { b->built = 1; b->libVer = lib_version(); b->wpVer = wp_version(); b->adSig = sb_addons_sig(); load_catalog_rows(b, b->kind == 1, 0); if (b->kind == 1) feat_fill(b); return 0; }
   if (b->kind == 0) lay_shapes(b); /* (its rows' shapes before its first cards are asked for) */
   const Item *it = focused_of(b); if (!it) return 0;
   if (b->kind == 1 && spotOn(b) && !b->nfeat) return 0; /* the spotlight's titles first */
   int sp = spotOn(b), row = sp ? FEAT_ROW : b->rowIdx, col = sp ? b->featIdx % b->nfeat : b->rows[b->rowIdx].col;
-  if (!sb_meta_cached(it->type, it->id)) meta_ask(b, row, col);
+  if (strcmp(it->type, "watchpath") && !sb_meta_cached(it->type, it->id)) meta_ask(b, row, col);
   int loc = !tmdb_wanted(it->id) || tmdb_loc(it->type, it->id, 1) != NULL; /* (asks for it) */
   char u[512]; int pics = 1, cards = 1;
   /* pictures only where memory allows: on a small budget another tab's pictures would push out the ones on screen
@@ -2109,7 +2114,7 @@ static int board_warm(Board *b) {
     logo_src(it, u, sizeof u); if (u[0]) { img_prefetch_pri(u, 520, 175); pics = pics && (img_loaded(u) || img_failed(u)); }
     if (sb_bg_mid(it, u, sizeof u)[0]) { img_get(u, 1280, 720, NULL); pics = pics && (img_loaded(u) || img_failed(u)); } /* at the size the backdrop draws it */
     cards = first_cards(b, b->kind == 1 ? 1 : 2); }
-  return loc && pics && cards && sb_meta_cached(it->type, it->id) != NULL;
+  return loc && pics && cards && (!strcmp(it->type, "watchpath") || sb_meta_cached(it->type, it->id) != NULL);
 }
 /* right after start: Discover, Home and the Library get their first screen ready one after the other, a little
    at a time (every quarter second, never while the remote moves), so a tab switch never shows a first load; each
@@ -2181,14 +2186,14 @@ static int board_origin(float *x, float *y) {
 void board_rebuild(void) { /* (a sync or a change of the library or the addons) the rows found again by what they are, the focus on the very title, what they had loaded kept, the cards gliding to new places */
   Board *b = cur(); if (!b) return;
   if (b->kind == 1) { b->libVer = lib_version(); hero_soon(b, 70); return; } /* (Discover keeps its listing where it is) */
-  b->built = 1; b->libVer = lib_version(); b->adSig = sb_addons_sig(); keepItems = 1; load_catalog_rows(b, b->kind == 1, b->n > 0); keepItems = 0;
+  b->built = 1; b->libVer = lib_version(); b->wpVer = wp_version(); b->adSig = sb_addons_sig(); keepItems = 1; load_catalog_rows(b, b->kind == 1, b->n > 0); keepItems = 0;
   hero_soon(b, 70);
 }
 void board_refresh_current(void) { Board *b = cur(); if (b) { b->built = 0; board_enter_k(b); } }
 /* the library changed under the page (watched, added, removed): its rows take the change in place, nothing replays (the
    card that changed says so itself) */
 void board_refresh_quiet(void) { Board *b = cur(); if (!b) return; if (b->kind == 1) { b->libVer = lib_version(); if (b->adSig != sb_addons_sig()) { b->nfeat = 0; b->built = 1; b->adSig = sb_addons_sig(); load_catalog_rows(b, 1, 0); feat_fill(b); fy_enter(b); } return; } /* (on screen when the addons changed, another profile's from a phone: its catalogs asked again) */ /* Discover: its catalog does not change with the library (each poster shows its own saved / watched badge); nothing is asked again, nothing moves */
-  b->built = 1; b->libVer = lib_version(); b->adSig = sb_addons_sig(); keepItems = 1; load_catalog_rows(b, b->kind == 1, b->n > 0); keepItems = 0; } /* (a library change: the catalogs' rows keep what they had) */
+  b->built = 1; b->libVer = lib_version(); b->wpVer = wp_version(); b->adSig = sb_addons_sig(); keepItems = 1; load_catalog_rows(b, b->kind == 1, b->n > 0); keepItems = 0; } /* (a library change: the catalogs' rows keep what they had) */
 /* the row the focus is on, when it lists id (a channel's line-up: Up / Down in the player goes along it) */
 int board_row_items(const char *id, const Item **items) {
   Board *b = cur(); if (!b || b->rowIdx < 0 || b->rowIdx >= b->n) return 0; const Row *r = &b->rows[b->rowIdx];

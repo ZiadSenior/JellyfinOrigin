@@ -1,0 +1,823 @@
+{
+  "$schema": "./schema.json",
+  "id": "james-bond",
+  "name": "James Bond",
+  "shortName": "007",
+  "version": 1,
+  "category": "other",
+  "popularity": 80,
+  "theme": {
+    "accent": "#b9c2c9",
+    "emblem": "james-bond-aperture"
+  },
+  "nodes": [
+    {
+      "key": "dr-no",
+      "tmdb": 646,
+      "imdb": "tt0055928",
+      "type": "movie",
+      "title": "Dr. No",
+      "year": 1962,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "James Bond",
+          "actor": "Sean Connery"
+        },
+        {
+          "name": "Honey Ryder",
+          "actor": "Ursula Andress"
+        },
+        {
+          "name": "Dr. No",
+          "actor": "Joseph Wiseman"
+        },
+        {
+          "name": "Felix Leiter",
+          "actor": "Jack Lord"
+        },
+        {
+          "name": "Quarrel",
+          "actor": "John Kitzmiller"
+        },
+        {
+          "name": "Sylvia Trench",
+          "actor": "Eunice Gayson"
+        },
+        {
+          "name": "M",
+          "actor": "Bernard Lee"
+        },
+        {
+          "name": "Miss Moneypenny",
+          "actor": "Lois Maxwell"
+        }
+      ]
+    },
+    {
+      "key": "from-russia-with-love",
+      "tmdb": 657,
+      "imdb": "tt0057076",
+      "type": "movie",
+      "title": "From Russia with Love",
+      "year": 1963,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "Tatiana Romanova",
+          "actor": "Daniela Bianchi"
+        },
+        {
+          "name": "Kerim Bey",
+          "actor": "Pedro Armendáriz"
+        },
+        {
+          "name": "Red Grant",
+          "actor": "Robert Shaw"
+        },
+        {
+          "name": "Rosa Klebb",
+          "actor": "Lotte Lenya"
+        },
+        {
+          "name": "Q",
+          "actor": "Desmond Llewelyn"
+        }
+      ]
+    },
+    {
+      "key": "goldfinger",
+      "tmdb": 658,
+      "imdb": "tt0058150",
+      "type": "movie",
+      "title": "Goldfinger",
+      "year": 1964,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "Auric Goldfinger",
+          "actor": "Gert Fröbe"
+        },
+        {
+          "name": "Pussy Galore",
+          "actor": "Honor Blackman"
+        },
+        {
+          "name": "Oddjob",
+          "actor": "Harold Sakata"
+        },
+        {
+          "name": "Jill Masterson",
+          "actor": "Shirley Eaton"
+        },
+        {
+          "name": "Tilly Masterson",
+          "actor": "Tania Mallet"
+        }
+      ]
+    },
+    {
+      "key": "thunderball",
+      "tmdb": 660,
+      "imdb": "tt0059800",
+      "type": "movie",
+      "title": "Thunderball",
+      "year": 1965,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "Domino Derval",
+          "actor": "Claudine Auger"
+        },
+        {
+          "name": "Emilio Largo",
+          "actor": "Adolfo Celi"
+        },
+        {
+          "name": "Fiona Volpe",
+          "actor": "Luciana Paluzzi"
+        }
+      ]
+    },
+    {
+      "key": "you-only-live-twice",
+      "tmdb": 667,
+      "imdb": "tt0062512",
+      "type": "movie",
+      "title": "You Only Live Twice",
+      "year": 1967,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "Aki",
+          "actor": "Akiko Wakabayashi"
+        },
+        {
+          "name": "Kissy Suzuki",
+          "actor": "Mie Hama"
+        },
+        {
+          "name": "Tiger Tanaka",
+          "actor": "Tetsuro Tamba"
+        },
+        {
+          "name": "Helga Brandt",
+          "actor": "Karin Dor"
+        },
+        {
+          "name": "Ernst Stavro Blofeld",
+          "actor": "Donald Pleasence"
+        }
+      ]
+    },
+    {
+      "key": "on-her-majestys-secret-service",
+      "tmdb": 668,
+      "imdb": "tt0064757",
+      "type": "movie",
+      "title": "On Her Majesty's Secret Service",
+      "year": 1969,
+      "group": "George Lazenby",
+      "introduces": [
+        {
+          "name": "Tracy di Vicenzo",
+          "actor": "Diana Rigg"
+        },
+        {
+          "name": "Marc-Ange Draco",
+          "actor": "Gabriele Ferzetti"
+        },
+        {
+          "name": "Irma Bunt",
+          "actor": "Ilse Steppat"
+        }
+      ]
+    },
+    {
+      "key": "diamonds-are-forever",
+      "tmdb": 681,
+      "imdb": "tt0066995",
+      "type": "movie",
+      "title": "Diamonds Are Forever",
+      "year": 1971,
+      "group": "Sean Connery",
+      "introduces": [
+        {
+          "name": "Tiffany Case",
+          "actor": "Jill St. John"
+        },
+        {
+          "name": "Plenty O'Toole",
+          "actor": "Lana Wood"
+        },
+        {
+          "name": "Willard Whyte",
+          "actor": "Jimmy Dean"
+        },
+        {
+          "name": "Mr. Kidd",
+          "actor": "Putter Smith"
+        },
+        {
+          "name": "Mr. Wint",
+          "actor": "Bruce Glover"
+        }
+      ]
+    },
+    {
+      "key": "live-and-let-die",
+      "tmdb": 253,
+      "imdb": "tt0070328",
+      "type": "movie",
+      "title": "Live and Let Die",
+      "year": 1973,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Kananga",
+          "actor": "Yaphet Kotto"
+        },
+        {
+          "name": "Solitaire",
+          "actor": "Jane Seymour"
+        },
+        {
+          "name": "Sheriff J.W. Pepper",
+          "actor": "Clifton James"
+        },
+        {
+          "name": "Tee Hee",
+          "actor": "Julius Harris"
+        },
+        {
+          "name": "Baron Samedi",
+          "actor": "Geoffrey Holder"
+        }
+      ]
+    },
+    {
+      "key": "the-man-with-the-golden-gun",
+      "tmdb": 682,
+      "imdb": "tt0071807",
+      "type": "movie",
+      "title": "The Man with the Golden Gun",
+      "year": 1974,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Francisco Scaramanga",
+          "actor": "Christopher Lee"
+        },
+        {
+          "name": "Mary Goodnight",
+          "actor": "Britt Ekland"
+        },
+        {
+          "name": "Andrea Anders",
+          "actor": "Maud Adams"
+        },
+        {
+          "name": "Nick Nack",
+          "actor": "Hervé Villechaize"
+        }
+      ]
+    },
+    {
+      "key": "the-spy-who-loved-me",
+      "tmdb": 691,
+      "imdb": "tt0076752",
+      "type": "movie",
+      "title": "The Spy Who Loved Me",
+      "year": 1977,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Anya Amasova",
+          "actor": "Barbara Bach"
+        },
+        {
+          "name": "Karl Stromberg",
+          "actor": "Curd Jürgens"
+        },
+        {
+          "name": "Jaws",
+          "actor": "Richard Kiel"
+        },
+        {
+          "name": "Naomi",
+          "actor": "Caroline Munro"
+        },
+        {
+          "name": "General Gogol",
+          "actor": "Walter Gotell"
+        },
+        {
+          "name": "Sir Frederick Gray",
+          "actor": "Geoffrey Keen"
+        }
+      ]
+    },
+    {
+      "key": "moonraker",
+      "tmdb": 698,
+      "imdb": "tt0079574",
+      "type": "movie",
+      "title": "Moonraker",
+      "year": 1979,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Holly Goodhead",
+          "actor": "Lois Chiles"
+        },
+        {
+          "name": "Hugo Drax",
+          "actor": "Michael Lonsdale"
+        },
+        {
+          "name": "Chang",
+          "actor": "Toshirô Suga"
+        }
+      ]
+    },
+    {
+      "key": "for-your-eyes-only",
+      "tmdb": 699,
+      "imdb": "tt0082398",
+      "type": "movie",
+      "title": "For Your Eyes Only",
+      "year": 1981,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Melina Havelock",
+          "actor": "Carole Bouquet"
+        },
+        {
+          "name": "Milos Columbo",
+          "actor": "Chaim Topol"
+        },
+        {
+          "name": "Aristotle Kristatos",
+          "actor": "Julian Glover"
+        },
+        {
+          "name": "Bibi Dahl",
+          "actor": "Lynn-Holly Johnson"
+        }
+      ]
+    },
+    {
+      "key": "octopussy",
+      "tmdb": 700,
+      "imdb": "tt0086034",
+      "type": "movie",
+      "title": "Octopussy",
+      "year": 1983,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Octopussy",
+          "actor": "Maud Adams"
+        },
+        {
+          "name": "Kamal Khan",
+          "actor": "Louis Jourdan"
+        },
+        {
+          "name": "Magda",
+          "actor": "Kristina Wayborn"
+        },
+        {
+          "name": "Gobinda",
+          "actor": "Kabir Bedi"
+        },
+        {
+          "name": "General Orlov",
+          "actor": "Steven Berkoff"
+        },
+        {
+          "name": "Vijay",
+          "actor": "Vijay Amritraj"
+        }
+      ]
+    },
+    {
+      "key": "a-view-to-a-kill",
+      "tmdb": 707,
+      "imdb": "tt0090264",
+      "type": "movie",
+      "title": "A View to a Kill",
+      "year": 1985,
+      "group": "Roger Moore",
+      "introduces": [
+        {
+          "name": "Stacey Sutton",
+          "actor": "Tanya Roberts"
+        },
+        {
+          "name": "Max Zorin",
+          "actor": "Christopher Walken"
+        },
+        {
+          "name": "May Day",
+          "actor": "Grace Jones"
+        },
+        {
+          "name": "Tibbett",
+          "actor": "Patrick Macnee"
+        }
+      ]
+    },
+    {
+      "key": "the-living-daylights",
+      "tmdb": 708,
+      "imdb": "tt0093428",
+      "type": "movie",
+      "title": "The Living Daylights",
+      "year": 1987,
+      "group": "Timothy Dalton",
+      "introduces": [
+        {
+          "name": "Kara Milovy",
+          "actor": "Maryam D'Abo"
+        },
+        {
+          "name": "Brad Whitaker",
+          "actor": "Joe Don Baker"
+        },
+        {
+          "name": "Kamran Shah",
+          "actor": "Art Malik"
+        },
+        {
+          "name": "General Pushkin",
+          "actor": "John Rhys-Davies"
+        },
+        {
+          "name": "Georgi Koskov",
+          "actor": "Jeroen Krabbé"
+        },
+        {
+          "name": "Necros",
+          "actor": "Andreas Wisniewski"
+        }
+      ]
+    },
+    {
+      "key": "licence-to-kill",
+      "tmdb": 709,
+      "imdb": "tt0097742",
+      "type": "movie",
+      "title": "Licence to Kill",
+      "year": 1989,
+      "group": "Timothy Dalton",
+      "introduces": [
+        {
+          "name": "Pam Bouvier",
+          "actor": "Carey Lowell"
+        },
+        {
+          "name": "Franz Sanchez",
+          "actor": "Robert Davi"
+        },
+        {
+          "name": "Lupe Lamora",
+          "actor": "Talisa Soto"
+        },
+        {
+          "name": "Milton Krest",
+          "actor": "Anthony Zerbe"
+        },
+        {
+          "name": "Dario",
+          "actor": "Benicio del Toro"
+        }
+      ]
+    },
+    {
+      "key": "goldeneye",
+      "tmdb": 710,
+      "imdb": "tt0113189",
+      "type": "movie",
+      "title": "GoldenEye",
+      "year": 1995,
+      "group": "Pierce Brosnan",
+      "introduces": [
+        {
+          "name": "Alec Trevelyan",
+          "actor": "Sean Bean"
+        },
+        {
+          "name": "Natalya Simonova",
+          "actor": "Izabella Scorupco"
+        },
+        {
+          "name": "Xenia Onatopp",
+          "actor": "Famke Janssen"
+        },
+        {
+          "name": "Jack Wade",
+          "actor": "Joe Don Baker"
+        },
+        {
+          "name": "Valentin Zukovsky",
+          "actor": "Robbie Coltrane"
+        }
+      ]
+    },
+    {
+      "key": "tomorrow-never-dies",
+      "tmdb": 714,
+      "imdb": "tt0120347",
+      "type": "movie",
+      "title": "Tomorrow Never Dies",
+      "year": 1997,
+      "group": "Pierce Brosnan",
+      "introduces": [
+        {
+          "name": "Elliot Carver",
+          "actor": "Jonathan Pryce"
+        },
+        {
+          "name": "Wai Lin",
+          "actor": "Michelle Yeoh"
+        },
+        {
+          "name": "Paris Carver",
+          "actor": "Teri Hatcher"
+        },
+        {
+          "name": "Stamper",
+          "actor": "Götz Otto"
+        }
+      ]
+    },
+    {
+      "key": "the-world-is-not-enough",
+      "tmdb": 36643,
+      "imdb": "tt0143145",
+      "type": "movie",
+      "title": "The World Is Not Enough",
+      "year": 1999,
+      "group": "Pierce Brosnan",
+      "introduces": [
+        {
+          "name": "Elektra King",
+          "actor": "Sophie Marceau"
+        },
+        {
+          "name": "Renard",
+          "actor": "Robert Carlyle"
+        },
+        {
+          "name": "Christmas Jones",
+          "actor": "Denise Richards"
+        },
+        {
+          "name": "R",
+          "actor": "John Cleese"
+        }
+      ]
+    },
+    {
+      "key": "die-another-day",
+      "tmdb": 36669,
+      "imdb": "tt0246460",
+      "type": "movie",
+      "title": "Die Another Day",
+      "year": 2002,
+      "group": "Pierce Brosnan",
+      "introduces": [
+        {
+          "name": "Jinx",
+          "actor": "Halle Berry"
+        },
+        {
+          "name": "Gustav Graves",
+          "actor": "Toby Stephens"
+        },
+        {
+          "name": "Miranda Frost",
+          "actor": "Rosamund Pike"
+        },
+        {
+          "name": "Zao",
+          "actor": "Rick Yune"
+        }
+      ]
+    },
+    {
+      "key": "casino-royale",
+      "tmdb": 36557,
+      "imdb": "tt0381061",
+      "type": "movie",
+      "title": "Casino Royale",
+      "year": 2006,
+      "group": "Daniel Craig",
+      "introduces": [
+        {
+          "name": "Vesper Lynd",
+          "actor": "Eva Green"
+        },
+        {
+          "name": "Le Chiffre",
+          "actor": "Mads Mikkelsen"
+        },
+        {
+          "name": "René Mathis",
+          "actor": "Giancarlo Giannini"
+        },
+        {
+          "name": "Steven Obanno",
+          "actor": "Isaach de Bankolé"
+        },
+        {
+          "name": "Mr. White",
+          "actor": "Jesper Christensen"
+        }
+      ]
+    },
+    {
+      "key": "quantum-of-solace",
+      "tmdb": 10764,
+      "imdb": "tt0830515",
+      "type": "movie",
+      "title": "Quantum of Solace",
+      "year": 2008,
+      "group": "Daniel Craig",
+      "introduces": [
+        {
+          "name": "Camille Montes",
+          "actor": "Olga Kurylenko"
+        },
+        {
+          "name": "Dominic Greene",
+          "actor": "Mathieu Amalric"
+        },
+        {
+          "name": "Strawberry Fields",
+          "actor": "Gemma Arterton"
+        }
+      ]
+    },
+    {
+      "key": "skyfall",
+      "tmdb": 37724,
+      "imdb": "tt1074638",
+      "type": "movie",
+      "title": "Skyfall",
+      "year": 2012,
+      "group": "Daniel Craig",
+      "introduces": [
+        {
+          "name": "Raoul Silva",
+          "actor": "Javier Bardem"
+        },
+        {
+          "name": "Gareth Mallory",
+          "actor": "Ralph Fiennes"
+        },
+        {
+          "name": "Sévérine",
+          "actor": "Bérénice Marlohe"
+        },
+        {
+          "name": "Kincade",
+          "actor": "Albert Finney"
+        }
+      ]
+    },
+    {
+      "key": "spectre",
+      "tmdb": 206647,
+      "imdb": "tt2379713",
+      "type": "movie",
+      "title": "Spectre",
+      "year": 2015,
+      "group": "Daniel Craig",
+      "introduces": [
+        {
+          "name": "Madeleine Swann",
+          "actor": "Léa Seydoux"
+        },
+        {
+          "name": "Lucia Sciarra",
+          "actor": "Monica Bellucci"
+        },
+        {
+          "name": "Mr. Hinx",
+          "actor": "Dave Bautista"
+        },
+        {
+          "name": "C",
+          "actor": "Andrew Scott"
+        }
+      ]
+    },
+    {
+      "key": "no-time-to-die",
+      "tmdb": 370172,
+      "imdb": "tt2382320",
+      "type": "movie",
+      "title": "No Time to Die",
+      "year": 2021,
+      "group": "Daniel Craig",
+      "introduces": [
+        {
+          "name": "Lyutsifer Safin",
+          "actor": "Rami Malek"
+        },
+        {
+          "name": "Nomi",
+          "actor": "Lashana Lynch"
+        },
+        {
+          "name": "Logan Ash",
+          "actor": "Billy Magnussen"
+        },
+        {
+          "name": "Paloma",
+          "actor": "Ana de Armas"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "All 25 Eon Productions films in the order they hit theaters, from Dr. No to No Time to Die.",
+      "keys": [
+        "dr-no",
+        "from-russia-with-love",
+        "goldfinger",
+        "thunderball",
+        "you-only-live-twice",
+        "on-her-majestys-secret-service",
+        "diamonds-are-forever",
+        "live-and-let-die",
+        "the-man-with-the-golden-gun",
+        "the-spy-who-loved-me",
+        "moonraker",
+        "for-your-eyes-only",
+        "octopussy",
+        "a-view-to-a-kill",
+        "the-living-daylights",
+        "licence-to-kill",
+        "goldeneye",
+        "tomorrow-never-dies",
+        "the-world-is-not-enough",
+        "die-another-day",
+        "casino-royale",
+        "quantum-of-solace",
+        "skyfall",
+        "spectre",
+        "no-time-to-die"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "tagline": "Craig's origin first",
+      "description": "Bond's career in story order: Casino Royale shows him earning his 00 status, so Daniel Craig's five films come first, then the classic run from Dr. No to Die Another Day.",
+      "keys": [
+        "casino-royale",
+        "quantum-of-solace",
+        "skyfall",
+        "spectre",
+        "no-time-to-die",
+        "dr-no",
+        "from-russia-with-love",
+        "goldfinger",
+        "thunderball",
+        "you-only-live-twice",
+        "on-her-majestys-secret-service",
+        "diamonds-are-forever",
+        "live-and-let-die",
+        "the-man-with-the-golden-gun",
+        "the-spy-who-loved-me",
+        "moonraker",
+        "for-your-eyes-only",
+        "octopussy",
+        "a-view-to-a-kill",
+        "the-living-daylights",
+        "licence-to-kill",
+        "goldeneye",
+        "tomorrow-never-dies",
+        "the-world-is-not-enough",
+        "die-another-day"
+      ]
+    },
+    "craig": {
+      "name": "The Craig saga",
+      "tagline": "Five connected films",
+      "description": "Daniel Craig's serialized arc, from Casino Royale's first mission to No Time to Die's farewell.",
+      "keys": [
+        "casino-royale",
+        "quantum-of-solace",
+        "skyfall",
+        "spectre",
+        "no-time-to-die"
+      ]
+    }
+  }
+}
