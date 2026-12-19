@@ -17,7 +17,8 @@
 - **Dynamic Libraries & Browse:** Home rows (Continue Watching, Next Up, Latest per library), Discover, Search, and a **Library** tab listing every Jellyfin library you have access to.
 - **Multi-User Account Switching:** Sign in and save multiple Jellyfin user accounts on the TV and switch between them (with Jellyfin profile avatars).
 - **Direct Play + Automatic HLS Remux Fallback:** Plays original MKV/MP4 codecs directly when supported by the TV, and automatically falls back to lossless **Remux (HLS)** (`DirectStream`) if webOS rejects a high-track-count MKV container — with multi-track **Audio** switching during HLS playback.
-- **Styled ASS Subtitles & OpenSubtitles:** Hardware-accelerated `libass` rendering with embedded fonts, custom sizing, colors, position, brightness, delay, external + embedded subtitle listing, and in-player **OpenSubtitles** search/download via Jellyfin's Open Subtitles plugin (with multi-language filtering in Settings).
+- **Watch Paths (Franchise Viewing Orders):** Browse 20 curated film and TV universes (MCU, Star Wars, Middle-earth, Harry Potter, James Bond, Star Trek, X-Men, DCEU, DCAU, and more) with Release, Chronological, and custom routes, Home row integration, and per-season TV progress tracking.
+- **Styled ASS & Built-in PGS Subtitles:** Hardware-accelerated `libass` rendering with embedded fonts, native C11 HDMV PGS (`S_HDMV/PGS`) picture subtitle decoding, custom sizing/colors/position/brightness/delay, external + embedded subtitle listing, and in-player **OpenSubtitles** search/download via Jellyfin's Open Subtitles plugin (with multi-language filtering in Settings).
 - **Jellyfin SyncPlay:** Create, join, refresh, and leave SyncPlay watch-party groups from the player tray or **Settings → Jellyfin** with synchronized play/pause, seek, queue changes, and readiness handshakes.
 - **Lock Controls:** Lock player controls (with bounce-back guard against accidental Home button presses) and hold **OK** to unlock.
 - **Live Network Speed & Stats for Nerds:** Real-time `MB/s` download readout above the seek bar (configurable in Settings) and an in-player playback telemetry overlay.
@@ -61,4 +62,5 @@ The Jellyfin backend integration (REST API, PlaybackInfo/HLS fallback, Trickplay
 Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
 
 - UI, native SDL2/GLES2 engine, `libass` subtitle renderer, and webOS media pipeline derived from [stremio-origin/webos](https://github.com/stremio-origin/webos) (GPLv3).
+- Watch Paths schema and 20 franchise JSON packs adapted from [AFinity](https://github.com/MakD/AFinity) (GPLv3) and [jellyfin-doomsday](https://github.com/tjklint/jellyfin-doomsday).
 - Jellyfin playback & compatibility behavior inspired by [Litefin](https://github.com/MoazSalem/litefin).
