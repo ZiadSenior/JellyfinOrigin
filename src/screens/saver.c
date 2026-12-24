@@ -151,7 +151,7 @@ void saver_tick(float dt) {
   if (player_open() && !player_paused()) { saver_stop_for("a film plays again"); return; } /* (a film playing again ends it) */
   for (int i = 0; i < 2; i++) tween_tick(&SS.L[i].a, dt);
   tween_tick(&SS.infoA, dt); tween_tick(&SS.infoY, dt); tween_tick(&SS.pairInfoA, dt); tween_tick(&SS.clockA, dt); timer_tick(&SS.hhNew, dt); timer_tick(&SS.mmNew, dt);
-  if (now - SS.clockAt >= 15) { SS.clockAt = now; clock_update(); }
+  if (now - SS.clockAt >= 1) { SS.clockAt = now; clock_update(); }
   if (now >= SS.shiftAt) { SS.shiftAt = now + 40; shift(); }
   if (SS.swapAt && now >= SS.swapAt) { SS.swapAt = 0; if (SS.pairGone) { SS.pairGone = 0; SS.imir = SS.mir; nudge_rand(&SS.infoDx, &SS.infoDy); tween_to(&SS.pairInfoA, 1, 0.9f, EASE_IN_OUT); } }
   if (SS.cswapAt && now >= SS.cswapAt) { SS.cswapAt = 0; SS.cpos = SS.cnext; nudge_rand(&SS.clockDx, &SS.clockDy); tween_to(&SS.clockA, 1, 1.0f, EASE_IN_OUT); }
@@ -185,13 +185,13 @@ void saver_draw(void) {
   layer_draw(und, dim); layer_draw(top, dim);
   /* the clock: small and light, in its corner */
   static float cell, wc; if (!cell) { for (char d = '0'; d <= '9'; d++) { char t[2] = { d, 0 }; float w = text_width(t, 54, 300, 0); if (w > cell) cell = w; } cell -= 1; wc = text_width(":", 54, 300, 0) + 2; } /* tabular figures, measured once */
-  if (SS.hh[0] && SS.clockA.v > 0.001f) { float tw = cell * 2 + wc + cell * 2, lh = text_line_height(54); int right = SS.cpos == 1 || SS.cpos == 3, low = SS.cpos >= 2;
+  if (SS.hh[0] && SS.clockA.v > 0.001f) { int hn = (int)strlen(SS.hh); if (hn > 2) hn = 2; float hw = cell * hn; float tw = hw + wc + cell * 2, lh = text_line_height(54); int right = SS.cpos == 1 || SS.cpos == 3, low = SS.cpos >= 2;
     float x = right ? SB_W - EDGE - tw - SS.clockDx : EDGE + SS.clockDx, y = low ? SB_H - 84 - lh - SS.clockDy : 64 + SS.clockDy;
     gfx_opacity_push(SS.clockA.v * 0.9f);
     float ha = SS.hhNew.on ? timer_x(&SS.hhNew) : 1, ma = SS.mmNew.on ? timer_x(&SS.mmNew) : 1;
-    if (ha < 1) gfx_opacity_push(ha); for (int k = 0; k < 2 && SS.hh[k]; k++) { char t[2] = { SS.hh[k], 0 }; text_draw(t, x + cell * k + cell / 2, y, 54, 300, WHITE_A(235), 0, 0, ALIGN_CENTER); } if (ha < 1) gfx_opacity_pop();
-    text_draw(":", x + cell * 2 + 1, y - 3, 54, 300, WHITE_A(235), 0, 0, ALIGN_LEFT);
-    if (ma < 1) gfx_opacity_push(ma); for (int k = 0; k < 2 && SS.mm[k]; k++) { char t[2] = { SS.mm[k], 0 }; text_draw(t, x + cell * 2 + wc + cell * k + cell / 2, y, 54, 300, WHITE_A(235), 0, 0, ALIGN_CENTER); } if (ma < 1) gfx_opacity_pop();
+    if (ha < 1) gfx_opacity_push(ha); for (int k = 0; k < hn; k++) { char t[2] = { SS.hh[k], 0 }; text_draw(t, x + cell * k + cell / 2, y, 54, 300, WHITE_A(235), 0, 0, ALIGN_CENTER); } if (ha < 1) gfx_opacity_pop();
+    text_draw(":", x + hw + 1, y - 5, 54, 300, WHITE_A(235), 0, 0, ALIGN_LEFT);
+    if (ma < 1) gfx_opacity_push(ma); for (int k = 0; k < 2 && SS.mm[k]; k++) { char t[2] = { SS.mm[k], 0 }; text_draw(t, x + hw + wc + cell * k + cell / 2, y, 54, 300, WHITE_A(235), 0, 0, ALIGN_CENTER); } if (ma < 1) gfx_opacity_pop();
     gfx_opacity_pop(); }
   /* the title: its logo or its name, "year · type", and a few lines about it */
   float ia = SS.infoA.v * SS.pairInfoA.v;
