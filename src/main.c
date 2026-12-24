@@ -81,7 +81,6 @@ static void on_crash(int sig, siginfo_t *si, void *uc) {
 #include "core/keys.h"
 #include "core/app.h"
 #include "core/syncplay.h"
-#include "core/discord.h"
 #include "core/pace.h"
 #include "core/stress.h"
 #include "core/video.h"
@@ -280,7 +279,7 @@ int main(int argc, char **argv) {
   if (getenv("SB_CRASHCARD_FIT")) { extern int crashcard_fit_check(const char *assetDir); int bad = crashcard_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the crash card's words in every language) */
   if (getenv("SB_STUDIO_FIT")) { extern int studio_fit_check(const char *assetDir); int bad = studio_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the Appearance studio's words in every language against their boxes) */
   if (getenv("SB_PSTUDIO_FIT")) { extern int pstudio_fit_check(const char *assetDir); int bad = pstudio_fit_check(plat_asset_dir()); return bad ? 2 : 0; } /* (development / test: the Player studio's words in every language) */
-  text_set_rtl(i18n_rtl()); icon_init(plat_asset_dir()); sb_init(); wp_init(plat_asset_dir()); discord_init();
+  text_set_rtl(i18n_rtl()); icon_init(plat_asset_dir()); sb_init(); wp_init(plat_asset_dir());
   crashrep_stage("account"); app_init(); player_init(); crashrep_stage("frame");
   app_register(SCR_LOGIN, &loginScreen); app_register(SCR_HOME, &homeScreen); app_register(SCR_DISC, &discScreen); app_register(SCR_LIB, &libScreen);
   app_register(SCR_DETAIL, &detailScreen); app_register(SCR_SIM, &simScreen); app_register(SCR_WP, &wpScreen); app_register(SCR_SEARCH, &searchScreen); app_register(SCR_SET, &setScreen); app_card_menu_hook = cwmenu_show;
@@ -328,7 +327,7 @@ int main(int argc, char **argv) {
     static int profSlow = -1; if (profSlow < 0) profSlow = getenv("SB_PROF") && !strcmp(getenv("SB_PROF"), "slow"); int profMark = profN; /* SB_PROF=slow: only frames over 30 ms keep their samples */
     Uint32 tEv = SDL_GetTicks() - tEv0;
     applog_heartbeat(app_focused() && !app_behind() && crashrep_power_on()); /* (the freeze watchdog: a pass of the loop; watched only in front, with the focus, the TV on) */
-    Uint32 tP0 = SDL_GetTicks(); net_pump(); sb_meta_tick(); jf_ws_pump(); syncplay_tick(); discord_pump(); Uint32 tNet = SDL_GetTicks() - tP0; store_pump(); { extern void coll_pump(void); coll_pump(); }
+    Uint32 tP0 = SDL_GetTicks(); net_pump(); sb_meta_tick(); jf_ws_pump(); syncplay_tick(); Uint32 tNet = SDL_GetTicks() - tP0; store_pump(); { extern void coll_pump(void); coll_pump(); }
     if (app_behind()) { app_tick_behind(dtReal < 0.25f ? dtReal : 0.25f); mem_guard(); if (app_behind()) SDL_WaitEventTimeout(NULL, 100); continue; } /* behind another app (#69): nothing drawn, no pictures, no pace; a key or the focus wakes it at once (and back in front: drawn at once) */
     img_frame(); Uint32 tI0 = SDL_GetTicks(); img_pump(); Uint32 tImg = SDL_GetTicks() - tI0; static double accPre; double accPreFrame = SDL_GetTicks() - tP0 + tEv; accPre += accPreFrame;
     run_script(script, frame); stress_tick();
@@ -457,7 +456,7 @@ int main(int argc, char **argv) {
   }
   applog_heartbeat(0); /* (the watchdog stops watching: a long exit is no freeze) */
   fprintf(stderr, "[exit] after %d frames\n", frame);
-  { jf_report_play_stopped_sync(); jf_ws_stop(); discord_shutdown(); }
+  { jf_report_play_stopped_sync(); jf_ws_stop(); }
   store_flush();
   SDL_GL_DeleteContext(ctx); SDL_DestroyWindow(win); SDL_Quit();
   return 0;

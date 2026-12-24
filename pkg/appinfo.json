@@ -1,6 +1,6 @@
 {
   "id": "tv.jellyfinorigin.app",
-  "version": "0.7.0",
+  "version": "0.6.0",
   "vendor": "Jellyfin Origin",
   "type": "native",
   "main": "jellyfinorigin",

@@ -41,7 +41,6 @@
 #include "core/trailer.h"
 #include "core/tmdb.h"
 #include "core/syncplay.h"
-#include "core/discord.h"
 #include "core/audorig.h"
 #include "core/parental.h"
 #include "ui/glass.h"
@@ -1469,9 +1468,8 @@ static void show_osd(int keepFocus) {
 static void hide_osd(void) { P.mode = 0; P.osd = 0; extern void app_pointer_rest(void); app_pointer_rest(); }
 /* playing again: a live broadcast paused more than 3 s joins where the broadcast is now (it went on from the paused
    moment, no longer live); anything else goes on from where it stopped */
-static void discord_sync(int force);
-static void play_on(void) { awayHold = 0; /* (asked to play: a phone's, behind, too) */ if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_unpause(); if (live_bcast() && P.pzSince > 0 && now_() - P.pzSince > 3) { P.pzSince = 0; video_live_rejoin(); } else video_play(); if (!P.isTrailer) jf_report_play_paused(0); discord_sync(1); }
-static void pause_now(void) { if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_pause(); video_pause(); if (!P.isTrailer) jf_report_play_paused(1); save_progress(1); discord_sync(1); }
+static void play_on(void) { awayHold = 0; /* (asked to play: a phone's, behind, too) */ if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_unpause(); if (live_bcast() && P.pzSince > 0 && now_() - P.pzSince > 3) { P.pzSince = 0; video_live_rejoin(); } else video_play(); if (!P.isTrailer) jf_report_play_paused(0); }
+static void pause_now(void) { if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_pause(); video_pause(); if (!P.isTrailer) jf_report_play_paused(1); save_progress(1); }
 static void toggle(void) { if (paused()) play_on(); else pause_now(); }
 
 /* ---- seeking: presses add up and commit 1.2 s after the last one ---- */
@@ -1517,7 +1515,7 @@ static void commit_seek(void) { if (P.seekT < 0) return; if (live_bcast()) { P.s
     if (!atChap && mkv_key_before(mkv, t, 1.5, &k)) { fprintf(stderr, "[seek] %.2f s snapped to the keyframe at %.2f s (%d known)\n", t, k, mkv_key_count(mkv)); t = k; }
   }
   if (getenv("SB_SEEKSNAP")) { P.seekSnapAt = now_(); P.seekSnapT = t; } /* (SB_SEEKSNAP=0: the times only, for the comparison) */
-  fprintf(stderr, "[player] seek %.0f s -> %.0f s\n", video_time(), t); video_seek(t); if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_seek(t); discord_sync(1); P.seekTxtUntil = now_() + 0.9; } /* (the player's timeline in the log: each seek, from where to where) */
+  fprintf(stderr, "[player] seek %.0f s -> %.0f s\n", video_time(), t); video_seek(t); if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_seek(t); P.seekTxtUntil = now_() + 0.9; } /* (the player's timeline in the log: each seek, from where to where) */
 static void cancel_seek(void) { P.seekT = -1; P.skm = 0; P.skOn = 0; P.seekTxtUntil = 0; }
 
 /* ---- picture size, three states always in this order: Original (the whole picture), Fill (fills the screen: a file
@@ -1549,7 +1547,7 @@ static const float SPEEDS[6] = { 0.5f, 0.75f, 1, 1.25f, 1.5f, 2 };
 static float plRate = 1;
 static int speed_idx(void) { for (int k = 0; k < 6; k++) if (fabsf(SPEEDS[k] - plRate) < 0.01f) return k; return 2; }
 static void speed_face(char *o, size_t cap) { snprintf(o, cap, "%g\xc3\x97", plRate); }
-static void next_speed(void) { plRate = SPEEDS[(speed_idx() + 1) % 6]; video_set_rate(plRate); discord_sync(1); }
+static void next_speed(void) { plRate = SPEEDS[(speed_idx() + 1) % 6]; video_set_rate(plRate); }
 static void speed_tick(void) { if (video_rate_refused() && plRate != 1) { plRate = 1; toast(T("This TV can\u2019t change the speed of this video"), 3000, NULL); } } /* (the TV said no: 1x, and the button says so) */
 static void next_aspect(void) {
   static const char *A[3] = { "fit", "fill", "zoom" }; static const char *N[3] = { "Original", "Fill the screen", "Zoom" }; int i = 0; for (int k = 0; k < 3; k++) if (!strcmp(A[k], P.aspect)) i = k;
@@ -2269,7 +2267,7 @@ static int tray_key(int k) {
 
 /* ---- keys ---- */
 /* from the very start: the skips and the credits card are offered again */
-static void from_start(void) { cancel_seek(); memset(P.dismissed, 0, sizeof P.dismissed); P.prompt.k = 0; paint_prompt(); P.ended = 0; P.endGoAt = 0; video_seek(0); if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_seek(0); if (paused()) video_play(); discord_sync(1); show_osd(1); }
+static void from_start(void) { cancel_seek(); memset(P.dismissed, 0, sizeof P.dismissed); P.prompt.k = 0; paint_prompt(); P.ended = 0; P.endGoAt = 0; video_seek(0); if (syncplay_in_group() && !syncplay_is_remote() && !P.isTrailer) syncplay_send_seek(0); if (paused()) video_play(); show_osd(1); }
 static struct { float x[4], y, w[4], h; } DG; /* the card's buttons, for the pointer */
 static void dly_draw(void);
 static void pos_draw(void);
@@ -2709,8 +2707,8 @@ void player_play_at(const Stream *s, const char *type, const char *id, const cha
 void player_cast(int cmd, double pos) {
   if (!P.open || P.closing) return;
   if (P.pw.on) { if (cmd == 2 || cmd == 5) pw_end("Play now, from the phone"); else if (cmd == 4) close_player(0, 0); return; } /* (waiting for the seek previews: play or Play now starts it, as OK; a pause changes nothing, it is held already) */
-  if (cmd == 1 && !paused()) { video_pause(); save_progress(1); discord_sync(1); } else if (cmd == 2 && paused()) play_on();
-  else if (cmd == 3 && P.live) { video_seek(pos < 0 ? 0 : pos); discord_sync(1); } else if (cmd == 4) close_player(0, 0);
+  if (cmd == 1 && !paused()) { video_pause(); save_progress(1); } else if (cmd == 2 && paused()) play_on();
+  else if (cmd == 3 && P.live) video_seek(pos < 0 ? 0 : pos); else if (cmd == 4) close_player(0, 0);
 }
 int player_cast_previews(int *pct, int *target, int *eta) { *pct = *target = *eta = 0; if (!P.open || P.closing || P.isTrailer || !P.pw.on) return 0;
   int p = sp_progress(); *pct = p < 0 ? 0 : p > 100 ? 100 : p; *target = P.pw.target; *eta = P.pw.etaShown && P.pw.eta > 0 && P.pw.eta <= 900 ? (int)ceil(P.pw.eta) : 0; return 1; } /* (the same numbers as the TV's line: made of 100, the share it waits for, the time left once known) */
@@ -2787,7 +2785,7 @@ int player_cast_state(double *pos, double *du, char *title, int cap) {
   *pos = video_time(); *du = dur();
   return vs == VID_ENDED ? 4 : vs == VID_ERROR ? 5 : paused() ? 3 : vs == VID_LOADING || vs == VID_BUFFERING ? 1 : 2;
 }
-static void finish_close(void) { discord_clear_playback(); if (hub_on() && hub_player_mode()) hub_close(); /* (one from Home stays: it is the page) */ { extern void detail_refresh_watched(void); detail_refresh_watched(); } /* the title page under it: its ticks as they are now */ sync_stop(0); gfx_target_free(&handSnap); mo_set(&handA, 0); if (!keepVideo) video_unload(); keepVideo = 0; /* (back into its preview: it plays on there) */ asssubs_close(); relay_drop(); if (mkv) { prevspike_stop(); sp_close(); mkv_close(mkv); mkv = NULL; } p2pTok++; metaTok++; P.open = 0; P.closing = 0; if (P.meta) cJSON_Delete(P.meta); P.meta = NULL; subs_free(P.cues, P.ncues); free(P.ext); free(P.adx); free(P.osList); P.osList = NULL; srcs_free(); cols_clear(); memset(&P, 0, sizeof P); sub_reset(); free(extAss); extAss = NULL; app_refresh_boards(); }
+static void finish_close(void) { if (hub_on() && hub_player_mode()) hub_close(); /* (one from Home stays: it is the page) */ { extern void detail_refresh_watched(void); detail_refresh_watched(); } /* the title page under it: its ticks as they are now */ sync_stop(0); gfx_target_free(&handSnap); mo_set(&handA, 0); if (!keepVideo) video_unload(); keepVideo = 0; /* (back into its preview: it plays on there) */ asssubs_close(); relay_drop(); if (mkv) { prevspike_stop(); sp_close(); mkv_close(mkv); mkv = NULL; } p2pTok++; metaTok++; P.open = 0; P.closing = 0; if (P.meta) cJSON_Delete(P.meta); P.meta = NULL; subs_free(P.cues, P.ncues); free(P.ext); free(P.adx); free(P.osList); P.osList = NULL; srcs_free(); cols_clear(); memset(&P, 0, sizeof P); sub_reset(); free(extAss); extAss = NULL; app_refresh_boards(); }
 static int closeNext, closeSim, closeArt; static double closeAt, closeT0; /* closeArt: closed on the loading screen (its line and words fade as the logo flies back) */
 /* what plays, for a crash report's context (core/crashrep.c reads the last such line): its kind, container, picture and
    sound, and torrent / HLS / direct / the phone's file; never a title or an address */
@@ -2825,38 +2823,8 @@ static void film_ctx(void) { if (!P.open || P.isTrailer || !P.started) return; e
   { char pn[120] = ""; if (asssubs_on()) snprintf(pn, sizeof pn, "styled subtitles %.0f ms a render", asssubs_render_ms()); crashrep_perf_note(pn); } /* (the film's own numbers for the perf line) */
   crashrep_film_weight((P.dts.gaveUp || P.relayOff || P.failed ? 1000 : 0) + P.stalls * 10 + (int)P.waited); crashrep_film_end(); }
 int player_busy(void) { return P.open && !P.closing; } /* (the reports send nothing while a film plays) */
-static void discord_sync(int force) {
-  (void)force;
-  if (!P.open || P.closing || P.isTrailer || !P.live) return;
-  DiscordPlayback pb;
-  memset(&pb, 0, sizeof pb);
-  pb.active = 1;
-  pb.isLive = live_title() || live_bcast();
-  pb.isPaused = paused();
-  pb.posSec = video_time();
-  pb.durSec = dur();
-  pb.speed = plRate > 0.1f ? plRate : 1.0f;
-  pb.isEpisode = (!strcmp(P.type, "series") || P.season > 0 || P.episode > 0);
-  pb.season = P.season;
-  pb.episode = P.episode;
-  pb.year = atoi(P.year);
-  snprintf(pb.mediaId, sizeof pb.mediaId, "%s", P.vid[0] ? P.vid : P.id);
-  if (pb.isEpisode) {
-    snprintf(pb.seriesName, sizeof pb.seriesName, "%s", P.name);
-    snprintf(pb.epTitle, sizeof pb.epTitle, "%s", P.epTitle);
-    snprintf(pb.title, sizeof pb.title, "%s", P.epTitle[0] ? P.epTitle : P.name);
-  } else {
-    snprintf(pb.title, sizeof pb.title, "%s", P.name);
-  }
-  snprintf(pb.posterUrl, sizeof pb.posterUrl, "%s", P.poster);
-  const char *im = P.meta ? js_str(P.meta, "imdb_id", "") : "";
-  if (im && im[0]) snprintf(pb.imdbId, sizeof pb.imdbId, "%s", im);
-  else if (!strncmp(P.id, "tt", 2)) snprintf(pb.imdbId, sizeof pb.imdbId, "%s", P.id);
-  discord_set_playback(&pb);
-}
 static void close_player(int goNext, int goSim) {
   if (!P.open || P.closing) return;
-  discord_clear_playback();
   if (P.live && !P.isTrailer) { const char *src = P.isP2p ? "torrent" : P.isHls ? "hls" : P.srcDl ? "phone" : (strstr(P.url, "debrid") || strstr(P.url, "premiumize") || strstr(P.url, "torbox") || strstr(P.url, "offcloud")) ? "debrid" : "direct";
     fprintf(stderr, "[film] %d stall%s, %.0f s waited, %s%s%s\n", P.stalls, P.stalls == 1 ? "" : "s", P.waited, src, P.isP2p && P.p2pLine[0] ? ", " : "", P.isP2p ? P.p2pLine : ""); } /* (the film's summary: how it went) */
   film_ctx(); crashrep_ctx("playing", "nothing"); if (bestTok) { best_choose_cancel(bestTok); bestTok = 0; } P.closing = 1; ps_hold(0); sp_verify_reset(); np_stop(); NP.vid[0] = 0; /* (the next episode's pictures made so far: kept) */ /* (a lighter copy not taken yet: it reads on freely, nothing plays) */ closeArt = !P.live && P.artA.v > 0.999f; closeT0 = now_(); sx_begin_quick(0); /* the player's logo moves back to the page */ closeNext = goNext; closeSim = goSim; P.ssOn = 0; P.nx.tok = 0; P.sk.tok = 0;
@@ -3115,7 +3083,6 @@ void player_tick(float dt) {
     if (tp_available()) { if (sp_active()) sp_close(); }
     else { char sk[300]; snprintf(sk, sizeof sk, "%s|%s|%.0f|%.0f", P.id, P.vid, P.size, dur()); sp_player_tick(P.isTrailer || P.isP2p ? NULL : prev_src_pick(), sk, 0, live_bcast() || !strcmp(P.type, "tv") || !strcmp(P.type, "channel"), t, dur(), b > t ? b - t : -1, (vs == VID_BUFFERING || vs == VID_LOADING) && !P.pw.on, paused() || P.pw.on); } /* seek previews: what plays and how it goes */
     dts_tick();
-    discord_sync(0);
     if (!P.isTrailer && (!P.embKnown || !P.mkvTracksOk || mkv_state(mkv) == MKV_FALLBACK)) load_emb_tracks(); } /* until the file's list settles (the TV's own list may come late) */
   if (P.chapWant && P.sk.chapWait) { MkvChapter mc[64]; int n = mkv ? mkv_chapters(mkv, mc, 64) : 0; /* the file's chapters, once its head is read */
     if (n == 0 && !P.mp4Asked && (!mkv || mkv_state(mkv) == MKV_FALLBACK) && !strncmp(P.url, "http", 4) && !P.isHls && !P.isTrailer) { /* no MKV: an MP4's own chapters */
@@ -3159,7 +3126,7 @@ void player_tick(float dt) {
   if (!P.live && P.started && video_live()) { /* (P.started: this title's own stream asked for, as start_video says; before it, a picture still running is another's: Home's trailer while the best stream is chosen) */
     if (!P.liveT0) { P.liveT0 = now_(); P.steadyAt = 0; apply_aspect(); try_resume(); auto_audio(); load_emb_tracks(); }
     int steady = (video_state() == VID_PLAYING || paused()) && !video_settling(); if (!steady) P.steadyAt = 0; else if (!P.steadyAt) P.steadyAt = now_();
-    if ((P.steadyAt && now_() - P.steadyAt > (P.quiet ? 0.06 : 0.35)) || now_() - P.liveT0 > 15) { /* (a channel switched to: up at its first frames) */ P.live = 1; discord_sync(1); pg_ask(); if (live_title()) { live_reach_set(P.id, 1); live_found_keep(P.id, &P.st); } /* (a channel: it really plays; its stream kept as the one that does) */ if (!live_title() && !P.isTrailer) { char raw[1100]; snprintf(raw, sizeof raw, "%s %s", P.sname, P.st.filename); best_fmt_played(best_fmt_of(raw)); } /* (a format that plays here: its refusals forgotten) */ fprintf(stderr, "[player] picture running after %.1f s\n", now_() - P.liveT0); ctx_playing(); /* (what plays, for a crash report: never its title) */ if (resumeMsg[0]) { toast(resumeMsg, 2500, NULL); resumeMsg[0] = 0; }
+    if ((P.steadyAt && now_() - P.steadyAt > (P.quiet ? 0.06 : 0.35)) || now_() - P.liveT0 > 15) { /* (a channel switched to: up at its first frames) */ P.live = 1; pg_ask(); if (live_title()) { live_reach_set(P.id, 1); live_found_keep(P.id, &P.st); } /* (a channel: it really plays; its stream kept as the one that does) */ if (!live_title() && !P.isTrailer) { char raw[1100]; snprintf(raw, sizeof raw, "%s %s", P.sname, P.st.filename); best_fmt_played(best_fmt_of(raw)); } /* (a format that plays here: its refusals forgotten) */ fprintf(stderr, "[player] picture running after %.1f s\n", now_() - P.liveT0); ctx_playing(); /* (what plays, for a crash report: never its title) */ if (resumeMsg[0]) { toast(resumeMsg, 2500, NULL); resumeMsg[0] = 0; }
       { static int tr; const char *e = getenv("SB_PLAY_TRAY"); if (e && !tr) { tr = 1; open_tray(!strcmp(e, "src") ? 2 : !strcmp(e, "eps") ? 1 : !strcmp(e, "aud") ? 3 : 4); } } } } /* (development: SB_PLAY_TRAY=src|eps|aud|subs opens that tray once the picture runs, for pictures of it) */
   if (!video_live()) P.liveT0 = 0;
   if (P.live && !P.skipsAsked && dur() > 0) load_skips(); /* once the length is known: segments are checked against it */
@@ -3184,7 +3151,7 @@ void player_tick(float dt) {
     if (vs == VID_PLAYING && at_credits() && !P.marked) { mark_watched(); save_progress(1); } /* the credits: watched, everywhere, at once */
     if (vs == VID_PLAYING && now_() - P.lastSave >= 10) save_progress(0);
     if (vs == VID_ENDED && !P.ended && live_reload("the stream ended")) vs = video_state();
-    if (vs == VID_ENDED && !P.ended) { P.ended = 1; discord_clear_playback(); int wf = wrong_file(); if (P.vid[0] && !P.isTrailer) jf_report_play_stopped(P.vid, dur() * 1000); save_progress(1); mark_watched(); if (strcmp(store_get("bingeWatch", "true"), "false") && strcmp(store_get("enableNextVideo", "true"), "false") && P.next.has && !wf) P.endGoAt = now_() + 0.6; else close_player(0, 0); }
+    if (vs == VID_ENDED && !P.ended) { P.ended = 1; int wf = wrong_file(); if (P.vid[0] && !P.isTrailer) jf_report_play_stopped(P.vid, dur() * 1000); save_progress(1); mark_watched(); if (strcmp(store_get("bingeWatch", "true"), "false") && strcmp(store_get("enableNextVideo", "true"), "false") && P.next.has && !wf) P.endGoAt = now_() + 0.6; else close_player(0, 0); }
     if (P.endGoAt && now_() >= P.endGoAt) { P.endGoAt = 0; go_next(); if (!P.open || P.closing) return; }
     check_prompt();
     if (P.prompt.autoN && (P.prompt.k == 1 || P.prompt.k == 2) && now_() - P.prompt.t0 >= P.prompt.adur && !paused()) prompt_go(0);
@@ -4575,7 +4542,6 @@ void player_syncplay_apply(int cmd, double posSec) {
       if (!P.isTrailer) jf_report_play_paused(1);
     }
     if (posSec >= 0 && P.live && fabs(video_time() - posSec) > 1.5) video_seek(posSec);
-    discord_sync(1);
   } else if (cmd == 2) { /* Unpause */
     if (posSec >= 0 && P.live && fabs(video_time() - posSec) > 1.5) video_seek(posSec);
     if (paused()) {
@@ -4583,9 +4549,8 @@ void player_syncplay_apply(int cmd, double posSec) {
       video_play();
       if (!P.isTrailer) jf_report_play_paused(0);
     }
-    discord_sync(1);
   } else if (cmd == 3) { /* Seek */
-    if (P.live && posSec >= 0 && fabs(video_time() - posSec) > 1.0) { video_seek(posSec); discord_sync(1); }
+    if (P.live && posSec >= 0 && fabs(video_time() - posSec) > 1.0) video_seek(posSec);
   } else if (cmd == 4) { /* Stop */
     close_player(0, 0);
   }

@@ -35,7 +35,6 @@
 #include <time.h>
 #include "core/hit.h"
 #include "core/tmdb.h"
-#include "core/discord.h"
 #include "screens/revpanel.h"
 #include "ui/qrcard.h"
 #include "core/update.h"
@@ -92,7 +91,7 @@ static int lookList, openLookList; /* Appearance as the plain list (else two row
 #define NCAT 12
 #define MAXROWS 48
 static Setting profS[PROF_MAX + 2]; /* Profiles: each one (its editor), Add, Ask at start (screens/whos.c) */
-static Setting lookAcc, lookB[4], playBase[17], playS[13], audS[6], lookS[10], langS[44], langOpt, jfS[8], dcS[10], acctS[1], supS[10];
+static Setting lookAcc, lookB[4], playBase[17], playS[13], audS[6], lookS[10], langS[44], langOpt, jfS[8], acctS[1], supS[10];
 static Cat cats[NCAT]; static int ncat;
 
 /* the layout, in the web's pixels: the grid is centred, 1600 wide, 150 from the top */
@@ -199,42 +198,6 @@ static int jf_opts(void) {
   set_act(&jfS[n++], "__jfSync", "Refresh libraries now", "Sync libraries, Continue Watching and Favorites from Jellyfin");
   return n;
 }
-static const Opt DC_DISPLAY[] = {
-  { "app", "Jellyfin Origin" },
-  { "title", "Media title" },
-};
-static int dc_opts(void) {
-  int n = 0;
-  char st[200];
-  discord_status_text(st, sizeof st);
-  set_s(&dcS[n], "__dcStatus", "Status", st, NULL, 0, "");
-  dcS[n].info = 1; dcS[n].raw = 1; n++;
-  set_act(&dcS[n++], "__dcAuth",
-          discord_signed_in() ? "Change Discord account (QR)" : "Sign in via QR code",
-          "Scan with your phone to link your Discord token (stays on this TV)");
-  set_s(&dcS[n++], "discordEnabled", "Enable Discord RPC", "Show what you are watching on your Discord profile", OO, 2, "true");
-  set_s(&dcS[n++], "discordShowPaused", "Show when paused", "Keep presence visible with a Paused badge while paused", OO, 2, "true");
-  set_s(&dcS[n++], "discordShowTimestamps", "Show progress bar", "Show elapsed and remaining time on Discord", OO, 2, "true");
-  set_s(&dcS[n++], "discordShowArtwork", "Show artwork", "Display movie/show poster and app icon on Discord", OO, 2, "true");
-  set_s(&dcS[n++], "discordStatusDisplay", "Status text", "Show Jellyfin Origin or the movie/show title in Discord member lists", DC_DISPLAY, 2, "app");
-  set_act(&dcS[n++], "__dcTest", "Send test presence (30s)", "Send a sample Watching card to Discord for 30 seconds to verify setup");
-  if (discord_signed_in()) {
-    set_act(&dcS[n], "__dcSignOut", "Sign out of Discord", "");
-    dcS[n++].danger = 1;
-  }
-  return n;
-}
-static void set_count(const Setting *opts, int n);
-static void on_dc_qr_done(int ok, void *ud) {
-  (void)ud;
-  set_count(dcS, dc_opts());
-  S.dirty = 1;
-  if (ok) {
-    char m[200];
-    snprintf(m, sizeof m, "Discord connected: %s", discord_user_name()[0] ? discord_user_name() : "Signed in");
-    toast(m, 2600, NULL);
-  }
-}
 /* Language's page is the list itself: every language a row in its own words (Auto with the TV's), the one in use
    ticked, OK on one switches to it (the app redrawn in it, in the same place) */
 static int lang_opts(void) {
@@ -280,7 +243,6 @@ static void play_layout(void) {
     lookS[n++] = playBase[3]; if (on) { if (!home_rows_only()) lookS[n++] = lookB[3]; lookS[n++] = playBase[6]; }
     for (int i = 0; i < ncat; i++) if (cats[i].opts == lookS) cats[i].prev = "look"; set_count(lookS, n); }
   set_count(jfS, jf_opts());
-  set_count(dcS, dc_opts());
   set_count(supS, about_opts());
   set_count(audS, strcmp(store_get("uiSound", "true"), "false") ? 6 : 5);
 }
@@ -323,11 +285,11 @@ static void build(void) {
     for (int j = 0; j < (int)(sizeof ORDER / sizeof *ORDER) && n < 40; j++) { int have = 0; for (int i = 0; i < i18n_lang_count(); i++) if (!strcmp(i18n_lang_code(i), ORDER[j])) have = 1; if (!have) continue;
       snprintf(s->dynS[n], 64, "%s", ORDER[j]); s->dyn[n].v = s->dynS[n]; s->dyn[n].lb = i18n_lang_name(ORDER[j]); n++; }
     s->opts = s->dyn; s->nopts = n; }
-  int nl = lang_opts(), njf = jf_opts(), ndc = dc_opts();
+  int nl = lang_opts(), njf = jf_opts();
   set_act(&acctS[0], "__logout", "Log out", ""); /* (who it is: the card above it) */
   int nab = about_opts();
   /* grouped by task: what you watch, what the screens look like, account and system; Log out on its own, last */
-  Cat c[11] = {
+  Cat c[10] = {
     { "General", "Playback", "set_play", "Best stream, next episode", NULL, playS, 4, 0 },
     { "General", home_rows_only() ? "Arrange rows" : "Home Studio", "pf_edit", "", "hdemo", NULL, 0, 0, 2 },
     { "General", "Player Studio", "ps_picture", "", "pdemo", NULL, 0, 0, 1 },
@@ -336,11 +298,10 @@ static void build(void) {
     { "Account and system", "Language", "set_lang", "The language of the app", NULL, langS, nl, 0 },
     { "Account and system", "Profiles", "wn_people", "", NULL, profS, prof_opts(), 0 },
     { "Account and system", "Jellyfin", "set_addon", "Server, bitrate and library sync", NULL, jfS, njf, 0 },
-    { "Account and system", "Discord RPC", "set_acct", "Show what you watch on Discord", NULL, dcS, ndc, 0 },
     { "Account and system", "About", "info", "Version, logs and stats", "about", supS, nab, 0 },
     { "", "Log out", "set_out", "", "acct", acctS, 0, 1 } };
   int fullHome = home_edit_available() && !home_rows_only();
-  ncat = 0; for (int i = 0; i < 11; i++) if ((c[i].go != 2 || home_edit_available()) && (c[i].opts != lookS || !fullHome)) cats[ncat++] = c[i];
+  ncat = 0; for (int i = 0; i < 10; i++) if ((c[i].go != 2 || home_edit_available()) && (c[i].opts != lookS || !fullHome)) cats[ncat++] = c[i];
   play_layout(); S.dirty = 1;
   best_caps_probe(caps_known, NULL); /* (the Dolby Vision row, once the TV has said) */
 }
@@ -437,12 +398,6 @@ static void ab_tick(void) {
       }
       S.dirty = 1;
     } }
-  { static unsigned lastDcVer; unsigned dv = discord_version();
-    if (dv != lastDcVer) {
-      lastDcVer = dv;
-      set_count(dcS, dc_opts());
-      S.dirty = 1;
-    } }
 }
 static void set_val(Setting *o, const char *v, int dir) {
   if (!strcmp(o->k, "__profAsk")) { int on = !strcmp(v, "true"); if (on != profiles_ask_at_start()) { profiles_set_ask_at_start(on); sound_play(SND_TOGGLE); orbs_pulse(ORB_DONE, 0.45f); } return; } /* (kept in the account's list of profiles, not a setting) */
@@ -456,7 +411,6 @@ static void set_val(Setting *o, const char *v, int dir) {
   if (!strcmp(o->k, "bgTrailer") || !strcmp(o->k, "seekPreviews") || !strcmp(o->k, "uiSound")) play_layout(); /* its volume row comes and goes with it, right under it */
   if (!strcmp(o->k, "bingeWatch")) store_set("enableNextVideo", v);
   if (!strcmp(o->k, "accent")) accent_apply();
-  if (!strncmp(o->k, "discord", 7)) discord_config_changed();
   /* only the row changes: a value slides in from the side pressed */
   if (S.idx < MAXROWS && !is_switch(o)) { RowA *r = &S.ra[S.idx]; r->vAt = app_now(); r->vDir = dir; }
 }
@@ -487,7 +441,7 @@ static float right_w(const Setting *o, int focused) { /* what sits right of the 
 #define DS_PX 26     /* a setting's description: 26 px on 34 px lines, at most 3 lines */
 #define DS_LH 34.0f
 /* the words under a row: only About's rows and the best stream's (its connection measured) keep them */
-static int keep_ds(const Setting *o) { return (o >= supS && o < supS + sizeof supS / sizeof *supS) || (o >= jfS && o < jfS + sizeof jfS / sizeof *jfS) || (o >= dcS && o < dcS + sizeof dcS / sizeof *dcS) || !strcmp(o->k, "autoBest") || !strcmp(o->k, "__homeEdit") || !strcmp(o->k, "__pstudio"); }
+static int keep_ds(const Setting *o) { return (o >= supS && o < supS + sizeof supS / sizeof *supS) || (o >= jfS && o < jfS + sizeof jfS / sizeof *jfS) || !strcmp(o->k, "autoBest") || !strcmp(o->k, "__homeEdit") || !strcmp(o->k, "__pstudio"); }
 static int ds_lines(const Setting *o) { if (!o->ds[0] || !keep_ds(o)) return 0; int n = text_wrap_count(o->raw ? o->ds : T(o->ds), CLW - 48 - right_w(o, 0), 3, DS_PX, 400, 0); return n < 1 ? 1 : n; }
 static unsigned hash_s(const char *s, unsigned h) { while (*s) h = h * 31 + (unsigned char)*s++; return h; }
 /* what a row draws beside its words, measured once: again when the layout is redone, its value or the language
@@ -662,13 +616,6 @@ static int key(int k) {
       if (!strcmp(op->k, "__pstudio")) { pstudio_open(PSTUDIO_SUBS); return 1; } /* over Settings, on this page's stop; closing: this row again */
       if (!strcmp(op->k, "__homeEdit")) { resumeAt.on = 1; resumeAt.cat = S.cat; resumeAt.idx = S.idx; homeedit_open_home(); return 1; }
       if (!strcmp(op->k, "__jfSync")) { toast(T("Syncing…"), 1500, NULL); sb_sync_addons(on_jf_sync_done, NULL); sb_pull_library(on_sync_lib, NULL); return 1; }
-      if (!strcmp(op->k, "__dcAuth")) { qrcard_show_discord(on_dc_qr_done, NULL); return 1; }
-      if (!strcmp(op->k, "__dcTest")) {
-        if (!discord_signed_in()) toast(T("Sign in to Discord first"), 2200, NULL);
-        else { discord_send_test(); toast(T("Sending test presence for 30s…"), 2600, NULL); }
-        return 1;
-      }
-      if (!strcmp(op->k, "__dcSignOut")) { discord_sign_out(); play_layout(); S.dirty = 1; toast(T("Signed out of Discord"), 2200, NULL); return 1; }
       if (!strcmp(op->k, "__logs")) logcard_show(); else if (!strcmp(op->k, "__guide")) welcome_show_guide();
       else if (!strcmp(op->k, "__logout")) logout(); return 1; } /* (only Log out signs out: a row with no action of its own does nothing) */
     if (is_switch(op)) { set_val(op, !strcmp(cur_val(op), "true") ? "false" : "true", 0); return 1; } /* a switch: OK flips it */

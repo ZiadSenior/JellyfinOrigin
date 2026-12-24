@@ -29,6 +29,4 @@ unsigned httpd_hits(void);
 /* the key page's "Save": called on the server thread with the key as typed; 1 = TMDB accepted it and it is
    kept. Set by the TMDB module. */
 void httpd_set_key_handler(int (*fn)(const char *key));
-/* the Discord page's "Save": called on the server thread with token and optional appId; 1 = accepted. */
-void httpd_set_discord_handler(int (*fn)(const char *token, const char *appId));
 #endif
