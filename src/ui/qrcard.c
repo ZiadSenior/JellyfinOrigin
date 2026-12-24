@@ -11,6 +11,7 @@
 #include "core/i18n.h"
 #include "core/httpd.h"
 #include "core/tmdb.h"
+#include "core/discord.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -30,6 +31,7 @@ static struct {
 
 static Screen card;
 static SGlass glass;   /* the page behind the card, baked once per card */
+static int dc_check(void *ud);
 static float quint(float x) { return 1 - powf(1 - x, 5); } /* cubic-bezier(.23,1,.32,1) */
 static float p_lh(void) { return 24 * 1.45f; }
 static void layout(void) { /* heights once per state: never measured per frame */
@@ -54,7 +56,7 @@ static void tick(float dt) {
   if (Q.closing) { if (timer_tick(&Q.out, dt) >= 1) finish(); return; }
   double now = app_now();
   if (!Q.done && Q.o.check && now >= Q.nextPoll) { Q.nextPoll = now + POLL;
-    if (Q.o.check(Q.o.ud)) { Q.done = 1; layout(); timer_start(&Q.tick, 0.3f); Q.closeAt = now + Q.o.doneHold; } }
+    if (Q.o.check(Q.o.ud)) { Q.done = 1; if (Q.o.check == dc_check && discord_user_name()[0]) snprintf(Q.doneSub, sizeof Q.doneSub, "%s", discord_user_name()); layout(); timer_start(&Q.tick, 0.3f); Q.closeAt = now + Q.o.doneHold; } }
   if (Q.done && now >= Q.closeAt) qrcard_close();
 }
 static void outside(int a, int b) { (void)a; (void)b; qrcard_close(); } /* a click anywhere closes it too */
@@ -122,4 +124,25 @@ void qrcard_show_tmdb(void (*onClose)(int hasKey, void *ud), void *ud) {
   o.check = tmdb_check; o.doneTitle = T("Key saved"); o.doneSub = T("Titles and descriptions now come in your language"); o.doneHold = 1.6f;
   o.onClose = tmdb_closed;
   qrcard_show(&o); tm.cb = onClose; tm.ud = ud; tm.gen = tmdb_generation();
+}
+
+static struct { void (*cb)(int, void *); void *ud; unsigned credVer; } dcq;
+static int dc_check(void *ud) {
+  (void)ud;
+  return discord_signed_in() && discord_cred_version() != dcq.credVer;
+}
+static void dc_closed(void *ud) { (void)ud; void (*cb)(int, void *) = dcq.cb; dcq.cb = NULL; if (cb) cb(discord_signed_in(), dcq.ud); }
+void qrcard_show_discord(void (*onClose)(int ok, void *ud), void *ud) {
+  char url[600]; httpd_url("/discord", url, sizeof url);
+  QrCardOpts o; memset(&o, 0, sizeof o);
+  o.title = T("Discord Rich Presence");
+  o.sub = T("Scan with your phone to paste your Discord user token and optional Application ID.");
+  o.url = url;
+  o.check = dc_check;
+  o.doneTitle = T("Discord connected");
+  o.doneSub = T("Your playback will now show on Discord");
+  o.doneHold = 1.6f;
+  o.onClose = dc_closed;
+  qrcard_show(&o);
+  dcq.cb = onClose; dcq.ud = ud; dcq.credVer = discord_cred_version();
 }

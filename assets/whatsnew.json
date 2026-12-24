@@ -1,6 +1,11 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "items": [
+    {
+      "icon": "set_acct",
+      "title": "Discord Rich Presence",
+      "text": "Show what you are watching on Discord with live progress bar, poster artwork, and pause sync. Set up via QR code in Settings > Discord RPC."
+    },
     {
       "icon": "wn_lib",
       "title": "Watch Paths",

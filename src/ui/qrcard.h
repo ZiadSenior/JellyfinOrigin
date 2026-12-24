@@ -25,4 +25,6 @@ void qrcard_close(void);
 /* the ready-made cards */
 /* Settings > Language > Titles and descriptions: the TMDB key page; onClose(hasKey, ud) once it is closed */
 void qrcard_show_tmdb(void (*onClose)(int hasKey, void *ud), void *ud);
+/* Settings > Discord RPC: the Discord token page; onClose(signedIn, ud) once it is closed */
+void qrcard_show_discord(void (*onClose)(int ok, void *ud), void *ud);
 #endif
