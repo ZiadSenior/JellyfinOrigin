@@ -2,6 +2,11 @@
   "version": "0.8.0",
   "items": [
     {
+      "icon": "kbd",
+      "title": "QWERTY On-Screen Keyboards",
+      "text": "Replaced the old alphabetical grids with proper QWERTY layouts in Search, Sign-in, and Profile creation — complete with a dedicated number row, URL symbols, sticky symbols layer, and smart Up/Down navigation."
+    },
+    {
       "icon": "restart",
       "title": "Fix Reset Progress",
       "text": "Fixed a use-after-free bug that prevented Reset progress from sending the real item ID to Jellyfin, cleared episode resume bars and stale pending playback reports immediately, and added fallback and status logging."

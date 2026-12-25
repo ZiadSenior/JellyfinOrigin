@@ -509,7 +509,7 @@ static void draw(void) {
       text_draw(L.err, rtl ? fx + fW : fx, y, 24, 400, RGB(0xff, 0x9a, 0x9a), 0, fW, rtl ? ALIGN_RIGHT : ALIGN_LEFT);
     }
     if (L.osk.a.v > 0.001f) {
-      float kw = 10 * 76 + 9 * 8;
+      float kw = osk_width();
       osk_draw(&L.osk, fx + fW / 2 - kw / 2, by + boxH + 16, kw);
     }
     gfx_offset_pop();

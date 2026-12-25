@@ -373,7 +373,7 @@ static void draw_edit(int outgoing) {
       uint32_t gc; face_colors(i, &gc, NULL); gfx_circle(x, y, cd / 2, gc);
       hit_add(x - c / 2, y - c / 2, c, c, hit_cell, NULL, i, 0); }
     gfx_opacity_pop(); }
-  if (W.osk.a.v > 0.001f) { float kw = 10 * 76 + 9 * 8; osk_draw(&W.osk, SB_W / 2 - kw / 2, SB_H - osk_height() - 50 + (1 - W.osk.a.v) * 40, kw); } }
+  if (W.osk.a.v > 0.001f) { float kw = osk_width(); osk_draw(&W.osk, SB_W / 2 - kw / 2, SB_H - osk_height() - 50 + (1 - W.osk.a.v) * 40, kw); } }
 static void draw_(void);
 static void draw(void) { if (!W.open) return; int lv = gfx_live_shapes(1); draw_(); gfx_live_shapes(lv); } /* (its rings and shadows grow and move with the faces) */
 static void draw_(void) {
