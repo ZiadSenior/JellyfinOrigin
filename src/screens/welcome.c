@@ -95,10 +95,10 @@ static const struct { const char *t, *l, *b[MAXB], *ic[MAXB]; int pv, ctl; } TOU
     { "Hold to open its menu", "Add it to your Library or mark it as watched", "Its trailer, start over, or something similar" },
     { "@ok", "plus", "similar" }, PV_HOLD, 0 },
   { "The best stream", "Play picks the stream that plays best here, from:",
-    { "Your internet speed", "What your TV plays: resolution, codecs, HDR", "For torrents, how many peers share it", "Hold Play to show all streams", "Play the best stream automatically" },
+    { "Your internet speed", "What your TV plays: resolution, codecs, HDR", "Direct Play first, with automatic HLS remux fallback", "Hold Play to show all streams", "Play the best stream automatically" },
     { "g_speed", "p_asp", "g_stack", "@ok", "g_bolt" }, PV_STREAMS, 1 },
   { "Subtitles", "In your language, with nothing to install.",
-    { "OpenSubtitles is built in", "Your subtitle addons have their own tab", "Out of sync? It is lined up by itself", "Styled subtitles, as the film made them" },
+    { "OpenSubtitles is built in", "External and OpenSubtitles right in the tray", "Out of sync? It is lined up by itself", "Styled ASS and built-in PGS subtitles" },
     { "p_subs", "set_addon", "g_sync", "g_type" }, PV_SUBS, 0 },
   { "Torrents", "Made for TVs with as little as 512 MB.",
     { "They start in seconds: only a small part is kept in memory", "Short on memory? Plug in a USB drive, then turn it on in Settings" },
@@ -255,7 +255,7 @@ static void custom_preview(int home, float x, float y, float w, float h);
 static void settings_page(float a, int focus, float usbOn, int about) { /* about: 0 Playback, 1 About, 2 Home Studio (its tab lit, its picture) */
   if (a <= 0.004f) return; gfx_opacity_push(a); sgPage = a;
   gfx_rect(0, 0, SB_W, SB_H, PAGE); porbs(0, 1);
-  static const char *IC[7] = { "set_play", "pf_edit", "ps_picture", "set_aud", "set_lang", "set_addon", "info" }, *LB[7] = { "Playback", "Home Studio", "Player Studio", "Audio and subtitles", "Language", "Addons", "About" }; /* (Subtitles' languages are in Audio and subtitles; how they look: Player Studio) */
+  static const char *IC[7] = { "set_play", "pf_edit", "ps_picture", "set_aud", "set_lang", "set_addon", "info" }, *LB[7] = { "Playback", "Home Studio", "Player Studio", "Audio and subtitles", "Language", "Jellyfin", "About" }; /* (Subtitles' languages are in Audio and subtitles; how they look: Player Studio) */
   float cx = 160, y = 150; int at = about == 1 ? 6 : about == 2 ? 1 : 0; /* (Settings as it is: General, then Account and system) */
   text_draw(T("General"), cx + 20, y, 22, 600, WHITE_A(158), 0, 460, ALIGN_LEFT); y += 44;
   for (int i = 0; i < 7; i++) { if (i == 4) { text_draw(T("Account and system"), cx + 20, y + 14, 22, 600, WHITE_A(158), 0, 460, ALIGN_LEFT); y += 58; }
@@ -280,11 +280,12 @@ static void settings_page(float a, int focus, float usbOn, int about) { /* about
       text_draw(T(AL[i]), lx, ry + rh / 2 - text_line_height(28) / 2.0f, 28, 600, f ? ACC_FG : i == 1 ? ACC3 | 0xff000000u : WHITE_A(240), -0.2f, cw - 60, ALIGN_LEFT); ry += rh + 8; }
     { icon_draw("g_heart", cx + 24, ry + 16, 32, ACC2); text_draw_wrapped(T("Support the project / Request a feature"), cx + 24 + 44, ry + 10, cw * 0.55f, 2, 30, 800, WHITE_A(255), -0.4f, ALIGN_LEFT, 30 * 1.18f); } /* (its codes further down) */
     gfx_opacity_pop(); return; }
-  static const struct { const char *l, *d, *v; int sw; } R[6] = { /* (Playback as it is now; sw: 0 the best stream's own state, 1 on, 2 the USB's, 3 a row that opens, 4 off) */
+  static const struct { const char *l, *d, *v; int sw; } R[6] = { /* (Playback as it is now; sw: 0 the best stream's own state, 1 on, 2 on, 3 a row that opens, 4 off) */
     { "Play the best stream automatically", "Play starts the best stream for this TV and your internet speed", NULL, 0 },
     { "Play from Home", "OK on a poster starts it at once; hold OK for its page", NULL, 4 }, { "Auto-play next episode", "When an episode ends, the next one starts", NULL, 1 },
-    { "Torrent connections", "TCP only can help on mobile (4G / 5G) routers; a torrent may find fewer peers", "Automatic", 0 }, { "Torrent server", "Torrents download on another computer. This TV only", NULL, 3 },
-    { "Cache torrents on USB", "USB drive \xc2\xb7 28 GB free. Faster seeks and less memory used", NULL, 2 } };
+    { "Skip intro and recap", "Auto skips by itself after a moment; Show waits for OK; Off shows nothing", "Auto", 0 },
+    { "Chapters", "Show chapter markers on the seek bar", NULL, 1 },
+    { "Network speed on seek bar", "Show live download speed (MB/s) above the seek bar", NULL, 1 } };
   float ry = py + 120;
   for (int i = 0; i < 6; i++) { float L = px + 54, Rx = px + pw - 54; int f = i == focus;
     if (f) { float pk = ok_press(); lit_box(px + 30, ry - 4, pw - 60, 112, 20, ACC | 0xff000000u, pk);  }
@@ -434,22 +435,22 @@ static void sheet(float sel, float hp, int upTo, float cur, float bestK) {
   text_draw(it ? it->name : "", x0, y + (44 - text_line_height(36)) / 2, 36, 700, WHITE_A(255), -0.4f, LWS, ALIGN_LEFT); y += 44 + 4;
   if (it) { char yr[96] = ""; const char *ml = it->metaLine; size_t o = 0; for (const char *q = ml; *q && o + 2 < sizeof yr && strncmp(q, "IMDb", 4); q++) { if (*q == ' ' && (q[1] == ' ' || !o || yr[o - 1] == ' ')) continue; yr[o++] = *q; } yr[o] = 0; while (o && yr[o - 1] == ' ') yr[--o] = 0; /* (its year and length, as the sheet's line under the name) */
     text_draw(yr, x0, y, 24, 500, WHITE_A(199), 0, LWS - 300, ALIGN_LEFT); }
-  /* the addon tabs, All underlined */
-  static const char *TB[3] = { "All", "Addon 1", "Addon 2" }, *TN[3] = { "6", "4", "2" }; float cx = x0;
+  /* the stream mode tabs, All underlined */
+  static const char *TB[3] = { "All", "Direct Play", "HLS" }, *TN[3] = { "6", "4", "2" }; float cx = x0;
   for (int i = 0; i < 3; i++) { const char *l = i ? TB[i] : T(TB[i]); float w = 44 + text_width(l, 24, 600, 0) + 10 + text_width(TN[i], 24, 600, 0), ty = 200 + (56 - text_line_height(24)) / 2;
     float lw = text_draw(l, cx + 22, ty, 24, 600, i ? WHITE_A(191) : WHITE_A(255), 0, 0, ALIGN_LEFT); text_draw(TN[i], cx + 22 + lw + 10, ty, 24, 600, col_alpha(i ? WHITE_A(191) : WHITE_A(255), 0.66f), 0, 0, ALIGN_LEFT);
     if (!i) gfx_rrect(cx + 20, 200 + 61, w - 40, 4, 2, acc_a(0.9f)); cx += w + 6; }
   char tvl[64]; const TvCaps *c = best_caps(); snprintf(tvl, sizeof tvl, "%dp", c && c->maxRes ? (c->maxRes >= 2160 ? 2160 : 1080) : 1080);
-  static char d0[200]; snprintf(d0, sizeof d0, "1080p  \xc2\xb7  HDR10  \xc2\xb7  EAC3 5.1  \xc2\xb7  4.1 GB  \xc2\xb7  %s", T1("{n} seeds", "n", "1412"));
+  static const char *d0 = "1080p  \xc2\xb7  HDR10  \xc2\xb7  EAC3 5.1  \xc2\xb7  4.1 GB  \xc2\xb7  Direct Play";
   static char w2[96]; snprintf(w2, sizeof w2, "%s", T1("Above your TV\xe2\x80\x99s {r}", "r", tvl));
   SRow R[6] = { { T("Best fit for this TV"), d0, NULL, -1 },
-    { "4K  \xc2\xb7  DV", "Film.2024.2160p.BluRay.REMUX.DV.TrueHD.7.1\n58.2 GB  \xc2\xb7  212 seeds", T("Too heavy for your internet speed"), 0 },
-    { "4K  \xc2\xb7  HDR10", "Film.2024.2160p.WEB-DL.HDR10.HEVC\n18.4 GB  \xc2\xb7  640 seeds", w2, 1 },
-    { "1080p", "Film.2024.1080p.BluRay.x264.DTS-HD\n9.8 GB  \xc2\xb7  880 seeds", T("DTS sound: this TV can\xe2\x80\x99t play it"), 1 },
-    { "1080p", "Film.2024.1080p.WEB-DL.HEVC.EAC3.5.1\n4.1 GB  \xc2\xb7  1412 seeds", NULL, -1 },
-    { "720p", "Film.2024.720p.WEB.x264.AAC\n1.1 GB  \xc2\xb7  3 seeds", T("Only 3 seeds: slow to start"), 2 } };
+    { "4K  \xc2\xb7  DV", "Film.2024.2160p.BluRay.REMUX.DV.TrueHD.7.1\n58.2 GB  \xc2\xb7  Direct Play", T("Too heavy for your internet speed"), 0 },
+    { "4K  \xc2\xb7  HDR10", "Film.2024.2160p.WEB-DL.HDR10.HEVC\n18.4 GB  \xc2\xb7  Direct Play", w2, 1 },
+    { "1080p", "Film.2024.1080p.BluRay.x264.DTS-HD\n9.8 GB  \xc2\xb7  Direct Play", T("DTS sound: this TV can\xe2\x80\x99t play it"), 1 },
+    { "1080p", "Film.2024.1080p.WEB-DL.HEVC.EAC3.5.1\n4.1 GB  \xc2\xb7  Direct Play", NULL, -1 },
+    { "1080p  \xc2\xb7  HLS", "Film.2024.1080p.MKV (30+ tracks)\nAuto remux fallback  \xc2\xb7  EAC3 5.1", T("Fallback when webOS rejects MKV"), 2 } };
   y = 294; float ys[6], hs[6];
-  for (int i = 0; i < 6; i++) { if (i == 1) { text_draw("Addon 1", x0 + 22, y + 26, 24, 600, WHITE_A(184), 0, LWS - 44, ALIGN_LEFT); y += 26 + text_line_height(24) + 10; }
+  for (int i = 0; i < 6; i++) { if (i == 1) { text_draw("Jellyfin", x0 + 22, y + 26, 24, 600, WHITE_A(184), 0, LWS - 44, ALIGN_LEFT); y += 26 + text_line_height(24) + 10; }
     int nd = R[i].ds[0] ? text_wrap_count(R[i].ds, LWS - 48, 6, 26, 400, 0) : 0, out = R[i].by >= 0 && R[i].by <= upTo; float h = 18 + 35 + 8 + nd * 37 + (out ? 37 : 0) + 20; ys[i] = y; hs[i] = h; y += h + 8; }
   for (int i = 0; i < 6; i++) gfx_rrect(x0, ys[i], LWS, hs[i], 18, WHITE_A(14));
   if (sel >= 0) { int a = (int)sel; float f = sel - a; int b = a < 5 ? a + 1 : 5; float py = ys[a] + (ys[b] - ys[a]) * f, ph = hs[a] + (hs[b] - hs[a]) * f;
@@ -466,7 +467,7 @@ static void sheet(float sel, float hp, int upTo, float cur, float bestK) {
   /* what it reads, on the title's page: the points so far, the current one lit */
   char sp[80]; const char *m = store_get("netMbps", ""); snprintf(sp, sizeof sp, "%s", m[0] && strcmp(m, "0") ? T1("{n} Mbps", "n", m) : T("Measured once"));
   char tv[96]; snprintf(tv, sizeof tv, "%s  \xc2\xb7  HEVC  \xc2\xb7  %s", tvl, c && !c->hdr ? "SDR" : "HDR10");
-  const char *FT[3] = { T("Your internet"), T("Your TV"), T("Peers") }, *FV[3] = { sp, tv, T("More seeds, faster start") }, *FI[3] = { "g_speed", "p_asp", "g_stack" };
+  const char *FT[3] = { T("Your internet"), T("Your TV"), "Playback" }, *FV[3] = { sp, tv, "Direct Play \xc2\xb7 HLS fallback" }, *FI[3] = { "g_speed", "p_asp", "g_stack" };
   for (int i = 0; i <= upTo && i < 3; i++) { float a = i < upTo ? 1 : eo(0, 0.35f, cur - i + 0.35f), fy = 560 + i * 128, on = 1 - cl01(fabsf(cur - i));
     gfx_opacity_push(a); gfx_offset_push(-20 * (1 - a), 0); gfx_rrect(64, fy, 760, 108, 26, col_mix(RGBA(26, 23, 36, 230), RGBA(40, 34, 60, 245), on)); gfx_ring(64, fy, 760, 108, 26, on > 0.5f ? 2 : 1, on > 0.5f ? col_alpha(ACC2, 0.8f) : WHITE_A(36));
     icon_draw(FI[i], 96, fy + 36, 36, ACC2); text_draw(FT[i], 152, fy + 22, 24, 700, WHITE_A(170), 0.6f, 0, ALIGN_LEFT); text_draw(FV[i], 152, fy + 56, 30, 700, WHITE_A(250), -0.2f, 640, ALIGN_LEFT);
@@ -571,7 +572,7 @@ static void osd(float a, const char *fb, const char *peers, float usbLit) {
   static const char *CH[3] = { "4K", "HDR10", "EAC3 5.1" }; float cx = bx;
   for (int i = 0; i < 3; i++) { float w = 40 + text_width(CH[i], 24, i ? 600 : 800, i ? 0 : 0.5f); gfx_rrect(cx, infTop, w, 46, 23, RGBA(10, 12, 22, 140)); gfx_ring(cx, infTop, w, 46, 23, 2, WHITE_A(56));
     text_draw(CH[i], cx + 20, infTop + (46 - text_line_height(24)) / 2, 24, i ? 600 : 800, WHITE_A(255), i ? 0 : 0.5f, 0, ALIGN_LEFT); cx += w + 12; }
-  { const char *mt[2] = { yr, T1("via {a}", "a", "Addon 1") }; float x = bx, dw = text_width("\xe2\x80\xa2", 25, 400, 0); /* year \xe2\x80\xa2 via its addon */
+  { const char *mt[2] = { yr, "Direct Play" }; float x = bx, dw = text_width("\xe2\x80\xa2", 25, 400, 0);
     for (int i = 0; i < 2; i++) { if (!mt[i][0]) continue; if (x > bx) { text_draw("\xe2\x80\xa2", x + 14, mtTop, 25, 400, WHITE_A(128), 0, 0, ALIGN_LEFT); x += 14 + dw + 14; } x += text_draw(mt[i], x, mtTop, 25, 500, WHITE_A(191), 0, 0, ALIGN_LEFT); } }
   /* the bar */
   float tx = bx + 132 + 20, tw = W0 - 2 * bx - 2 * (132 + 20), p = 0.62f + 0.002f * (float)fmod(app_now(), 10);
@@ -596,7 +597,7 @@ static void osd(float a, const char *fb, const char *peers, float usbLit) {
    its entry's plate with the accent's edge (col, row; col -1: the tabs have the focus) */
 static void subs_tray(float open, float tab, int col, float row) {
   if (open <= 0.004f) return; const float CPx = 282, CPWx = 232, CLH = 330; float L18 = text_line_height(21), colH = 6 + (6 + L18 + 14) + CLH + 4; /* (its list's window a little shorter: the picture keeps the film in view) */
-  const char *TB[2] = { T("Subtitles"), T("Addons") }; float tbw[2], tbx[2], tx = 0; for (int i = 0; i < 2; i++) { tbw[i] = 60 + text_width(TB[i], 28, 700, 0); tbx[i] = tx; tx += tbw[i] + 14; }
+  const char *TB[2] = { T("Subtitles"), "OpenSubtitles" }; float tbw[2], tbx[2], tx = 0; for (int i = 0; i < 2; i++) { tbw[i] = 60 + text_width(TB[i], 28, 700, 0); tbx[i] = tx; tx += tbw[i] + 14; }
   float bh = 28 + text_line_height(28), hdH = 28 + text_line_height(28) + 22, W0 = 56 + 4 * CPx - 10, H = 2 + 22 + hdH + 8 + colH + 8 + 20, x = SB_W - 72 - W0, y = SB_H - 178 - H, sc = 0.94f + 0.06f * open;
   gfx_opacity_push(open); gfx_scale_push(sc, sc, x + W0 - 200, SB_H - 100);
   gfx_rrect(x, y, W0, H, 28, RGBA(18, 16, 28, 204)); gfx_rrect_v(x, y, W0, H, 28, WHITE_A(20), WHITE_A(5)); gfx_ring(x, y, W0, H, 28, 1, WHITE_A(31));
@@ -607,9 +608,9 @@ static void subs_tray(float open, float tab, int col, float row) {
     else { gfx_rrect(px + d, cy + d * 0.6f, pw - 2 * d, bh - 1.2f * d, bh / 2, ACC | 0xff000000u); gfx_rrect_h(px + d, cy + d * 0.6f, pw - 2 * d, bh - 1.2f * d, bh / 2, WHITE_A(0), WHITE_A(56)); } }
   for (int i = 0; i < 2; i++) { float u = 1 - fabsf(i - tab); u = u < 0 ? 0 : u; text_draw(TB[i], ix + 30 + tbx[i] + tbw[i] / 2, cy + 14, 28, 700, col_mix(WHITE_A(224), tf > 0.5f ? ACC_FG : WHITE_A(255), u), 0, 0, ALIGN_CENTER); }
   cy += bh + 22;
-  const char *CT[4] = { tab < 0.5f ? T("In the file") : T("Language"), tab < 0.5f ? "OpenSubtitles" : T("English"), T("Style"), T("Delay") };
+  const char *CT[4] = { tab < 0.5f ? T("In the file") : T("Language"), tab < 0.5f ? "External" : T("English"), T("Style"), T("Delay") };
   static const char *A0[3] = { "Off", "English", "English (SDH)" }, *A1[4] = { "English", "French", "Spanish", "Arabic" };
-  static const char *B0[4] = { "WEB-DL", "BluRay", "SDH", "HDTV" }, *B1[3] = { "Addon 1", "Addon 2", "Addon 1" }; /* (an addon's subtitle: its language, its source under it) */
+  static const char *B0[4] = { "WEB-DL", "BluRay", "SDH", "HDTV" }, *B1[3] = { "OpenSubtitles", "OpenSubtitles", "OpenSubtitles" };
   static const char *C0[3] = { "Size \xc2\xb7 100%", "Colour", "Background" }, *D0[4] = { "Auto-sync", "\xe2\x88\x92\x30.5 s", "+0.5 s", "Reset" };
   for (int c = 0; c < 4; c++) { float colX = ix + 22 + 5 + c * CPx, colTop = cy + 8; int cur = c == col;
     if (cur) gfx_rrect(colX, colTop, CPx - 10, colH, 22, WHITE_A(10));
@@ -653,7 +654,7 @@ static void sc_subs(int st, float t) {
     press(K_OK, T("OK"), vis(t, 4.5f, 5.4f, 0.2f), (t - 4.8f) / 0.35f, 520, 200); return; }
   if (st == 1) { float L = 5.0f; t = fmodf(t, L); film(4); osd(1, "subs", NULL, 0);
     float tab = glide(1.0f, t) - ease_apply(GLIDE_EASE, (t - 4.2f) / GLIDE_DUR); subs_tray(1, tab, -1, 0); push(1.0f, L, ORB_TAB_R, 0.7f);
-    press(K_RIGHT, T("Addons"), vis(t, 0.6f, 1.8f, 0.2f), (t - 0.9f) / 0.35f, 520, 200); return; }
+    press(K_RIGHT, "OpenSubtitles", vis(t, 0.6f, 1.8f, 0.2f), (t - 0.9f) / 0.35f, 520, 200); return; }
   if (st == 2) { float L = 7.0f; t = fmodf(t, L); film(4);
     /* the speech and the subtitle's lines as two tracks: the lines run early, then slide onto the speech */
     float fix = eo(2.6f, 3.6f, t), off = 120 * (1 - fix);
@@ -802,7 +803,7 @@ static void sc_yourkeys(int st, float t) {
     float x = 80, y = 60, lw = 600, rx = x + lw + 40, rw = SB_W / KS - 80 - rx;
     gfx_opacity_push(a); gfx_offset_push(0, 20 * (1 - eo(0, 0.6f, t)));
     text_draw(T("Ratings and reviews"), x, y, 24, 600, WHITE_A(170), 0, lw, ALIGN_LEFT); y += text_line_height(24) + 16;
-    y += revpanel_draw_score(x, y, lw, 8.2f, "Trakt", 23140, d, 0) + 26;
+    y += revpanel_draw_score(x, y, lw, 8.2f, "IMDb", 23140, d, 0) + 26;
     float tr = eo(1.4f, 2.0f, t); if (tr > 0) { gfx_opacity_push(tr); gfx_offset_push(0, 24 * (1 - tr)); text_draw(T("Ratings from other sources"), x, y, 24, 600, WHITE_A(170), 0, lw, ALIGN_LEFT); y += text_line_height(24) + 14;
       static const char *SRC[4] = { "IMDb", "Rotten Tomatoes", "Metacritic", "TMDB" }, *VAL[4] = { "8.6", "97%", "96", "8.4" }; float cw = lw / 4;
       for (int i = 0; i < 4; i++) { float ti = eo(1.5f + 0.12f * i, 2.3f + 0.12f * i, t); gfx_opacity_push(ti > 0.3f ? 1 : ti / 0.3f); revpanel_draw_ring(x + cw * (i + 0.5f), y, 66, SRC[i], VAL[i], ti); gfx_opacity_pop(); }
