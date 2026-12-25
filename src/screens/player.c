@@ -29,6 +29,7 @@
 #include <ctype.h>
 #include <strings.h>
 #include <time.h>
+#include <zlib.h>
 #include "core/waitlines.h"
 #include "platform/plat.h"
 #include "ui/xline.h"
@@ -524,6 +525,148 @@ static unsigned cueTimesGen; /* bumped when the lines' times change in place (Au
    go to the log ([subs]), so the TV's log tells what happened. */
 static struct { unsigned tok; double at, checkAt, waitAt; int wait, tv, mkv, failed, shown, retry, ready; } SL; /* waitAt: since when the reader is behind the playhead */
 static char *extAss; static unsigned extAssTok; /* the downloaded subtitle when it is SubStation: the file whole, for styled drawing (valid for SL.tok == extAssTok) */
+/* SRT / VTT italic line mask (parsed without modifying core/subs.c) */
+typedef struct { double s, e; unsigned short mask; } ItCue;
+static struct { ItCue *c; int n; unsigned tok, gen; } IT;
+static void it_clear(void) { free(IT.c); IT.c = NULL; IT.n = 0; IT.tok = 0; IT.gen++; }
+static int it_cmp(const void *a, const void *b) { double x = ((const ItCue *)a)->s, y = ((const ItCue *)b)->s; return x < y ? -1 : x > y; }
+static int it_tc(const char *s, double *out) {
+  int h = 0, m = 0, sec = 0, n = 0; const char *p = s;
+  if (sscanf(p, "%d:%d:%d%n", &h, &m, &sec, &n) == 3 && n) p += n;
+  else if (sscanf(p, "%d:%d%n", &m, &sec, &n) == 2 && n) { h = 0; p += n; }
+  else return 0;
+  double frac = 0, div = 1;
+  if (*p == ',' || *p == '.') { p++; int k = 0; while (*p >= '0' && *p <= '9' && k < 7) { frac = frac * 10 + (*p++ - '0'); div *= 10; k++; } }
+  *out = h * 3600.0 + m * 60.0 + sec + frac / div;
+  return 1;
+}
+static char *it_decode_body(const unsigned char *body, size_t len) {
+  if (!body || !len) return NULL;
+  unsigned char *gz = NULL;
+  if (len >= 2 && body[0] == 0x1f && body[1] == 0x8b) {
+    z_stream z; memset(&z, 0, sizeof z);
+    if (inflateInit2(&z, 16 + MAX_WBITS) != Z_OK) return NULL;
+    size_t cap = len * 4 + 4096, got = 0; gz = malloc(cap); int rc = Z_OK;
+    if (!gz) { inflateEnd(&z); return NULL; }
+    z.next_in = (unsigned char *)body; z.avail_in = (uInt)len;
+    while (rc == Z_OK) {
+      if (cap - got < 4096) { if (cap >= 16u << 20) break; cap *= 2; unsigned char *np = realloc(gz, cap); if (!np) { free(gz); inflateEnd(&z); return NULL; } gz = np; }
+      z.next_out = gz + got; z.avail_out = (uInt)(cap - got - 1); rc = inflate(&z, Z_NO_FLUSH); got = cap - 1 - z.avail_out;
+    }
+    inflateEnd(&z);
+    if (rc != Z_STREAM_END && !got) { free(gz); return NULL; }
+    body = gz; len = got;
+  }
+  int be = -1;
+  if (len >= 2 && body[0] == 0xff && body[1] == 0xfe) { be = 0; body += 2; len -= 2; }
+  else if (len >= 2 && body[0] == 0xfe && body[1] == 0xff) { be = 1; body += 2; len -= 2; }
+  else if (len >= 3 && body[0] == 0xef && body[1] == 0xbb && body[2] == 0xbf) { body += 3; len -= 3; }
+  else if (len >= 4) {
+    size_t lim = len < 512 ? len & ~(size_t)1 : 512, ze = 0, zo = 0;
+    for (size_t i = 0; i < lim; i += 2) { ze += !body[i]; zo += !body[i + 1]; }
+    if (zo * 3 > lim / 2 && ze * 10 < lim / 2) be = 0;
+    else if (ze * 3 > lim / 2 && zo * 10 < lim / 2) be = 1;
+  }
+  char *out = malloc(len + 4);
+  if (!out) { free(gz); return NULL; }
+  size_t o = 0;
+  if (be >= 0) {
+    for (size_t i = 0; i + 1 < len; i += 2) {
+      unsigned c = be ? (unsigned)(body[i] << 8 | body[i + 1]) : (unsigned)(body[i + 1] << 8 | body[i]);
+      if (!c) continue;
+      if (c == '\r') { out[o++] = '\n'; if (i + 3 < len) { unsigned nx = be ? (unsigned)(body[i + 2] << 8 | body[i + 3]) : (unsigned)(body[i + 3] << 8 | body[i + 2]); if (nx == '\n') i += 2; } }
+      else out[o++] = c < 0x80 ? (char)c : 'a';
+    }
+  } else {
+    for (size_t i = 0; i < len; i++) {
+      unsigned char c = body[i];
+      if (!c) continue;
+      if (c == '\r') { out[o++] = '\n'; if (i + 1 < len && body[i + 1] == '\n') i++; }
+      else out[o++] = (char)c;
+    }
+  }
+  out[o] = 0;
+  free(gz);
+  return out;
+}
+static void it_parse_body(const unsigned char *body, size_t len, unsigned tok) {
+  char *txt = it_decode_body(body, len);
+  if (!txt) return;
+  if (strstr(txt, "[Events]") || strstr(txt, "[events]") || !strncmp(txt, "[Script Info]", 13)) { free(txt); return; }
+  ItCue *arr = NULL; int n = 0, cap = 0;
+  char *blk = txt;
+  while (blk && *blk) {
+    char *next = strstr(blk, "\n\n");
+    if (next) { *next = 0; next += 2; while (*next == '\n') next++; }
+    char *arrow = strstr(blk, "-->");
+    if (arrow) {
+      char *ls = arrow; while (ls > blk && ls[-1] != '\n') ls--;
+      while (*ls == ' ') ls++;
+      double s = 0, e = 0;
+      char *b = arrow + 3; while (*b == ' ') b++;
+      if (it_tc(ls, &s) && it_tc(b, &e) && e > s) {
+        char *tl = strchr(arrow, '\n');
+        unsigned short mask = 0;
+        if (tl) {
+          tl++;
+          int italic = 0, lineIdx = 0;
+          int visPlain = 0, visIt = 0, alphaPlain = 0, alphaIt = 0;
+          for (const char *p = tl; ; p++) {
+            if (*p == '\n' || *p == 0) {
+              if (visIt + visPlain > 0) {
+                if (lineIdx < 12 && ((alphaIt > 0 && alphaPlain == 0) || (alphaIt == 0 && alphaPlain == 0 && visIt > 0 && visPlain == 0)))
+                  mask |= (unsigned short)(1u << lineIdx);
+                lineIdx++;
+              }
+              visPlain = visIt = alphaPlain = alphaIt = 0;
+              if (!*p) break;
+              continue;
+            }
+            if (*p == '<') {
+              const char *z = strchr(p, '>');
+              if (!z) break;
+              const char *tg = p + 1; while (tg < z && (*tg == ' ' || *tg == '\t')) tg++;
+              if ((tg[0] == 'i' || tg[0] == 'I') && (tg + 1 == z || tg[1] == ' ' || tg[1] == '\t' || tg[1] == '>' || tg[1] == '.')) italic = 1;
+              else if (tg[0] == '/' && (tg[1] == 'i' || tg[1] == 'I') && (tg + 2 == z || tg[2] == ' ' || tg[2] == '\t')) italic = 0;
+              else if (!strncasecmp(tg, "em", 2) && (tg + 2 == z || tg[2] == ' ' || tg[2] == '\t')) italic = 1;
+              else if (!strncasecmp(tg, "/em", 3) && (tg + 3 == z || tg[3] == ' ' || tg[3] == '\t')) italic = 0;
+              p = z; continue;
+            }
+            if (*p == '{') {
+              const char *z = strchr(p, '}');
+              if (!z) break;
+              for (const char *q = p + 1; q < z; q++) {
+                if (q[0] != '\\') continue;
+                if (q[1] == 'i' && q[2] == '1') italic = 1;
+                else if (q[1] == 'i' && q[2] == '0') italic = 0;
+                else if (q[1] == 'r' && (q + 2 == z || q[2] == '\\')) italic = 0;
+              }
+              p = z; continue;
+            }
+            if (*p == ' ' || *p == '\t') continue;
+            int isAl = isalnum((unsigned char)*p) || (unsigned char)*p >= 0x80;
+            if (italic) { visIt++; if (isAl) alphaIt++; }
+            else { visPlain++; if (isAl) alphaPlain++; }
+          }
+        }
+        if (mask) {
+          if (n == cap) { cap = cap ? cap * 2 : 64; arr = realloc(arr, (size_t)cap * sizeof *arr); }
+          if (arr) { arr[n].s = s; arr[n].e = e; arr[n].mask = mask; n++; }
+        }
+      }
+    }
+    blk = next;
+  }
+  free(txt);
+  if (n) { qsort(arr, n, sizeof *arr, it_cmp); free(IT.c); IT.c = arr; IT.n = n; IT.tok = tok; IT.gen++; fprintf(stderr, "[subs] italic scan: %d italic cue(s)\n", n); }
+  else free(arr);
+}
+static void on_it_body(int status, const unsigned char *body, size_t len, void *ud) {
+  unsigned tok = (unsigned)(uintptr_t)ud;
+  if (!P.open || tok != SL.tok || strncmp(P.curSub, "ext:", 4) || extAss) return;
+  if (status >= 200 && status < 300 && body && len > 0) it_parse_body(body, len, tok);
+}
+static unsigned short it_mask_for_cue(const Cue *cue);
 static int embKind[16];            /* the listed embedded tracks: 1 plain text, 2 SubStation, 3 pictures (PGS, VobSub, DVB: the TV draws them), 0 unknown (the TV's list) */
 static char embTag[16][8];         /* each one's format as its row's tag ("ASS", "PGS", "VobSub", "DVB"; "" plain), from the file's own tracks */
 static const char *sub_codec_tag(const char *c) { return strstr(c, "PGS") ? "PGS" : strstr(c, "VOBSUB") ? "VobSub" : strstr(c, "DVBSUB") ? "DVB" : strstr(c, "ASS") || strstr(c, "SSA") ? "ASS" : ""; }
@@ -571,8 +714,8 @@ static void sub_tag_url_(const char *u, char *tag, size_t cap) {
   for (size_t k = n; k > 0 && n - k < 6; k--) if (u[k - 1] == '.') { d = u + k; break; } else if (u[k - 1] == '/') break;
   if (!d) return; size_t l = (size_t)(u + n - d); if (l >= sizeof e) return; for (size_t k = 0; k < l; k++) e[k] = (char)tolower((unsigned char)d[k]); e[l] = 0;
   snprintf(tag, cap, "%s", !strcmp(e, "ass") || !strcmp(e, "ssa") ? "ASS" : !strcmp(e, "sup") ? "PGS" : !strcmp(e, "idx") || !strcmp(e, "sub") ? "VobSub" : ""); }
-static void sub_begin(void) { SL.tok++; SL.at = SL.waitAt = now_(); SL.checkAt = 0; SL.wait = 1; SL.tv = SL.mkv = SL.failed = SL.shown = SL.retry = SL.ready = 0; }
-static void sub_reset(void) { probesFilm = 0; unsigned t = SL.tok + 1; memset(&SL, 0, sizeof SL); SL.tok = t; memset(embKind, 0, sizeof embKind); memset(embTag, 0, sizeof embTag); }
+static void sub_begin(void) { it_clear(); SL.tok++; SL.at = SL.waitAt = now_(); SL.checkAt = 0; SL.wait = 1; SL.tv = SL.mkv = SL.failed = SL.shown = SL.retry = SL.ready = 0; }
+static void sub_reset(void) { it_clear(); probesFilm = 0; unsigned t = SL.tok + 1; memset(&SL, 0, sizeof SL); SL.tok = t; memset(embKind, 0, sizeof embKind); memset(embTag, 0, sizeof embTag); }
 static void tv_text_again(void) { P.txtAgainAt = 0; P.txtAgain = SL.tv && !strncmp(P.curSub, "emb:", 4) ? atoi(P.curSub + 4) + 1 : 0; } /* the same file loaded again in the film (the torrent again, the fallback URL): a new stream starts with no subtitle track of its own */
 static int tv_has_text(int n) { VidTrack t[24]; int k = video_text_tracks(t, 24); for (int i = 0; i < k; i++) if (t[i].idx == n) return 1; return 0; }
 static const char *play_url(void); /* (the address the TV loads: the app's relay or the file's own; below) */
@@ -583,7 +726,7 @@ static void subs_off(void) { picPend = 0; sync_stop(0); snprintf(P.curSub, sizeo
 static void set_ext_sub(int list, const SubEntry *e);
 static void on_sub_cues(int status_, Cue *cues, int n, void *ud) {
   if (!P.open || (unsigned)(uintptr_t)ud != SL.tok || strncmp(P.curSub, "ext:", 4)) { subs_free(cues, n); return; } /* another choice since */
-  if (n > 0) { subs_free(P.cues, P.ncues); P.cues = cues; P.ncues = n; SL.wait = 0; free(extAss); extAss = subs_take_script(); extAssTok = SL.tok; if (extAss && !ass_seen(P.curSub + 4)) { fmt_add(url_h(P.curSub + 4))->kind = 2; } /* (styled: its row says so from now on) */ fprintf(stderr, "[subs] external: %d lines read in %.1f s\n", n, now_() - SL.at); refresh_tray(4); return; }
+  if (n > 0) { subs_free(P.cues, P.ncues); P.cues = cues; P.ncues = n; SL.wait = 0; free(extAss); extAss = subs_take_script(); extAssTok = SL.tok; if (extAss && !ass_seen(P.curSub + 4)) { fmt_add(url_h(P.curSub + 4))->kind = 2; } /* (styled: its row says so from now on) */ else if (!extAss) { net_get(P.curSub + 4, on_it_body, (void *)(uintptr_t)SL.tok); } fprintf(stderr, "[subs] external: %d lines read in %.1f s\n", n, now_() - SL.at); refresh_tray(4); return; }
   subs_free(cues, n);
   if (status_ <= 0 && !SL.retry) { SL.retry = 1; fprintf(stderr, "[subs] external: no answer, asking once more\n"); subs_load_lang(P.curSub + 4, P.pick.lang, on_sub_cues, (void *)(uintptr_t)SL.tok); return; } /* one network hiccup */
   fprintf(stderr, "[subs] external: failed (HTTP %d, %s)\n", status_, status_ >= 200 && status_ < 300 ? "nothing readable in it" : "no file");
@@ -927,6 +1070,18 @@ static struct { SubSync *job; int phase; /* 0 idle, 1 waiting for the reference,
   double f, d; /* the sync applied: line times = original * f + d */ } SY;
 /* a film time on the downloaded subtitle's own timeline (styled drawing): the sync applied undone; rate: its seconds per film second */
 static double sync_map(double t, double *rate) { if (SY.base && SY.nbase == P.ncues && SY.f > 0) { *rate = 1 / SY.f; return (t - SY.d) / SY.f; } *rate = 1; return t; }
+static unsigned short it_mask_for_cue(const Cue *cue) {
+  if (!IT.n || IT.tok != SL.tok || !cue || !P.cues) return 0;
+  double s = cue->s, e = cue->e;
+  int idx = (int)(cue - P.cues);
+  if (idx >= 0 && idx < P.ncues && SY.base && SY.nbase == P.ncues) { s = SY.base[2 * idx]; e = SY.base[2 * idx + 1]; }
+  int lo = 0, hi = IT.n;
+  while (lo < hi) { int m = (lo + hi) / 2; if (IT.c[m].s < s - 0.05) lo = m + 1; else hi = m; }
+  for (int i = lo; i < IT.n && IT.c[i].s <= s + 0.05; i++) {
+    if (fabs(IT.c[i].e - e) <= 0.1) return IT.c[i].mask;
+  }
+  return 0;
+}
 static void sync_stop(int keepTimes) {
   if (SY.job) { subsync_drop(SY.job); SY.job = NULL; } SY.phase = 0; SY.st[0] = 0; SY.quiet = 0;
   if (!keepTimes) { free(SY.base); SY.base = NULL; SY.nbase = 0; }
@@ -2796,7 +2951,7 @@ int player_cast_state(double *pos, double *du, char *title, int cap) {
   *pos = video_time(); *du = dur();
   return vs == VID_ENDED ? 4 : vs == VID_ERROR ? 5 : paused() ? 3 : vs == VID_LOADING || vs == VID_BUFFERING ? 1 : 2;
 }
-static void finish_close(void) { if (hub_on() && hub_player_mode()) hub_close(); /* (one from Home stays: it is the page) */ { extern void detail_refresh_watched(void); detail_refresh_watched(); } /* the title page under it: its ticks as they are now */ sync_stop(0); gfx_target_free(&handSnap); mo_set(&handA, 0); if (!keepVideo) video_unload(); keepVideo = 0; /* (back into its preview: it plays on there) */ asssubs_close(); relay_drop(); if (mkv) { prevspike_stop(); sp_close(); mkv_close(mkv); mkv = NULL; } p2pTok++; metaTok++; P.open = 0; P.closing = 0; if (P.meta) cJSON_Delete(P.meta); P.meta = NULL; subs_free(P.cues, P.ncues); free(P.ext); free(P.adx); free(P.osList); P.osList = NULL; srcs_free(); cols_clear(); memset(&P, 0, sizeof P); sub_reset(); free(extAss); extAss = NULL; app_refresh_boards(); }
+static void finish_close(void) { if (hub_on() && hub_player_mode()) hub_close(); /* (one from Home stays: it is the page) */ { extern void detail_refresh_watched(void); detail_refresh_watched(); } /* the title page under it: its ticks as they are now */ sync_stop(0); gfx_target_free(&handSnap); mo_set(&handA, 0); if (!keepVideo) video_unload(); keepVideo = 0; /* (back into its preview: it plays on there) */ asssubs_close(); relay_drop(); if (mkv) { prevspike_stop(); sp_close(); mkv_close(mkv); mkv = NULL; } p2pTok++; metaTok++; P.open = 0; P.closing = 0; if (P.meta) cJSON_Delete(P.meta); P.meta = NULL; subs_free(P.cues, P.ncues); free(P.ext); free(P.adx); free(P.osList); P.osList = NULL; srcs_free(); cols_clear(); memset(&P, 0, sizeof P); sub_reset(); free(extAss); extAss = NULL; it_clear(); app_refresh_boards(); }
 static int closeNext, closeSim, closeArt; static double closeAt, closeT0; /* closeArt: closed on the loading screen (its line and words fade as the logo flies back) */
 /* what plays, for a crash report's context (core/crashrep.c reads the last such line): its kind, container, picture and
    sound, and torrent / HLS / direct / the phone's file; never a title or an address */
@@ -3345,18 +3500,21 @@ static void draw_mkv_line(const MkvLine *l, float bx, float by, int px, uint32_t
   float lh = px * 1.35f; char buf[1024]; snprintf(buf, sizeof buf, "%s", l->t); char *lp[12]; int n = 0; for (char *c = strtok(buf, "\n"); c && n < 12; c = strtok(NULL, "\n")) lp[n++] = c;
   int an = l->an ? l->an : 2; float y = an >= 7 ? by : an >= 4 ? by - n * lh / 2 : by - n * lh; /* numpad: 7-9 hang from the point, 1-3 stand on it */
   if (l->color) col = 0xff000000u | (l->color & 0xffffff); /* a sign keeps its own colour */
-  if (bo > 0 && n) { float mw = 0; for (int i = 0; i < n; i++) mw = fmaxf(mw, text_width(lp[i], px, subw(), 0)); float x0 = align == ALIGN_CENTER ? bx - mw / 2 : align == ALIGN_RIGHT ? bx - mw : bx;
+  int fw = l->italic ? (subw() | TEXT_SUB_ITALIC) : subw();
+  if (bo > 0 && n) { float mw = 0; for (int i = 0; i < n; i++) mw = fmaxf(mw, text_width(lp[i], px, fw, 0)); float x0 = align == ALIGN_CENTER ? bx - mw / 2 : align == ALIGN_RIGHT ? bx - mw : bx;
     float padX = fmaxf(14.0f, px * 0.42f); gfx_rrect(x0 - padX, y - 3, mw + padX * 2, n * lh + 6, 10, BLACK_A((int)(bo * 255))); }
   for (int i = 0; i < n; i++) {
-    sub_draw_outlined(lp[i], bx, y + (lh - text_line_height(px)) / 2, px, subw(), col, ol, edge, 0, align); y += lh; }
+    sub_draw_outlined(lp[i], bx, y + (lh - text_line_height(px)) / 2, px, fw, col, ol, edge, 0, align); y += lh; }
 }
 static int subDrew; /* draw_subs put a line on screen this frame */
 /* a cue's lines, centred, their top at y: one box round them (the Background), each line's edge, then the line */
-static void sub_lines_draw(char **lp, int lines, float mw, float y, int px, uint32_t col, uint32_t ol, int edge, float bo) {
+static void sub_lines_draw(char **lp, int lines, unsigned short itMask, float mw, float y, int px, uint32_t col, uint32_t ol, int edge, float bo) {
   float lh = px * 1.35f;
   if (bo > 0) { float padX = fmaxf(14.0f, px * 0.42f); gfx_rrect(SB_W / 2 - mw / 2 - padX, y - 3, mw + padX * 2, lines * lh + 6, 10, BLACK_A((int)(bo * 255))); }
+  int baseW = subw();
   for (int i = 0; i < lines; i++) {
-    sub_draw_outlined(lp[i], SB_W / 2, y + (lh - text_line_height(px)) / 2, px, subw(), col, ol, edge, 0, ALIGN_CENTER); y += lh; }
+    int lw = (itMask & (1u << i)) ? (baseW | TEXT_SUB_ITALIC) : baseW;
+    sub_draw_outlined(lp[i], SB_W / 2, y + (lh - text_line_height(px)) / 2, px, lw, col, ol, edge, 0, ALIGN_CENTER); y += lh; }
 }
 /* the picture track drawn here: its decoder open while it is the one on (core/picsubs.c), the playhead handed to it each
    frame (a jump is a seek), given up after three bad packets in a row (said, and the usual choice instead) */
@@ -3415,13 +3573,27 @@ static void draw_subs_lines(void) {
   const SubStyle *st = sub_style(); int px = st->px, olw = st->edge, fw = subw(); uint32_t col = st->col, ol = st->ol; float bo = st->bo;
   float lh = px * 1.35f;
   /* the shown cues' lines, split and measured once while they stay up */
-  static struct { const Cue *a, *b; unsigned gen; int px, fw, lines; char buf[4096]; char *lp[12]; float mw; } SC;
+  static struct { const Cue *a, *b; unsigned gen, itGen; int px, fw, lines; unsigned short itMask; char buf[4096]; char *lp[12]; float mw; } SC;
   const Cue *ca = show[0], *cb = ns > 1 ? show[1] : NULL;
-  if (SC.a != ca || SC.b != cb || SC.gen != ix->gen || SC.px != px || SC.fw != fw) { SC.a = ca; SC.b = cb; SC.gen = ix->gen; SC.px = px; SC.fw = fw;
-    char all[4096] = ""; for (int i = 0; i < ns; i++) { size_t l = strlen(all); snprintf(all + l, sizeof all - l, "%s%s", i ? "\n" : "", show[i]->t); }
-    SC.lines = 0; snprintf(SC.buf, sizeof SC.buf, "%s", all); for (char *c = strtok(SC.buf, "\n"); c && SC.lines < 12; c = strtok(NULL, "\n")) SC.lp[SC.lines++] = c;
-    SC.mw = 0; for (int i = 0; i < SC.lines; i++) SC.mw = fmaxf(SC.mw, text_width(SC.lp[i], px, fw, 0)); }
-  sub_lines_draw(SC.lp, SC.lines, SC.mw, SB_H - bottom - SC.lines * lh, px, col, ol, olw, bo);
+  if (SC.a != ca || SC.b != cb || SC.gen != ix->gen || SC.itGen != IT.gen || SC.px != px || SC.fw != fw) {
+    SC.a = ca; SC.b = cb; SC.gen = ix->gen; SC.itGen = IT.gen; SC.px = px; SC.fw = fw;
+    SC.lines = 0; SC.itMask = 0; size_t boff = 0;
+    for (int i = 0; i < ns; i++) {
+      unsigned short cm = it_mask_for_cue(show[i]);
+      char tmp[2048]; snprintf(tmp, sizeof tmp, "%s", show[i]->t);
+      int ci = 0;
+      for (char *c = strtok(tmp, "\n"); c && SC.lines < 12; c = strtok(NULL, "\n"), ci++) {
+        size_t cl = strlen(c);
+        if (boff + cl + 1 >= sizeof SC.buf) break;
+        memcpy(SC.buf + boff, c, cl + 1);
+        SC.lp[SC.lines] = SC.buf + boff;
+        if (cm & (1u << ci)) SC.itMask |= (unsigned short)(1u << SC.lines);
+        SC.lines++; boff += cl + 1;
+      }
+    }
+    SC.mw = 0; for (int i = 0; i < SC.lines; i++) { int lw = (SC.itMask & (1u << i)) ? (fw | TEXT_SUB_ITALIC) : fw; SC.mw = fmaxf(SC.mw, text_width(SC.lp[i], px, lw, 0)); }
+  }
+  sub_lines_draw(SC.lp, SC.lines, SC.itMask, SC.mw, SB_H - bottom - SC.lines * lh, px, col, ol, olw, bo);
 }
 /* while the position is set: a sample line in the viewer's style where the subtitles will sit, when none shows */
 static void draw_subs_(void);
@@ -4182,7 +4354,7 @@ static void draw_tray(void) {
    drawn by the styled renderer. Seek bar: bar_draw and the strip's own boxes, a scrub of four presses that plays over
    and over. The prompts' place and their countdown's curve for the studio's next-up card and skip pill (ui/prompts.c) ---- */
 static struct { int wasPlaying; char aspWas[8]; Mo subB; int subBSet;
-  Cue *cues; int ncues, kind; unsigned lg; char buf[600]; char *lp[8]; int lines, px, fw; float mw; int assFail;
+  Cue *cues; int ncues, kind; unsigned lg; char buf[600]; char *lp[8]; int lines, px, fw; unsigned short itMask; float mw; int assFail;
   int seekOn; unsigned ser; double cyc0, base; Mo skA, skS, knA, back; Tween stripK; char seekTxt[48]; int kc; double chapAt; char chapNm[64]; } DM;
 #define DEMO_L1 "You came back."
 #define DEMO_L2 "I said I would."
@@ -4232,8 +4404,9 @@ static void demo_cue_draw(float bottom, float a) {
   if (DM.px != px || DM.fw != fw) { DM.px = px; DM.fw = fw; DM.buf[0] = 0; /* (the cues showing, joined and split as draw_subs_lines does; measured once per size and font) */
     for (int i = 0; i < DM.ncues && i < 2; i++) { size_t l = strlen(DM.buf); snprintf(DM.buf + l, sizeof DM.buf - l, "%s%s", i ? "\n" : "", DM.cues[i].t); }
     DM.lines = 0; for (char *c = strtok(DM.buf, "\n"); c && DM.lines < 8; c = strtok(NULL, "\n")) DM.lp[DM.lines++] = c;
-    DM.mw = 0; for (int i = 0; i < DM.lines; i++) DM.mw = fmaxf(DM.mw, text_width(DM.lp[i], px, fw, 0)); }
-  gfx_opacity_push(a); sub_lines_draw(DM.lp, DM.lines, DM.mw, SB_H - bottom - DM.lines * px * 1.35f, px, st->col, st->ol, st->edge, st->bo); gfx_opacity_pop(); }
+    DM.itMask = DM.lines >= 2 ? (unsigned short)(1u << (DM.lines - 1)) : 0u;
+    DM.mw = 0; for (int i = 0; i < DM.lines; i++) { int lw = (DM.itMask & (1u << i)) ? (fw | TEXT_SUB_ITALIC) : fw; DM.mw = fmaxf(DM.mw, text_width(DM.lp[i], px, lw, 0)); } }
+  gfx_opacity_push(a); sub_lines_draw(DM.lp, DM.lines, DM.itMask, DM.mw, SB_H - bottom - DM.lines * px * 1.35f, px, st->col, st->ol, st->edge, st->bo); gfx_opacity_pop(); }
 /* the Subtitles stop (a: its showing; styledRow: the focus is on Styled subtitles) */
 void player_studio_subs(float a, int styledRow) {
   int film = player_studio_film(), ar = player_studio_arabic(); float bottom;

@@ -1,6 +1,11 @@
 {
-  "version": "0.7.9",
+  "version": "0.7.10",
   "items": [
+    {
+      "icon": "p_subs",
+      "title": "Italic Subtitles Support",
+      "text": "SRT and WebVTT subtitle lines tagged with italics (<i>, <em>, or {\\i1}) and italic embedded MKV text lines now render slanted across all 35 subtitle fonts and every preset."
+    },
     {
       "icon": "play",
       "title": "Transcode Bitrate Options",

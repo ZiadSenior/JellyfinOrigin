@@ -30,6 +30,7 @@ typedef struct {
 #define TEXT_SUB_LAT 20
 #define TEXT_SUB_AR  15
 #define TEXT_SUBFONTS (TEXT_SUB_LAT + TEXT_SUB_AR)
+#define TEXT_SUB_ITALIC (1 << 22)
 int  text_init(const char *assetDir, float surfaceScale);
 /* a weight that draws in the viewer's subtitle fonts: latin 1-20 (0 the app's), arabic 1-15 (0 the app's); a font lacking
    a letter of a run leaves that run in the app's own */

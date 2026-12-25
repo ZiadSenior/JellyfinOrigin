@@ -401,7 +401,7 @@ static float shape_tag(Shaped *out, const uint32_t *cps, int a, int b, int px, f
 static int strong_script(hb_script_t sc) { return sc && sc != HB_SCRIPT_COMMON && sc != HB_SCRIPT_INHERITED && sc != HB_SCRIPT_UNKNOWN; }
 /* the whole line: cps are logical order; returns total advance; fills `out` in visual order */
 static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int weight, float tracking) {
-  int rw = weight & 0xfff, sl = (weight >> 12) & 31, sa = (weight >> 17) & 31; /* (the weight itself; the subtitle fonts it carries) */
+  int rw = weight & 0xfff, sl = (weight >> 12) & 31, sa = (weight >> 17) & 31, it = (weight & TEXT_SUB_ITALIC) != 0; /* (the weight itself; the subtitle fonts and italic flag it carries) */
   if (n <= 0) return 0;
   FriBidiCharType *types = malloc(n * sizeof *types); FriBidiBracketType *brk = malloc(n * sizeof *brk);
   FriBidiLevel *levels = malloc(n * sizeof *levels);
@@ -465,7 +465,7 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
               end++;
             }
             Font *sf = wantSub ? s2 : f;
-            int emb = (sf->fam >= FAM_SUB && sf->fam < FAM_SUB + TEXT_SUBFONTS && !sf->isVar && rw >= 650);
+            int emb = ((sf->fam >= FAM_SUB && sf->fam < FAM_SUB + TEXT_SUBFONTS && !sf->isVar && rw >= 650) ? 1 : 0) | (it ? 2 : 0);
             pen += shape_run(out, sf, cps, pos, end, dir, px, tracking, pen, r->sc, emb);
             pos = end;
           }
@@ -476,7 +476,7 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
     if (f->fam == FAM_ARABIC) { int all = 1; /* a letter Cairo lacks: the whole run in Noto Sans Arabic, so its letters still join */
       for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(f, c); }
       if (!all) { Font *n2 = font_get(FAM_ARABIC_FULL, rw); if (n2) f = n2; } }
-    int embolden = (f->fam >= FAM_FB && rw >= 600) || (f->fam >= FAM_SUB && f->fam < FAM_SUB + TEXT_SUBFONTS && !f->isVar && rw >= 650);
+    int embolden = (((f->fam >= FAM_FB && rw >= 600) || (f->fam >= FAM_SUB && f->fam < FAM_SUB + TEXT_SUBFONTS && !f->isVar && rw >= 650)) ? 1 : 0) | (it ? 2 : 0);
     pen += shape_run(out, f, cps, r->a, r->b, r->lv & 1, px, tracking, pen, r->sc, embolden);
   }
   free(types); free(brk); free(levels); free(runs); free(rl); free(map);
@@ -581,7 +581,8 @@ static void raster_box(unsigned char *bmp, int w, int hgt, const Box *b, float x
 static unsigned char *raster_bitmap(Shaped *s, int px, int *ow, int *oh, int *oasc, int *otop) { /* any thread: glyphs into an alpha bitmap */
   int pad = (int)(px * 0.5f + 2), boxAsc = (int)(px * 0.97f + 0.5f), boxH = (int)(px * 1.21f + 0.999f);
   int asc = boxAsc + pad, hgt = boxH + 2 * pad;
-  int w = (int)ceilf(s->width) + 4; if (w < 1) w = 1; if (w > 4096) w = 4096;
+  int hasIt = 0; for (int i = 0; i < s->n; i++) if (s->g[i].bold & 2) { hasIt = 1; break; }
+  int w = (int)ceilf(s->width) + 4 + (hasIt ? (int)(px * 0.25f + 2) : 0); if (w < 1) w = 1; if (w > 4096) w = 4096;
   unsigned char *bmp = calloc((size_t)w * hgt, 1);
   for (int i = 0; i < s->nbox; i++) raster_box(bmp, w, hgt, &s->box[i], s->box[i].x + 2, asc + s->box[i].y, px / 18.0f < 1 ? 1 : px / 18.0f);
   for (int i = 0; i < s->n; i++) {
@@ -589,7 +590,16 @@ static unsigned char *raster_bitmap(Shaped *s, int px, int *ow, int *oh, int *oa
     if (g->font->bitmap == 1) { blit_png(bmp, w, hgt, g->font, g->gid, gpx, g->x + 2, asc + g->y); continue; }
     FT_Face fc = ft_sized(g->font, gpx); if (!fc) continue;
     if (FT_Load_Glyph(fc, g->gid, FT_LOAD_DEFAULT | FT_LOAD_NO_HINTING | (g->font->fam >= FAM_FB ? FT_LOAD_NO_BITMAP : 0) | (g->bold ? 0 : FT_LOAD_RENDER))) continue;
-    if (g->bold) { if (fc->glyph->format == FT_GLYPH_FORMAT_OUTLINE) FT_Outline_Embolden(&fc->glyph->outline, gpx * 64 / 26); if (FT_Render_Glyph(fc->glyph, FT_RENDER_MODE_NORMAL)) continue; }
+    if (g->bold) {
+      if (fc->glyph->format == FT_GLYPH_FORMAT_OUTLINE) {
+        if (g->bold & 1) FT_Outline_Embolden(&fc->glyph->outline, gpx * 64 / 26);
+        if (g->bold & 2) {
+          FT_Matrix slant = { 1 << 16, (FT_Fixed)(0.21f * 65536), 0, 1 << 16 }; /* ~12 deg oblique */
+          FT_Outline_Transform(&fc->glyph->outline, &slant);
+        }
+      }
+      if (FT_Render_Glyph(fc->glyph, FT_RENDER_MODE_NORMAL)) continue;
+    }
     FT_Bitmap *b = &fc->glyph->bitmap;
     int gx = (int)floorf(g->x + 0.5f) + fc->glyph->bitmap_left + 2, gy = asc - fc->glyph->bitmap_top + (int)g->y;
     for (unsigned r = 0; r < b->rows; r++) { int y = gy + (int)r; if (y < 0 || y >= hgt) continue;
