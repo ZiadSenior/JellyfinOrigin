@@ -33,18 +33,26 @@
    One FT_Face per (family, weight): the variable fonts are set to that weight once, and glyph
    rendering never changes the coordinates again (changing them per glyph is what makes variable
    fonts slow). Sizes are set per line with FT_Set_Pixel_Sizes. */
-enum { FAM_LATIN = 0, FAM_ARABIC = 1, FAM_SUB = 2, FAM_ARABIC_FULL = FAM_SUB + TEXT_SUBFONTS, FAM_FB = FAM_ARABIC_FULL + 1 }; /* fam >= FAM_FB: the fallback file fam - FAM_FB; FAM_SUB + i: subtitle font i (0-9 Latin, 10-19 Arabic); FAM_ARABIC_FULL: Noto Sans Arabic, for a run with letters Cairo (FAM_ARABIC) lacks */
-/* the subtitle fonts (assets/fonts/subs, one weight each), read on first use; a weight carries the choice: bits 12-16
-   the Latin one (1-10, 0 none), bits 17-21 the Arabic one (text_sub_weight) */
-static const char *const SUBFILE[TEXT_SUBFONTS] = { "roboto", "opensans", "notosans", "lato", "montserrat", "sourcesans3", "firasans", "atkinson", "merriweather", "robotoslab",
-  "notonaskh", "notokufi", "cairo", "tajawal", "almarai", "amiri", "plexarabic", "changa", "readexpro", "elmessiri" };
+enum { FAM_LATIN = 0, FAM_ARABIC = 1, FAM_SUB = 2, FAM_ARABIC_FULL = FAM_SUB + TEXT_SUBFONTS, FAM_FB = FAM_ARABIC_FULL + 1 }; /* fam >= FAM_FB: the fallback file fam - FAM_FB; FAM_SUB + i: subtitle font i (0..TEXT_SUB_LAT-1 Latin, TEXT_SUB_LAT..TEXT_SUBFONTS-1 Arabic); FAM_ARABIC_FULL: Noto Sans Arabic, for a run with letters Cairo (FAM_ARABIC) lacks */
+/* the subtitle fonts (assets/fonts/subs), read on first use; a weight carries the choice: bits 12-16
+   the Latin one (1-20, 0 none), bits 17-21 the Arabic one (1-15, 0 none) (text_sub_weight) */
+static const char *const SUBFILE[TEXT_SUBFONTS] = {
+  "roboto", "opensans", "notosans", "lato", "montserrat", "sourcesans3", "firasans", "atkinson", "merriweather", "robotoslab",
+  "poppins", "nunito", "rubik", "lexend", "ptsans", "worksans", "dmsans", "quicksand", "barlow", "oswald",
+  "notonaskh", "notokufi", "cairo", "tajawal", "almarai", "amiri", "plexarabic", "changa", "readexpro", "elmessiri",
+  "alexandria", "vazirmatn", "mada", "baloobhaijaan2", "harmattan"
+};
 static char assetBase[1024]; static pthread_mutex_t subMu = PTHREAD_MUTEX_INITIALIZER;
-int text_sub_weight(int weight, int latin, int arabic) { if (latin < 0 || latin > 10) latin = 0; if (arabic < 0 || arabic > 10) arabic = 0; return (weight & 0xfff) | latin << 12 | arabic << 17; }
+int text_sub_weight(int weight, int latin, int arabic) {
+  if (latin < 0 || latin > TEXT_SUB_LAT) latin = 0;
+  if (arabic < 0 || arabic > TEXT_SUB_AR) arabic = 0;
+  return (weight & 0xfff) | latin << 12 | arabic << 17;
+}
 enum { FID_NONE = -1, FID_TAG = -2 };                  /* a run's font: no font has it (dropped); a flag drawn as a tag */
 static unsigned char flagHas[26][26]; /* assets/flags/XX.png there (read once at start, before the text thread): #114 */
 /* bitmap: 1 = colour PNG glyphs only (drawn as a mask), -1 = FreeType could not open it; ftpx: the FT size of a fallback face */
-typedef struct { int fam, weight; FT_Face face; hb_font_t *hb; int px, ftpx, bitmap; } Font;
-#define MAX_FONTS 40
+typedef struct { int fam, weight; FT_Face face; hb_font_t *hb; int px, ftpx, bitmap; unsigned char isVar; } Font;
+#define MAX_FONTS 128
 #define MAX_FB 64
 #define CPC_N 1024
 /* one font set per thread: the drawing thread's, and the text thread's (FreeType faces are not shared across threads).
@@ -72,18 +80,18 @@ static Font *font_get(int fam, int weight) {
   if (nfonts >= MAX_FONTS || !fontData[fam]) return NULL;
   Font *f = &fonts[nfonts];
   if (FT_New_Memory_Face(ft, fontData[fam], fontLen[fam], 0, &f->face)) return NULL;
+  f->fam = fam; f->weight = weight; f->px = 0; f->ftpx = 0; f->bitmap = 0; f->isVar = 0;
   /* the weight axis of the variable font */
   FT_MM_Var *mm = NULL;
   if (!FT_Get_MM_Var(f->face, &mm) && mm) {
     FT_Fixed coords[8]; unsigned a;
     for (a = 0; a < mm->num_axis && a < 8; a++) {
       coords[a] = mm->axis[a].def;
-      if (mm->axis[a].tag == FT_MAKE_TAG('w', 'g', 'h', 't')) { FT_Fixed w = (FT_Fixed)weight << 16; if (w < mm->axis[a].minimum) w = mm->axis[a].minimum; if (w > mm->axis[a].maximum) w = mm->axis[a].maximum; coords[a] = w; }
+      if (mm->axis[a].tag == FT_MAKE_TAG('w', 'g', 'h', 't')) { f->isVar = 1; FT_Fixed w = (FT_Fixed)weight << 16; if (w < mm->axis[a].minimum) w = mm->axis[a].minimum; if (w > mm->axis[a].maximum) w = mm->axis[a].maximum; coords[a] = w; }
     }
     FT_Set_Var_Design_Coordinates(f->face, mm->num_axis < 8 ? mm->num_axis : 8, coords);
     FT_Done_MM_Var(ft, mm);
   }
-  f->fam = fam; f->weight = weight; f->px = 0; f->ftpx = 0; f->bitmap = 0;
   f->hb = hb_ft_font_create_referenced(f->face);
   hb_ft_font_set_load_flags(f->hb, FT_LOAD_DEFAULT | FT_LOAD_NO_HINTING);
   nfonts++;
@@ -354,7 +362,7 @@ static float shape_run(Shaped *out, Font *f, const uint32_t *cps, int a, int b, 
   hb_buffer_add_codepoints(buf, cps, b, a, b - a);
   hb_buffer_set_direction(buf, rtl ? HB_DIRECTION_RTL : HB_DIRECTION_LTR);
   if (f->fam >= FAM_FB) { hb_buffer_set_script(buf, sc ? sc : HB_SCRIPT_COMMON); hb_buffer_set_flags(buf, HB_BUFFER_FLAG_REMOVE_DEFAULT_IGNORABLES); }
-  else hb_buffer_set_script(buf, f->fam == FAM_ARABIC || f->fam >= FAM_SUB + 10 ? HB_SCRIPT_ARABIC : HB_SCRIPT_LATIN);
+  else hb_buffer_set_script(buf, f->fam == FAM_ARABIC || f->fam >= FAM_SUB + TEXT_SUB_LAT ? HB_SCRIPT_ARABIC : HB_SCRIPT_LATIN);
   hb_buffer_set_language(buf, hb_language_get_default());
   hb_feature_t feats[2] = { { HB_TAG('c','v','1','1'), 1, 0, (unsigned)-1 }, { HB_TAG('s','s','0','1'), 1, 0, (unsigned)-1 } }; /* the web app's Inter features */
   hb_shape(f->hb, buf, f->fam == FAM_LATIN ? feats : NULL, f->fam == FAM_LATIN ? 2 : 0);
@@ -432,13 +440,14 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
     if (r->fid == FID_TAG) { pen += shape_tag(out, cps, r->a, r->b, px, tracking, pen); continue; }
     Font *f = r->fid >= FAM_FB ? fb_font(r->fid - FAM_FB) : font_get(r->fid, rw); if (!f) f = font_get(FAM_LATIN, rw); if (!f) continue;
     if ((r->fid == FAM_LATIN && sl) || (r->fid == FAM_ARABIC && sa)) { /* the viewer's subtitle font, where it has every letter of the run (else the app's own) */
-      Font *s2 = font_get(FAM_SUB + (r->fid == FAM_LATIN ? sl - 1 : 10 + sa - 1), rw); int all = s2 != NULL;
+      Font *s2 = font_get(FAM_SUB + (r->fid == FAM_LATIN ? sl - 1 : TEXT_SUB_LAT + sa - 1), rw); int all = s2 != NULL;
       for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(s2, c); }
       if (all) f = s2; }
     if (f->fam == FAM_ARABIC) { int all = 1; /* a letter Cairo lacks: the whole run in Noto Sans Arabic, so its letters still join */
       for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(f, c); }
       if (!all) { Font *n2 = font_get(FAM_ARABIC_FULL, rw); if (n2) f = n2; } }
-    pen += shape_run(out, f, cps, r->a, r->b, r->lv & 1, px, tracking, pen, r->sc, rw >= 600 && f->fam >= FAM_FB);
+    int embolden = (f->fam >= FAM_FB && rw >= 600) || (f->fam >= FAM_SUB && f->fam < FAM_SUB + TEXT_SUBFONTS && !f->isVar && rw >= 650);
+    pen += shape_run(out, f, cps, r->a, r->b, r->lv & 1, px, tracking, pen, r->sc, embolden);
   }
   free(types); free(brk); free(levels); free(runs); free(rl); free(map);
   out->width = pen;

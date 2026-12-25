@@ -27,9 +27,11 @@ typedef struct {
   char flagCc[SB_LINE_FLAGS][3]; float flagX[SB_LINE_FLAGS], flagY[SB_LINE_FLAGS], flagS[SB_LINE_FLAGS]; /* x from the text's start, y from its baseline, the square's side (layout units) */
 } SbLine;
 
-#define TEXT_SUBFONTS 20
+#define TEXT_SUB_LAT 20
+#define TEXT_SUB_AR  15
+#define TEXT_SUBFONTS (TEXT_SUB_LAT + TEXT_SUB_AR)
 int  text_init(const char *assetDir, float surfaceScale);
-/* a weight that draws in the viewer's subtitle fonts: latin 1-10 (0 the app's), arabic 1-10 (0 the app's); a font lacking
+/* a weight that draws in the viewer's subtitle fonts: latin 1-20 (0 the app's), arabic 1-15 (0 the app's); a font lacking
    a letter of a run leaves that run in the app's own */
 int  text_sub_weight(int weight, int latin, int arabic);
 void text_set_rtl(int rtl);      /* the UI direction: START/END alignment, base paragraph direction */

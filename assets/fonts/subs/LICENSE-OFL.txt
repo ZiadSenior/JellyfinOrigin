@@ -1,6 +1,6 @@
-Subtitle fonts (Settings > Subtitles > Font / Arabic font), each from Google Fonts at one weight, under the SIL Open Font License 1.1 (text below):
-Roboto, Open Sans, Noto Sans, Lato, Montserrat, Source Sans 3, Fira Sans, Atkinson Hyperlegible, Merriweather, Roboto Slab,
-Noto Naskh Arabic, Noto Kufi Arabic, Cairo, Tajawal, Almarai, Amiri, IBM Plex Sans Arabic, Changa, Readex Pro, El Messiri.
+Subtitle fonts (Settings > Subtitles / Player Studio > Font / Arabic font), each from Google Fonts under the SIL Open Font License 1.1 (text below):
+Latin: Roboto, Open Sans, Noto Sans, Lato, Montserrat, Source Sans 3, Fira Sans, Atkinson Hyperlegible, Merriweather, Roboto Slab, Poppins, Nunito, Rubik, Lexend, PT Sans, Work Sans, DM Sans, Quicksand, Barlow, Oswald.
+Arabic: Noto Naskh Arabic, Noto Kufi Arabic, Cairo, Tajawal, Almarai, Amiri, IBM Plex Sans Arabic, Changa, Readex Pro, El Messiri, Alexandria, Vazirmatn, Mada, Baloo Bhaijaan 2, Harmattan.
 Copyright is held by each font's authors, as named in each font file's own name table.
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

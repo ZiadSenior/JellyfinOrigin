@@ -1,6 +1,16 @@
 {
-  "version": "0.7.5",
+  "version": "0.7.6",
   "items": [
+    {
+      "icon": "p_subs",
+      "title": "Subtitle Fonts, Bold & Outline",
+      "text": "Added 15 new Latin and Arabic subtitle fonts (35 total), plus Bold on/off and Outline thickness (Off, Thin, Medium, Thick) and colour options in both the player and Player Studio."
+    },
+    {
+      "icon": "wn_lib",
+      "title": "Prism Splash Screen",
+      "text": "Replaced the old startup splash mark with Prism's logo and colors."
+    },
     {
       "icon": "wn_lib",
       "title": "Rebranded to Prism",

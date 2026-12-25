@@ -10,8 +10,8 @@ void settings_open_usb(void);     /* the USB notices: Playback, the USB drive's 
    values and English labels, as Settings shows them (the Appearance studio on Home reads them here); their count */
 int  settings_choices(const char *key, const char **values, const char **labels, int max);
 const char *settings_look_default(const char *key);
-/* the player's choices for one of its keys (seekStep, aspectMode, skipIntro, nextCard, subtitleSize, subsColor,
-   subsOutlineColor, subsBgStyle, subsBright, subsAssStyle, seekPreviews, showChapters) and its default (the Player studio) */
+/* the player's choices for one of its keys (seekStep, aspectMode, skipIntro, nextCard, subtitleSize, subsBold, subsColor,
+   subsOutline, subsOutlineColor, subsBgStyle, subsBright, subsAssStyle, seekPreviews, showChapters) and its default (the Player studio) */
 int  settings_player_choices(const char *key, const char **values, const char **labels, int max, const char **def);
 void settings_open_look_list(void); /* Settings › Appearance as the plain list (a Home with nothing to show) */
 #endif

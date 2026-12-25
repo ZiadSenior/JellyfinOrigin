@@ -68,8 +68,8 @@ static void choices(const char *key, Choices *c) {
   memset(c, 0, sizeof *c);
   if (!strcmp(key, "subsPosPct")) { static char pv[29][4], pl[29][8]; if (!pv[0][0]) for (int i = 0; i < 29; i++) { snprintf(pv[i], 4, "%d", i + 2); snprintf(pl[i], 8, "%d%%", i + 2); }
     for (int i = 0; i < 29; i++) { c->v[i] = pv[i]; c->lb[i] = pl[i]; } c->n = 29; c->raw = 1; c->def = "8"; return; }
-  if (!strcmp(key, "subsFont") || !strcmp(key, "subsFontAr")) { static char fv[SUBF_N][4]; int ar = key[8] != 0; if (!fv[0][0]) for (int i = 0; i < SUBF_N; i++) snprintf(fv[i], 4, "%d", i);
-    for (int i = 0; i < SUBF_N; i++) { c->v[i] = fv[i]; c->lb[i] = ar ? SUBF_AR[i] : SUBF_LAT[i]; } c->n = SUBF_N; c->raw = 2; c->def = "0"; return; }
+  if (!strcmp(key, "subsFont") || !strcmp(key, "subsFontAr")) { static char fv[MAXCH][4]; int ar = key[8] != 0, n = ar ? SUBF_AR_N : SUBF_LAT_N; if (!fv[0][0]) for (int i = 0; i < MAXCH; i++) snprintf(fv[i], 4, "%d", i);
+    for (int i = 0; i < n; i++) { c->v[i] = fv[i]; c->lb[i] = ar ? SUBF_AR[i] : SUBF_LAT[i]; } c->n = n; c->raw = 2; c->def = "0"; return; }
   c->n = settings_player_choices(key, c->v, c->lb, MAXCH, &c->def); }
 static const char *ch_word(const Choices *c, int i) { return c->raw == 1 || (c->raw == 2 && i) ? c->lb[i] : T(c->lb[i]); }
 static int ch_index(const Choices *c, const char *key) { const char *cur = store_get(key, c->def); for (int i = 0; i < c->n; i++) if (!strcasecmp(c->v[i], cur)) return i; for (int i = 0; i < c->n; i++) if (!strcmp(c->v[i], c->def)) return i; return 0; }
@@ -96,29 +96,36 @@ static SItem *si_add(SLay *L, int kind, float x, float y, float w, float h, cons
   static SItem none; if (L->n >= 40) return &none; SItem *t = &L->it[L->n++]; memset(t, 0, sizeof *t); t->kind = kind; t->x = x; t->y = y; t->w = w; t->h = h; t->lb = lb; t->key = key; t->val = val; t->nl = 1; t->px = 26; return t; }
 /* a row of the card at y, its control at its far end (ctrl wide); returns its height (the next one 12 below it) */
 static float si_row(SLay *L, int kind, float y, const char *lb, const char *key, const char *val, float ctrl) {
-  SItem *t = si_add(L, kind, 0, y, ST_W, 64, lb, key, val); const char *s = T(lb); t->room = ST_W - 56 - (ctrl > 0 ? ctrl + 16 : 0);
+  float rh = L->cat == C_SUBS ? 58 : 64;
+  SItem *t = si_add(L, kind, 0, y, ST_W, rh, lb, key, val); const char *s = T(lb); t->room = ST_W - 56 - (ctrl > 0 ? ctrl + 16 : 0);
   if (kind == IK_STEP) t->vw = ctrl - 2 * (28 + 10);
   if (text_width(s, 26, 500, 0) <= t->room) return t->h;
-  if (kind != IK_STEP && kind != IK_ROW && word_fits(s, t->room, 26, 500)) { int nl = text_wrap_count(s, t->room, 4, 26, 500, 0); if (nl <= 3) { t->nl = nl; t->h = nl == 2 ? 94 : 124; return t->h; } } /* (two lines, three for the longest languages) */
+  if (kind != IK_STEP && kind != IK_ROW && word_fits(s, t->room, 26, 500)) { int nl = text_wrap_count(s, t->room, 4, 26, 500, 0); if (nl <= 3) { t->nl = nl; t->h = nl == 2 ? (L->cat == C_SUBS ? 86 : 94) : (L->cat == C_SUBS ? 116 : 124); return t->h; } } /* (two lines, three for the longest languages) */
   /* its words over its control (a stepper's then takes the row's whole width): as many lines as they need */
   t->stack = 1; t->room = ST_W - 56; if (kind == IK_STEP) t->vw = ST_W - 56 - 2 * (28 + 10);
   if (!word_fits(s, t->room, 26, 500)) t->px = fit_px(s, t->room, 26, 500); else { int nl = text_wrap_count(s, t->room, 4, 26, 500, 0); t->nl = nl < 1 ? 1 : nl > 3 ? 3 : nl; }
-  t->h = 14 + t->nl * ROW_LH + 64; return t->h; }
+  t->h = 14 + t->nl * ROW_LH + rh; return t->h; }
 static float si_opts(SLay *L, float y, const char *key) { Choices c; choices(key, &c); for (int i = 0; i < c.n; i++) y += si_row(L, IK_OPT, y, c.lb[i], key, c.v[i], 28) + 12; return y; }
-static float si_step(SLay *L, float y, const char *lb, const char *key) { return y + si_row(L, IK_STEP, y, lb, key, NULL, 2 * (28 + 10) + step_vw(key)) + 12; }
+static float si_step(SLay *L, float y, const char *lb, const char *key) { return y + si_row(L, IK_STEP, y, lb, key, NULL, 2 * (28 + 10) + step_vw(key)) + (L->cat == C_SUBS ? 8 : 12); }
 static float si_swatches(SLay *L, float y, const char *lb, const char *key) { Choices c; choices(key, &c); float cw = c.n * 44 + (c.n - 1) * 16.0f; float h = si_row(L, IK_ROW, y, lb, key, NULL, cw); SItem *r = &L->it[L->n - 1];
-  for (int i = 0; i < c.n; i++) { SItem *t = si_add(L, IK_SW, ST_W - 28 - cw + i * 60.0f, y + (r->stack ? r->h - 58 : (r->h - 44) / 2), 44, 44, c.lb[i], key, c.v[i]); t->ci = i; }
-  return y + h + 12; }
+  for (int i = 0; i < c.n; i++) { SItem *t = si_add(L, IK_SW, ST_W - 28 - cw + i * 60.0f, y + (r->stack ? r->h - 54 : (r->h - 44) / 2), 44, 44, c.lb[i], key, c.v[i]); t->ci = i; }
+  return y + h + (L->cat == C_SUBS ? 8 : 12); }
 static void st_layout(SLay *L, int cat) {
   memset(L, 0, sizeof *L); L->cat = cat; int nsw = 0;
   L->tl = text_wrap_count(T(CAT_NAME[cat]), ST_W, 2, 32, 600, 0); if (L->tl < 1) L->tl = 1;
   float y = 92 + (L->tl - 1) * 40;
   switch (cat) {
-  case C_SUBS: y = si_step(L, y, "Size", "subtitleSize"); y = si_step(L, y, "Position", "subsPosPct");
-    y = si_swatches(L, y, "Colour", "subsColor"); y = si_swatches(L, y, "Outline", "subsOutlineColor");
-    y = si_step(L, y, "Background", "subsBgStyle"); y = si_step(L, y, "Brightness", "subsBright");
+  case C_SUBS:
+    y = si_step(L, y, "Size", "subtitleSize");
+    y = si_step(L, y, "Position", "subsPosPct");
     if (PS.arabic) y = si_step(L, y, "Arabic font", "subsFontAr"); else y = si_step(L, y, "Font", "subsFont");
-    y += si_row(L, IK_SWITCH, y, "Styled subtitles", "subsAssStyle", NULL, 72) + 12; L->it[L->n - 1].ci = nsw++;
+    y += si_row(L, IK_SWITCH, y, "Bold", "subsBold", NULL, 72) + 8; L->it[L->n - 1].ci = nsw++;
+    y = si_swatches(L, y, "Colour", "subsColor");
+    y = si_step(L, y, "Outline", "subsOutline");
+    if (strcmp(store_get("subsOutline", "2"), "0") != 0) y = si_swatches(L, y, "Outline colour", "subsOutlineColor");
+    y = si_step(L, y, "Background", "subsBgStyle");
+    y = si_step(L, y, "Brightness", "subsBright");
+    y += si_row(L, IK_SWITCH, y, "Styled subtitles", "subsAssStyle", NULL, 72) + 8; L->it[L->n - 1].ci = nsw++;
     if (PS.layFix) L->it[L->n - 1].grey = 1; /* the film's subtitles are pictures, or the TV draws them: the switch greyed (the tray's Style tab says why; a line here made the card too tall in several languages) */
     break;
   case C_SEEK:
@@ -199,7 +206,7 @@ static void ps_open(int stop, int film) {
   demo_end(); PS.on = 1; PS.film = film; PS.cat = stop < 0 || stop >= NCATS ? 0 : stop; PS.inCard = 0; PS.sel = 0; PS.openAt = PS.restAt = PS.skipAt = PS.nextAt = app_now(); PS.skipMode = -1; PS.stepItem = -1; PS.arabic = player_studio_arabic();
   tween_set(&PS.ry, (float)PS.cat); tween_set(&PS.cf, 1); SLo.n = 0; PS.layCat = -1; st_build(); tween_set(&PS.ch, SL.h); tween_set(&PS.cy, st_card_y(PS.cat, SL.h)); tween_set(&PS.inK, 0); tween_set(&PS.rk, 0);
   for (int i = 0; i < NCATS; i++) tween_set(&PS.sk[i], 0); tween_set(&PS.zoom, 1); tween_set(&PS.bars, 0); tween_set(&PS.cmp, !strcmp(store_get("nextCard", "large"), "compact") ? 1 : 0);
-  for (int i = 0; i < SL.n; i++) if (SL.it[i].kind == IK_SWITCH && SL.it[i].ci < NSW) tween_set(&PS.swk[SL.it[i].ci], strcmp(store_get(SL.it[i].key, "true"), !strcmp(SL.it[i].key, "subsAssStyle") ? "plain" : "false") ? 1 : 0);
+  for (int i = 0; i < SL.n; i++) if (SL.it[i].kind == IK_SWITCH && SL.it[i].ci < NSW) tween_set(&PS.swk[SL.it[i].ci], strcmp(store_get(SL.it[i].key, !strcmp(SL.it[i].key, "subsBold") ? "false" : "true"), !strcmp(SL.it[i].key, "subsAssStyle") ? "plain" : "false") ? 1 : 0);
   if (!film) pick_art(); else scenes_for(player_studio_id());
   sound_play(SND_TAB); fprintf(stderr, "[pstudio] open: %s, %s\n", CAT_NAME[PS.cat], film ? "over the film" : "from Settings"); }
 void pstudio_open(int stop) { if (PS.on || player_open()) return; ps_open(stop, 0); app_overlay = &pstudioScreen; }
@@ -214,7 +221,7 @@ int pstudio_on_subs(void) { return PS.on && PS.cat == C_SUBS; }
 /* a stepper's step, a switch's flip: kept at once */
 static void st_step(SItem *t, int dir) { Choices c; choices(t->key, &c); int i = ch_index(&c, t->key) + dir; if (i < 0 || i >= c.n) { nudge_start(&PS.nudge, dir > 0 ? K_RIGHT : K_LEFT); return; }
   settings_apply_pref(t->key, c.v[i]); PS.stepItem = (int)(t - SL.it); PS.stepDir = dir; PS.stepAt = app_now(); sound_play(SND_TOGGLE); }
-static int sw_on(const SItem *t) { return strcmp(store_get(t->key, "true"), !strcmp(t->key, "subsAssStyle") ? "plain" : "false") != 0; }
+static int sw_on(const SItem *t) { return strcmp(store_get(t->key, !strcmp(t->key, "subsBold") ? "false" : "true"), !strcmp(t->key, "subsAssStyle") ? "plain" : "false") != 0; }
 static void st_flip(SItem *t) { if (t->grey) { nudge_start(&PS.nudge, K_OK); return; } /* (greyed: these subtitles can't take it) */ int on = sw_on(t); settings_apply_pref(t->key, !strcmp(t->key, "subsAssStyle") ? (on ? "plain" : "styled") : (on ? "false" : "true")); sound_play(SND_TOGGLE); }
 static void st_commit(const SItem *t) { store_preview(t->key, NULL); if (is_kept(t)) { nudge_start(&PS.nudge, K_OK); return; } settings_apply_pref(t->key, t->val); sound_play(SND_TOGGLE); }
 int pstudio_key(int k) {
@@ -401,7 +408,7 @@ void pstudio_draw(void) {
   gfx_opacity_push(in);
   if (!film) { frame_draw(t, asp, 1); gfx_rect(0, 0, SB_W, SB_H, BLACK_A(46)); } /* the still, a touch darker, as the previews read in playback */
   else { gfx_rect(0, 0, SB_W, SB_H, BLACK_A(46)); frame_draw(t, asp, PS.sk[C_PICT].v); } /* the paused film, a touch darker; the Picture stop's film over it */
-  player_studio_subs(PS.sk[C_SUBS].v, PS.on && PS.cat == C_SUBS && PS.inCard && PS.sel < SL.n && SL.it[PS.sel].kind == IK_SWITCH);
+  player_studio_subs(PS.sk[C_SUBS].v, PS.on && PS.cat == C_SUBS && PS.inCard && PS.sel < SL.n && SL.it[PS.sel].kind == IK_SWITCH && SL.it[PS.sel].key && !strcmp(SL.it[PS.sel].key, "subsAssStyle"));
   player_studio_seek(PS.sk[C_SEEK].v, t, asp);
   next_draw(PS.sk[C_NEXT].v); skip_draw(PS.sk[C_SKIP].v);
   gfx_opacity_pop();
