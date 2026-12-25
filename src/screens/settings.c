@@ -66,11 +66,13 @@ static const Opt SEEK[] = { { "5", "5s" }, { "10", "10s" }, { "15", "15s" }, { "
 static const Opt DTSM[] = { { "auto", "Auto" }, { "convert", "Convert" }, { "off", "Off" } }; /* DTS sound: found out by playing, always converted, or left to the TV */
 static const Opt ASPECT[] = { { "fit", "Original" }, { "fill", "Fill the screen" }, { "zoom", "Zoom" } };
 static const Opt SIZES[] = { { "0", "72%" }, { "1", "80%" }, { "2", "100%" }, { "3", "120%" }, { "4", "140%" }, { "5", "160%" }, { "6", "180%" }, { "7", "200%" }, { "8", "225%" }, { "9", "250%" }, { "10", "300%" } };
-static const Opt COLORS[] = { { "#ffffff", "White" }, { "#ffe600", "Yellow" }, { "#00e5ff", "Cyan" } };
-static const Opt OUTL[] = { { "#000000", "Black" }, { "#ffffff", "White" } };
+static const Opt COLORS[] = { { "#ffffff", "White" }, { "#f5f0e1", "Warm White" }, { "#ffe600", "Yellow" }, { "#00e5ff", "Cyan" } };
+static const Opt OUTL[] = { { "#000000", "Black" }, { "#1e2028", "Charcoal" }, { "#ffffff", "White" } };
+static const Opt EDGE_OPTS[] = { { "none", "None" }, { "drop", "Drop shadow" }, { "raised", "Raised" }, { "depressed", "Depressed" }, { "thin", "Thin outline" }, { "outline", "Outline" }, { "thick", "Thick outline" } };
 static const Opt OUTLINE_W[] = { { "0", "Off" }, { "1", "Thin" }, { "2", "Medium" }, { "3", "Thick" } };
 static const Opt SPOILO[] = { { "off", "Off" }, { "blur", "Blur pictures" }, { "hide", "Blur pictures and text" } };
-static const Opt BGS[] = { { "0", "None" }, { "1", "Solid" }, { ".6", "Transparent" } };
+static const Opt BGS[] = { { "0", "None" }, { ".35", "Subtle" }, { ".6", "Medium" }, { "1", "Solid" } };
+static const Opt PRESETS[] = { { "default", "Default" }, { "netflix", "Netflix" }, { "crunchyroll", "Crunchyroll" }, { "cinema", "Cinema" }, { "boxed", "Soft Box" }, { "opaque", "Broadcast" }, { "retro", "Retro" }, { "crisp", "Crisp" } };
 static const Opt ASSO[] = { { "styled", "Styled" }, { "plain", "Plain" } };
 static const Opt SS_OPTS[] = { { "0", "Off" }, { "1", "1 min" }, { "2", "2 min" }, { "5", "5 min" }, { "10", "10 min" } };
 static const Opt ACCENT_OPTS[] = { { "logo", "From the logo" }, { "adaptive", "From the artwork" }, { "purple", "Purple" }, { "violet", "Violet" }, { "fuchsia", "Fuchsia" }, { "pink", "Pink" }, { "rose", "Rose" }, { "red", "Red" }, { "orange", "Orange" }, { "amber", "Amber" }, { "gold", "Gold" }, { "lime", "Lime" }, { "green", "Green" }, { "emerald", "Emerald" }, { "teal", "Teal" }, { "cyan", "Cyan" }, { "sky", "Sky" }, { "blue", "Blue" }, { "indigo", "Indigo" }, { "graphite", "Graphite" } };
@@ -85,7 +87,7 @@ static const Opt NC[] = { { "large", "Large" }, { "compact", "Compact" } }, BR[]
 /* the player's choices for one of its keys, as Settings lists them, and its default (the Player studio reads them here) */
 int settings_player_choices(const char *k, const char **v, const char **lb, int max, const char **def) {
   static const struct { const char *k; const Opt *o; int n; const char *d; } PL[] = { { "seekStep", SEEK, 5, "10" }, { "aspectMode", ASPECT, 3, "fit" }, { "skipIntro", SKIPO, 3, "auto" }, { "nextCard", NC, 2, "large" },
-    { "subtitleSize", SIZES, 11, "2" }, { "subsBold", OO, 2, "false" }, { "subsColor", COLORS, 3, "#ffffff" }, { "subsOutline", OUTLINE_W, 4, "2" }, { "subsOutlineColor", OUTL, 2, "#000000" }, { "subsBgStyle", BGS, 3, "0" }, { "subsBright", BR, 4, "100" }, { "subsAssStyle", ASSO, 2, "styled" }, { "seekPreviews", OO, 2, "true" }, { "showChapters", OO, 2, "true" }, { "seekPreviewsWait", PWO, 7, "80" } };
+    { "subsPreset", PRESETS, 8, "default" }, { "subtitleSize", SIZES, 11, "2" }, { "subsBold", OO, 2, "false" }, { "subsColor", COLORS, 4, "#ffffff" }, { "subsEdge", EDGE_OPTS, 7, "outline" }, { "subsOutline", OUTLINE_W, 4, "2" }, { "subsOutlineColor", OUTL, 3, "#000000" }, { "subsBgStyle", BGS, 4, "0" }, { "subsBright", BR, 4, "100" }, { "subsAssStyle", ASSO, 2, "styled" }, { "seekPreviews", OO, 2, "true" }, { "showChapters", OO, 2, "true" }, { "seekPreviewsWait", PWO, 7, "80" } };
   for (size_t i = 0; i < sizeof PL / sizeof PL[0]; i++) if (!strcmp(PL[i].k, k)) { int n = PL[i].n < max ? PL[i].n : max; for (int j = 0; j < n; j++) { if (v) v[j] = PL[i].o[j].v; if (lb) lb[j] = PL[i].o[j].lb; } if (def) *def = PL[i].d; return n; }
   if (def) *def = ""; return 0; }
 static int lookList, openLookList; /* Appearance as the plain list (else two rows: Home Studio, All options as a list) */
@@ -379,6 +381,7 @@ static void on_speed(int ok, double mbps, void *ud) { (void)mbps; (void)ud;
   if (!ok) { toast(T("Could not check the connection. Try again in a moment"), 2600, NULL); return; }
   store_set("autoBest", "true"); toast(T1("Your connection: {n} Mbps. Play now starts the best stream", "n", store_get("netMbps", "0")), 3800, NULL); }
 int settings_apply_pref(const char *k, const char *v) {
+  if (!strcmp(k, "subsPreset")) { subpreset_apply(v); S.dirty = 1; return 1; }
   if (!strcmp(store_get(k, ""), v)) return 0;
   if (!strcmp(k, "autoBest") && !strcmp(v, "true") && !best_on()) { if (!best_speed_busy()) { best_caps_probe(NULL, NULL); best_speed_run(on_speed, NULL); } return 1; } /* (on only once this TV's line is measured, as here) */
   if (!strcmp(k, "uiLang")) { store_set("uiLang", v); i18n_init(plat_asset_dir(), v); text_set_rtl(i18n_rtl()); text_gc(); board_invalidate(); /* the whole app in the phone's language, at once */

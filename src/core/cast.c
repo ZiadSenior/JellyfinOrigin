@@ -154,8 +154,8 @@ static void on_msg(Client *c, const char *s) {
     else if (!strcmp(t, "playnow")) H.cmd(5, 0); /* (the seek previews' wait: the film starts now, as OK on the TV) */
     else if (!strcmp(t, "account")) { const cJSON *u = cJSON_GetObjectItemCaseSensitive(j, "user"); char *us = u ? cJSON_PrintUnformatted(u) : NULL;
       if (H.account) H.account(js(j, "authKey"), us ? us : ""); free(us); }
-    else if (!strcmp(t, "settings")) { static const char *K[] = { "autoBest", "subsLang", "defaultAudioTrack", "enableDefaultAudioTrack", "subtitleSize", "subsBold", "subsColor", "subsBgStyle",
-        "subsOutline", "subsOutlineColor", "subsAssStyle", "subsPosPct", "enableNextVideo", "bingeWatch", "seekStep", "aspectMode", "bgTrailer", "bgTrailerVol", "trailerPlace", "uiSound", "uiSoundVol", "accent", "ssDelay", "uiLang", "subsFont", "subsFontAr", "subsBright", "seekPreviews", "subsMode" }; /* (subsMode: the phone sent it and it was dropped here) */
+    else if (!strcmp(t, "settings")) { static const char *K[] = { "autoBest", "subsLang", "defaultAudioTrack", "enableDefaultAudioTrack", "subsPreset", "subtitleSize", "subsBold", "subsColor", "subsBgStyle",
+        "subsEdge", "subsOutline", "subsOutlineColor", "subsAssStyle", "subsPosPct", "enableNextVideo", "bingeWatch", "seekStep", "aspectMode", "bgTrailer", "bgTrailerVol", "trailerPlace", "uiSound", "uiSoundVol", "accent", "ssDelay", "uiLang", "subsFont", "subsFontAr", "subsBright", "seekPreviews", "subsMode" }; /* (subsMode: the phone sent it and it was dropped here) */
       /* (every setting the phone and the TV share, the language too; never one of this TV's own: its USB drive, Dolby Vision conversion) */
       const cJSON *pr = cJSON_GetObjectItemCaseSensitive(j, "prefs");
       for (int i = 0; i < (int)(sizeof K / sizeof *K); i++) { const cJSON *v = cJSON_GetObjectItemCaseSensitive(pr, K[i]); if (cJSON_IsString(v) && strlen(v->valuestring) < 64 && H.pref) H.pref(K[i], v->valuestring); } }

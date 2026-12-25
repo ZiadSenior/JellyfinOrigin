@@ -74,20 +74,23 @@ void text_stats(double *lineMs, double *widthMs, int *raster, int *shape, int *l
 static long read_file(const char *path, unsigned char **out);
 static Font *font_get(int fam, int weight) {
   int i; for (i = 0; i < nfonts; i++) if (fonts[i].fam == fam && fonts[i].weight == weight) return &fonts[i];
-  if (fam >= FAM_SUB && fam < FAM_SUB + TEXT_SUBFONTS && !fontData[fam] && !fontLen[fam]) { pthread_mutex_lock(&subMu); /* (a subtitle font: read once, whichever thread asks first) */
-    if (!fontData[fam] && !fontLen[fam]) { char p[1200]; unsigned char *d = NULL; snprintf(p, sizeof p, "%s/fonts/subs/%s.ttf", assetBase, SUBFILE[fam - FAM_SUB]); long n = read_file(p, &d); if (n > 0) { fontLen[fam] = n; fontData[fam] = d; } else fontLen[fam] = -1; fprintf(stderr, "[text] subtitle font %s: %s\n", SUBFILE[fam - FAM_SUB], n > 0 ? "ready" : "missing"); }
+  if (fam >= FAM_SUB && fam < FAM_SUB + TEXT_SUBFONTS && !__atomic_load_n(&fontData[fam], __ATOMIC_ACQUIRE) && !__atomic_load_n(&fontLen[fam], __ATOMIC_ACQUIRE)) { pthread_mutex_lock(&subMu); /* (a subtitle font: read once, whichever thread asks first) */
+    if (!fontData[fam] && !fontLen[fam]) { char p[1200]; unsigned char *d = NULL; snprintf(p, sizeof p, "%s/fonts/subs/%s.ttf", assetBase, SUBFILE[fam - FAM_SUB]); long n = read_file(p, &d); if (n > 0) { __atomic_store_n(&fontLen[fam], n, __ATOMIC_RELEASE); __atomic_store_n(&fontData[fam], d, __ATOMIC_RELEASE); } else __atomic_store_n(&fontLen[fam], -1L, __ATOMIC_RELEASE); fprintf(stderr, "[text] subtitle font %s: %s\n", SUBFILE[fam - FAM_SUB], n > 0 ? "ready" : "missing"); }
     pthread_mutex_unlock(&subMu); }
-  if (nfonts >= MAX_FONTS || !fontData[fam]) return NULL;
+  unsigned char *fdata = __atomic_load_n(&fontData[fam], __ATOMIC_ACQUIRE);
+  long flen = __atomic_load_n(&fontLen[fam], __ATOMIC_ACQUIRE);
+  if (nfonts >= MAX_FONTS || !fdata || flen <= 0) return NULL;
   Font *f = &fonts[nfonts];
-  if (FT_New_Memory_Face(ft, fontData[fam], fontLen[fam], 0, &f->face)) return NULL;
+  if (FT_New_Memory_Face(ft, fdata, flen, 0, &f->face)) return NULL;
   f->fam = fam; f->weight = weight; f->px = 0; f->ftpx = 0; f->bitmap = 0; f->isVar = 0;
-  /* the weight axis of the variable font */
+  /* the weight and optical-size axes of a variable font */
   FT_MM_Var *mm = NULL;
   if (!FT_Get_MM_Var(f->face, &mm) && mm) {
     FT_Fixed coords[8]; unsigned a;
     for (a = 0; a < mm->num_axis && a < 8; a++) {
       coords[a] = mm->axis[a].def;
       if (mm->axis[a].tag == FT_MAKE_TAG('w', 'g', 'h', 't')) { f->isVar = 1; FT_Fixed w = (FT_Fixed)weight << 16; if (w < mm->axis[a].minimum) w = mm->axis[a].minimum; if (w > mm->axis[a].maximum) w = mm->axis[a].maximum; coords[a] = w; }
+      else if (mm->axis[a].tag == FT_MAKE_TAG('o', 'p', 's', 'z')) { FT_Fixed o = (FT_Fixed)28 << 16; if (o < mm->axis[a].minimum) o = mm->axis[a].minimum; if (o > mm->axis[a].maximum) o = mm->axis[a].maximum; coords[a] = o; }
     }
     FT_Set_Var_Design_Coordinates(f->face, mm->num_axis < 8 ? mm->num_axis : 8, coords);
     FT_Done_MM_Var(ft, mm);
@@ -439,10 +442,37 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
     Run *r = &runs[map[k]];
     if (r->fid == FID_TAG) { pen += shape_tag(out, cps, r->a, r->b, px, tracking, pen); continue; }
     Font *f = r->fid >= FAM_FB ? fb_font(r->fid - FAM_FB) : font_get(r->fid, rw); if (!f) f = font_get(FAM_LATIN, rw); if (!f) continue;
-    if ((r->fid == FAM_LATIN && sl) || (r->fid == FAM_ARABIC && sa)) { /* the viewer's subtitle font, where it has every letter of the run (else the app's own) */
-      Font *s2 = font_get(FAM_SUB + (r->fid == FAM_LATIN ? sl - 1 : TEXT_SUB_LAT + sa - 1), rw); int all = s2 != NULL;
-      for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(s2, c); }
-      if (all) f = s2; }
+    if ((r->fid == FAM_LATIN && sl) || (r->fid == FAM_ARABIC && sa)) { /* the viewer's subtitle font: use it for every sub-run it supports, falling back only for missing glyphs */
+      Font *s2 = font_get(FAM_SUB + (r->fid == FAM_LATIN ? sl - 1 : TEXT_SUB_LAT + sa - 1), rw);
+      if (s2) {
+        int all = 1;
+        for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(s2, c); }
+        if (all) {
+          f = s2;
+        } else if (r->fid == FAM_LATIN) {
+          /* Split Latin run by coverage so a single missing symbol never reverts the whole sentence to Inter */
+          int pos = r->a;
+          int dir = r->lv & 1;
+          while (pos < r->b) {
+            uint32_t c0 = cps[pos];
+            int wantSub = (c0 <= 0x20 || c0 == 0xa0 || is_ign(c0)) ? 1 : font_has(s2, c0);
+            int end = pos + 1;
+            while (end < r->b) {
+              uint32_t ce = cps[end];
+              if (ce <= 0x20 || ce == 0xa0 || is_ign(ce)) { end++; continue; }
+              int hs = font_has(s2, ce);
+              if (hs != wantSub) break;
+              end++;
+            }
+            Font *sf = wantSub ? s2 : f;
+            int emb = (sf->fam >= FAM_SUB && sf->fam < FAM_SUB + TEXT_SUBFONTS && !sf->isVar && rw >= 650);
+            pen += shape_run(out, sf, cps, pos, end, dir, px, tracking, pen, r->sc, emb);
+            pos = end;
+          }
+          continue;
+        }
+      }
+    }
     if (f->fam == FAM_ARABIC) { int all = 1; /* a letter Cairo lacks: the whole run in Noto Sans Arabic, so its letters still join */
       for (int q = r->a; q < r->b && all; q++) { uint32_t c = cps[q]; if (c > 0x20 && c != 0xa0 && !is_ign(c)) all = font_has(f, c); }
       if (!all) { Font *n2 = font_get(FAM_ARABIC_FULL, rw); if (n2) f = n2; } }

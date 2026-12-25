@@ -1,6 +1,21 @@
 {
-  "version": "0.7.7",
+  "version": "0.7.8",
   "items": [
+    {
+      "icon": "p_subs",
+      "title": "Subtitle Presets & Edge Styles",
+      "text": "Added 8 streaming-style subtitle presets (Default, Netflix, Crunchyroll, Cinema, Soft Box, Broadcast, Retro, Crisp), 7 edge styles (None, Drop shadow, Raised, Depressed, Thin/Medium/Thick outline), Warm White text, Charcoal edge, and Subtle background."
+    },
+    {
+      "icon": "p_subs",
+      "title": "Subtitle Font Fix",
+      "text": "Fixed subtitle fonts reverting to Inter when a line contained an unsupported symbol, improved variable-font optical sizing and thread-safe loading, and detected Arabic subtitles from cue text."
+    },
+    {
+      "icon": "wn_lib",
+      "title": "Cleaner Player Metadata",
+      "text": "Removed the redundant \"via Jellyfin\" tag from the player info line."
+    },
     {
       "icon": "wn_lib",
       "title": "Fix Non-Movie/Series Libraries",
