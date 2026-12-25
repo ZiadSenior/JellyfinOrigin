@@ -1,6 +1,16 @@
 {
-  "version": "0.7.8",
+  "version": "0.7.9",
   "items": [
+    {
+      "icon": "play",
+      "title": "Transcode Bitrate Options",
+      "text": "Added HLS transcode options (20, 10, 8, 4, and 2 Mbps) below Direct Play and Remux (HLS), showing only tiers lower than the source bitrate."
+    },
+    {
+      "icon": "wn_lib",
+      "title": "Cleaner Stream Picker",
+      "text": "Removed the redundant \"All\" / \"Jellyfin\" tabs and group header when there's only one provider, in both the Play sheet and the in-player Sources tray."
+    },
     {
       "icon": "p_subs",
       "title": "Subtitle Presets & Edge Styles",

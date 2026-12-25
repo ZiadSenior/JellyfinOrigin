@@ -1817,6 +1817,7 @@ static void srcs_begin(const char *vid) {
 /* the tabs: All, then each addon with how many it has (a dot while it is asked) */
 static int src_count(int g) { int n = 0; for (int i = 0; i < P.srcs.g[g].n; i++) if (P.srcs.g[g].items[i].url[0]) n++; return n; }
 static void src_tabs(void) { int tot = 0; P.tray.ntabs = 0;
+  if (P.srcs.ng <= 1) { P.tray.tab = 0; return; }
   for (int g = 0; g < P.srcs.ng; g++) tot += src_count(g);
   { char n[12]; snprintf(n, sizeof n, "%d", tot); snprintf(P.tray.tabs[P.tray.ntabs++], 48, "%s  %s", T("All"), tot ? n : "\xc2\xb7"); }
   for (int g = 0; g < P.srcs.ng && P.tray.ntabs < 40; g++) { char n[12]; if (P.srcs.g[g].st >= 2) snprintf(n, sizeof n, "%d", src_count(g)); else snprintf(n, sizeof n, "\xc2\xb7");
@@ -1847,7 +1848,7 @@ static void src_rows(void) {
   if (tab == 0) { /* All: what plays now, the best fit, then every addon under its name */
     if (playing) sr_add(6, pg, pi);
     if (P.srcs.bg >= 0 && !(playing && pg == P.srcs.bg && pi == P.srcs.bi)) sr_add(7, P.srcs.bg, P.srcs.bi);
-    for (int g = 0; g < P.srcs.ng; g++) { int st = P.srcs.g[g].st; if (st == 3) continue; sr_add(5, g, -1);
+    for (int g = 0; g < P.srcs.ng; g++) { int st = P.srcs.g[g].st; if (st == 3) continue; if (P.srcs.ng > 1) sr_add(5, g, -1);
       if (st <= 1) { sr_add(1, g, 0); sr_add(1, g, 1); } else src_add_group(g); }
     int any = 0; for (int i = 0; i < SR.n; i++) if (SR.r[i].k != 0) any = 1; if (!any) sr_add(0, -1, 0); }
   else { int g = tab - 1; if (g < P.srcs.ng) { int st = P.srcs.g[g].st;
@@ -2247,7 +2248,7 @@ static int tray_key(int k) {
     if (P.tray.zone == 1) { int any = 0; for (int i = 0; i < SR.n; i++) if (src_focusable(i)) any = 1;
       if ((k == K_DOWN || k == K_OK) && any) P.tray.zone = 0; else if (k == K_DOWN) P.tray.onBtn = 1; else nudge_start(&P.nudge, k); return 1; }
     if (k == K_UP || k == K_DOWN) { int d = k == K_DOWN ? 1 : -1, j = -1; for (int i = SR.idx + d; i >= 0 && i < SR.n; i += d) if (src_focusable(i)) { j = i; break; }
-      if (j >= 0) { SR.idx = j; SR.moved = 1; } else if (k == K_DOWN) P.tray.onBtn = 1; else P.tray.zone = 1; }
+      if (j >= 0) { SR.idx = j; SR.moved = 1; } else if (k == K_DOWN) P.tray.onBtn = 1; else if (P.tray.ntabs) P.tray.zone = 1; else nudge_start(&P.nudge, k); }
     else if (k == K_OK) src_choose(SR.idx);
     else if (k == K_BACK) tray_back();
     return 1; }

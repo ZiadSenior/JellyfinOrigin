@@ -245,7 +245,9 @@ static int rate(const Stream *s, const TvCaps *c, double mbps, double dur, BestR
   if (mb) sc += fmin(18, need / by_res(rr, 20, 10, 6, 3, 1.5) * 8); /* more bitrate for the same picture: better */
   double line = mbps ? mbps : (p2p ? 40 : 100), cap = p2p ? fmin(line, sd > 0 ? 2 + sd * 0.8 : 4) : line; /* a swarm gives roughly 0.8 Mbps a seed (1.5 promised too much: an anime swarm far away, a few seeds, crawled) */
   sc += p2p ? (sd < 0 ? -80 : fmin(45, 7 * log(sd + 1) / M_LN2) - 35) : 40; /* seeds unknown: its health can't be told */
-  if (jfHls) sc -= 60; /* Direct Play preferred whenever available; HLS is fallback */
+  int jfTranscode = jfHls && !strncmp(s->name, "Transcode", 9);
+  if (jfTranscode) sc -= 180; /* Transcode bitrate tiers are manual fallback only */
+  else if (jfHls) sc -= 60; /* Direct Play preferred whenever available; HLS is fallback */
   if (!o) return 1;
   o->s = s; o->sc = sc; o->need = need; o->cap = cap; o->mute = mute; o->nodec = nodec; if (resOut) *resOut = r;
   /* the summary: "4K  ·  DV HDR10  ·  EAC3 Atmos 5.1  ·  29.3 GB  ·  484 seeds" */

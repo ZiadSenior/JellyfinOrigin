@@ -2729,6 +2729,54 @@ static void append_jf_hls_stream(Stream **items, int *count, int *cap,
                      subs, nsubs, auds, nauds, curAud);
 }
 
+static void append_jf_transcode_options(Stream **items, int *count, int *cap,
+                                        const cJSON *ms, const char *vid, const char *msId, const char *msName,
+                                        const char *sessId, const char *transUrl,
+                                        const SubEntry *subs, int nsubs,
+                                        const JfAudioTrack *auds, int nauds) {
+  static const struct { const char *name; int totalBps; int vBps; int maxW; const char *res; } TIERS[] = {
+    { "Transcode \xc2\xb7 20 Mbps", 20000000, 19616000, 3840, "4K / 1080p" },
+    { "Transcode \xc2\xb7 10 Mbps", 10000000,  9616000, 1920, "1080p" },
+    { "Transcode \xc2\xb7 8 Mbps",   8000000,  7616000, 1920, "1080p" },
+    { "Transcode \xc2\xb7 4 Mbps",   4000000,  3616000, 1280, "720p" },
+    { "Transcode \xc2\xb7 2 Mbps",   2000000,  1616000,  854, "480p" },
+  };
+  const char *srv = jf_server_url();
+  const char *tok = sb_auth_key();
+  const char *dev = jf_device_id();
+  if (!srv[0] || !vid || !*vid || !tok || !*tok) return;
+
+  double srcBps = js_num(ms, "Bitrate", 0);
+  int defAud = parse_hls_audio_idx(transUrl, auds, nauds);
+  char audParam[40] = "";
+  if (defAud >= 0) snprintf(audParam, sizeof audParam, "&AudioStreamIndex=%d", defAud);
+  char sessParam[128] = "";
+  if (sessId && *sessId) snprintf(sessParam, sizeof sessParam, "&PlaySessionId=%s", sessId);
+
+  for (size_t i = 0; i < sizeof TIERS / sizeof *TIERS; i++) {
+    /* Only offer bitrate tiers meaningfully lower than the source file's bitrate */
+    if (srcBps > 0 && srcBps <= TIERS[i].totalBps * 1.1) continue;
+    Stream *s = grow_stream_item(items, count, cap);
+    if (!s) return;
+    snprintf(s->url, sizeof s->url,
+             "%s/Videos/%s/master.m3u8?DeviceId=%s&MediaSourceId=%s&VideoCodec=h264&AudioCodec=ac3,eac3,aac,mp3"
+             "&VideoBitrate=%d&AudioBitrate=384000&MaxStreamingBitrate=%d&MaxWidth=%d"
+             "&TranscodingMaxAudioChannels=6&SegmentContainer=ts&MinSegments=1&BreakOnNonKeyFrames=True"
+             "%s%s&api_key=%s",
+             srv, vid, dev, msId,
+             TIERS[i].vBps, TIERS[i].totalBps, TIERS[i].maxW,
+             audParam, sessParam, tok);
+    copy_str(s->addon, sizeof s->addon, "Jellyfin");
+    copy_str(s->name, sizeof s->name, TIERS[i].name);
+    snprintf(s->title, sizeof s->title, "%s \xc2\xb7 %s \xc2\xb7 h264 \xc2\xb7 HLS Transcode",
+             msName[0] ? msName : "Stream", TIERS[i].res);
+    s->nsubs = nsubs;
+    record_stream_meta(s->url, msId, sessId, "Transcode",
+                       "ts (HLS)", "h264", TIERS[i].totalBps,
+                       subs, nsubs, auds, nauds, defAud);
+  }
+}
+
 static void finish_stream_req(JfStreamReq *r) {
   if (r->count > 0 && r->part) {
     StreamGroup g;
@@ -2770,6 +2818,9 @@ static void on_jf_hls_fallback(int st, const unsigned char *b, size_t n, void *u
       append_jf_hls_stream(&r->items, &r->count, &r->cap,
                            ms, msId, msName, resTag, vcodec, acodec,
                            sessId, transUrl, subs, nsubs, auds, nauds);
+      append_jf_transcode_options(&r->items, &r->count, &r->cap,
+                                  ms, r->vid, msId, msName, sessId, transUrl,
+                                  subs, nsubs, auds, nauds);
     }
   }
 
@@ -2838,6 +2889,9 @@ static void on_jf_playback_info(int st, const unsigned char *b, size_t n, void *
         append_jf_hls_stream(&r->items, &r->count, &r->cap,
                              ms, msId, msName, resTag, vcodec, acodec,
                              sessId, transUrl, subs, nsubs, auds, nauds);
+        append_jf_transcode_options(&r->items, &r->count, &r->cap,
+                                    ms, r->vid, msId, msName, sessId, transUrl,
+                                    subs, nsubs, auds, nauds);
       }
     }
   }
