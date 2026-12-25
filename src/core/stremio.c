@@ -720,8 +720,14 @@ int sb_disc_cats(const char *type, CatalogDef *out, char (*addon)[64], int max) 
       const char *dtype = !strcmp(ct, "tvshows") ? "series"
                         : !strcmp(ct, "movies") ? "movie"
                         : (type && *type ? type : "movie");
+      const char *qtype = !strcmp(ct, "boxsets") ? "boxsets"
+                        : !strcmp(ct, "homevideos") ? "homevideos"
+                        : !strcmp(ct, "musicvideos") ? "musicvideos"
+                        : !strcmp(ct, "tvshows") ? "series"
+                        : !strcmp(ct, "movies") ? "movie"
+                        : "all";
       char url[256], key[48];
-      snprintf(url, sizeof url, "jf://items/%s?type=%s", id, dtype);
+      snprintf(url, sizeof url, "jf://items/%s?type=%s", id, qtype);
       snprintf(key, sizeof key, "jf_cat_%.32s", id);
       make_def(&out[n], nm, dtype, url, key, 1);
       if (addon) copy_str(addon[n], 64, "Jellyfin");
@@ -1037,13 +1043,13 @@ static int build_jf_catalog_url(const char *jfUrl, const char *type, int skip, i
   }
   if (!strncmp(jfUrl, "jf://favorites", 14)) {
     snprintf(out, cap,
-             "%s/Users/%s/Items?Recursive=true&Filters=IsFavorite&IncludeItemTypes=Movie,Series&SortBy=DateCreated,SortName&SortOrder=Descending&Limit=%d&Fields=%s",
+             "%s/Users/%s/Items?Recursive=true&Filters=IsFavorite&IncludeItemTypes=Movie,Series,Video,MusicVideo&SortBy=DateCreated,SortName&SortOrder=Descending&Limit=%d&Fields=%s",
              srv, uid, limit, fields);
     return 1;
   }
   if (!strncmp(jfUrl, "jf://watched", 12)) {
     snprintf(out, cap,
-             "%s/Users/%s/Items?Recursive=true&Filters=IsPlayed&IncludeItemTypes=Movie,Series&SortBy=DatePlayed,DateCreated&SortOrder=Descending&Limit=%d&Fields=%s",
+             "%s/Users/%s/Items?Recursive=true&Filters=IsPlayed&IncludeItemTypes=Movie,Series,Video,MusicVideo&SortBy=DatePlayed,DateCreated&SortOrder=Descending&Limit=%d&Fields=%s",
              srv, uid, limit, fields);
     return 1;
   }
@@ -1071,7 +1077,9 @@ static int build_jf_catalog_url(const char *jfUrl, const char *type, int skip, i
     char gpart[200] = "";
     if (genre[0]) snprintf(gpart, sizeof gpart, "&Genres=%s", genre);
     const char *itemTypes = !strcmp(useType, "boxsets") ? "BoxSet"
-                          : (!strcmp(useType, "all") || !ptype[0]) ? "Movie,Series"
+                          : !strcmp(useType, "homevideos") ? "Video"
+                          : !strcmp(useType, "musicvideos") ? "MusicVideo"
+                          : (!strcmp(useType, "all") || !ptype[0]) ? "Movie,Series,Video,MusicVideo"
                           : jfTypes;
     char sortKey[32];
     url_param(jfUrl, "sort", sortKey, sizeof sortKey);
@@ -1093,7 +1101,7 @@ static int build_jf_catalog_url(const char *jfUrl, const char *type, int skip, i
   }
   if (!strncmp(jfUrl, "jf://search", 11)) {
     snprintf(out, cap,
-             "%s/Users/%s/Items?SearchTerm=%s&Recursive=true&IncludeItemTypes=Movie,Series&Limit=%d&Fields=%s",
+             "%s/Users/%s/Items?SearchTerm=%s&Recursive=true&IncludeItemTypes=Movie,Series,Video,MusicVideo&Limit=%d&Fields=%s",
              srv, uid, qterm, limit, fields);
     return 1;
   }
@@ -2427,7 +2435,7 @@ void sb_pull_library(void (*cb)(int changed, void *ud), void *ud) {
   net_get_hdr(url, hdr, on_jf_resume, p);
 
   snprintf(url, sizeof url,
-           "%s/Users/%s/Items?Filters=IsFavorite&Recursive=true&IncludeItemTypes=Movie,Series&Limit=200&Fields=%s",
+           "%s/Users/%s/Items?Filters=IsFavorite&Recursive=true&IncludeItemTypes=Movie,Series,Video,MusicVideo&Limit=200&Fields=%s",
            srv, uid, fields);
   net_get_hdr(url, hdr, on_jf_favs, p);
 }
@@ -3014,7 +3022,7 @@ void sb_suggest(const char *q, void (*cb)(ItemList *list, char names[6][128], in
   char enc[300], url[768], hdr[512];
   urlenc(q ? q : "", enc, sizeof enc);
   snprintf(url, sizeof url,
-           "%s/Users/%s/Items?SearchTerm=%s&Recursive=true&IncludeItemTypes=Movie,Series&Limit=12&Fields=Overview,Genres,ProductionYear,CommunityRating,OfficialRating,RunTimeTicks,UserData",
+           "%s/Users/%s/Items?SearchTerm=%s&Recursive=true&IncludeItemTypes=Movie,Series,Video,MusicVideo&Limit=12&Fields=Overview,Genres,ProductionYear,CommunityRating,OfficialRating,RunTimeTicks,UserData",
            srv, uid, enc);
   jf_auth_header(hdr, sizeof hdr);
   SugReq *r = malloc(sizeof *r);

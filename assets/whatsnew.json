@@ -1,6 +1,11 @@
 {
-  "version": "0.7.6",
+  "version": "0.7.7",
   "items": [
+    {
+      "icon": "wn_lib",
+      "title": "Fix Non-Movie/Series Libraries",
+      "text": "Fixed Home Videos, Music Videos, Collections (BoxSets), and mixed libraries showing 0 items in the Library tab, Discover, Search, Favorites, and Recently Watched."
+    },
     {
       "icon": "p_subs",
       "title": "Subtitle Fonts, Bold & Outline",

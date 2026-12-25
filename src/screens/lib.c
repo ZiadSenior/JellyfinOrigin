@@ -338,6 +338,9 @@ static void load_tab(int skip) {
   memset(&d, 0, sizeof d);
   const char *type = !strcmp(t->ctype, "movies") ? "movie"
                    : !strcmp(t->ctype, "tvshows") ? "series"
+                   : !strcmp(t->ctype, "boxsets") ? "boxsets"
+                   : !strcmp(t->ctype, "homevideos") ? "homevideos"
+                   : !strcmp(t->ctype, "musicvideos") ? "musicvideos"
                    : "all";
   snprintf(d.type, sizeof d.type, "%s", type);
   snprintf(d.url, sizeof d.url, "jf://items/%s?type=%s&sort=%s", t->id, type, S_KEY[sort_key()]);

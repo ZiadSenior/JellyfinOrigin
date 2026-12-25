@@ -1,14 +1,14 @@
 {
   "id": "tv.prism.app",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "type": "native",
   "title": "Prism",
   "appDescription": "Prism \u2014 a native Jellyfin client for LG webOS, written in C. Unofficial.",
   "iconUri": "https://raw.githubusercontent.com/ZiadSenior/Prism/main/pkg/largeIcon.png",
   "sourceUrl": "https://github.com/ZiadSenior/Prism",
   "rootRequired": false,
-  "ipkUrl": "https://github.com/ZiadSenior/Prism/releases/download/v0.7.6/tv.prism.app_0.7.6_arm.ipk",
+  "ipkUrl": "https://github.com/ZiadSenior/Prism/releases/download/v0.7.7/tv.prism.app_0.7.7_arm.ipk",
   "ipkHash": {
-    "sha256": "7a24e195a4b449f07cff3faa12ee0ed9a79f5e164750c42c2747547787113115"
+    "sha256": "8e937c1458ad0ab1d043b3789295842a4a5f634a3acfa8fd0f1cb79a1537f2c0"
   }
 }
