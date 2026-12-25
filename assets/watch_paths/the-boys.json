@@ -1,0 +1,63 @@
+{
+  "$schema": "./schema.json",
+  "id": "the-boys",
+  "name": "The Boys",
+  "shortName": "The Boys",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 65,
+  "theme": { "accent": "#b3121b", "emblem": "domino-mask" },
+  "finale": {
+    "title": "Vought Rising",
+    "tmdb": 259878,
+    "type": "tv",
+    "releaseDate": "2027-03-03",
+    "introduces": [{ "name": "Ben (Soldier Boy)", "actor": "Jensen Ackles" }, { "name": "Clara Vought", "actor": "Aya Cash" }],
+    "streaming": true
+  },
+  "nodes": [
+    { "key": "the-boys-s1", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [1], "title": "The Boys (Season 1)", "year": 2019, "group": "The Seven",
+      "introduces": [{ "name": "Billy Butcher", "actor": "Karl Urban" }, { "name": "Hughie Campbell", "actor": "Jack Quaid" }, { "name": "Homelander", "actor": "Antony Starr" }, { "name": "Starlight", "actor": "Erin Moriarty" }, { "name": "Mother's Milk", "actor": "Laz Alonso" }, { "name": "Frenchie", "actor": "Tomer Capone" }, { "name": "Kimiko", "actor": "Karen Fukuhara" }, { "name": "Queen Maeve", "actor": "Dominique McElligott" }, { "name": "The Deep", "actor": "Chace Crawford" }, { "name": "A-Train", "actor": "Jessie T. Usher" }, { "name": "Black Noir", "actor": "Nathan Mitchell" }, { "name": "Madelyn Stillwell", "actor": "Elisabeth Shue" }] },
+    { "key": "the-boys-s2", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [2], "title": "The Boys (Season 2)", "year": 2020, "group": "The Seven",
+      "introduces": [{ "name": "Stormfront", "actor": "Aya Cash" }, { "name": "Lamplighter", "actor": "Shawn Ashmore" }, { "name": "Victoria Neuman", "actor": "Claudia Doumit" }] },
+    { "key": "diabolical", "tmdb": 152483, "imdb": "tt16350094", "type": "tv", "seasons": [1], "title": "The Boys Presents: Diabolical", "year": 2022, "group": "The Seven" },
+
+    { "key": "the-boys-s3", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [3], "title": "The Boys (Season 3)", "year": 2022, "group": "Payback",
+      "introduces": [{ "name": "Soldier Boy", "actor": "Jensen Ackles" }, { "name": "Supersonic", "actor": "Miles Gaston Villanueva" }, { "name": "Crimson Countess", "actor": "Laurie Holden" }] },
+    { "key": "gen-v-s1", "tmdb": 205715, "imdb": "tt13159924", "type": "tv", "seasons": [1], "title": "Gen V (Season 1)", "year": 2023, "group": "Payback",
+      "introduces": [{ "name": "Marie Moreau", "actor": "Jaz Sinclair" }, { "name": "Emma Meyer", "actor": "Lizze Broadway" }, { "name": "Andre Anderson", "actor": "Chance Perdomo" }, { "name": "Cate Dunlap", "actor": "Maddie Phillips" }, { "name": "Jordan Li", "actor": "London Thor" }, { "name": "Sam Riordan", "actor": "Asa Germann" }, { "name": "Golden Boy", "actor": "Patrick Schwarzenegger" }, { "name": "Indira Shetty", "actor": "Shelley Conn" }] },
+
+    { "key": "the-boys-s4", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [4], "title": "The Boys (Season 4)", "year": 2024, "group": "Homelander's America",
+      "introduces": [{ "name": "Sister Sage", "actor": "Susan Heyward" }, { "name": "Firecracker", "actor": "Valorie Curry" }, { "name": "Joe Kessler", "actor": "Jeffrey Dean Morgan" }] },
+    { "key": "gen-v-s2", "tmdb": 205715, "imdb": "tt13159924", "type": "tv", "seasons": [2], "title": "Gen V (Season 2)", "year": 2025, "group": "Homelander's America",
+      "introduces": [{ "name": "Dean Cipher", "actor": "Hamish Linklater" }] },
+    { "key": "the-boys-s5", "tmdb": 76479, "imdb": "tt1190634", "type": "tv", "seasons": [5], "title": "The Boys (Season 5)", "year": 2026, "group": "Homelander's America",
+      "introduces": [{ "name": "Bombsight", "actor": "Mason Dye" }] }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "The whole universe in the order it aired: each Gen V season sits right before the season of The Boys it sets up, so nothing gets spoiled.",
+      "keys": [
+        "the-boys-s1", "the-boys-s2", "diabolical", "the-boys-s3",
+        "gen-v-s1", "the-boys-s4", "gen-v-s2", "the-boys-s5"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Follows the in-universe timeline across the main series, anthology, and Godolkin University spin-off, placing Diabolical's canon shorts around Season 3 and Gen V ahead of Seasons 4 and 5.",
+      "keys": [
+        "the-boys-s1", "the-boys-s2", "the-boys-s3", "diabolical",
+        "gen-v-s1", "the-boys-s4", "gen-v-s2", "the-boys-s5"
+      ]
+    },
+    "essentials": {
+      "name": "Main series only",
+      "tagline": "Skips the spin-offs",
+      "description": "Just the five seasons of The Boys, for a fast catch-up before Vought Rising. Skips the Gen V spin-off and the Diabolical shorts.",
+      "keys": [
+        "the-boys-s1", "the-boys-s2", "the-boys-s3", "the-boys-s4", "the-boys-s5"
+      ]
+    }
+  }
+}

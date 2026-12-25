@@ -1,0 +1,523 @@
+{
+  "$schema": "./schema.json",
+  "id": "avatar-last-airbender",
+  "name": "Avatar: The Last Airbender",
+  "shortName": "Avatar",
+  "version": 1,
+  "category": "fantasy",
+  "popularity": 78,
+  "theme": {
+    "accent": "#f2b134",
+    "emblem": "fluffy-swirl"
+  },
+  "finale": {
+    "title": "Avatar: Seven Havens (Book Two: Discovery)",
+    "tmdb": 284833,
+    "type": "tv",
+    "releaseDate": "2027-05-21",
+    "streaming": true
+  },
+  "nodes": [
+    {
+      "key": "atla-book-1",
+      "tmdb": 246,
+      "imdb": "tt0417299",
+      "tvdb": 74852,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Avatar: The Last Airbender (Book One: Water)",
+      "year": 2005,
+      "group": "Aang's era",
+      "introduces": [
+        {
+          "name": "Aang",
+          "actor": "Zach Tyler Eisen"
+        },
+        {
+          "name": "Katara",
+          "actor": "Mae Whitman"
+        },
+        {
+          "name": "Sokka",
+          "actor": "Jack De Sena"
+        },
+        {
+          "name": "Zuko",
+          "actor": "Dante Basco"
+        },
+        {
+          "name": "Iroh",
+          "actor": "Mako"
+        },
+        {
+          "name": "Appa",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Momo",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "King Bumi",
+          "actor": "André Sogliuzzo"
+        },
+        {
+          "name": "Admiral Zhao",
+          "actor": "Jason Isaacs"
+        },
+        {
+          "name": "Jet",
+          "actor": "Crawford Wilson"
+        },
+        {
+          "name": "Avatar Roku",
+          "actor": "James Garrett"
+        },
+        {
+          "name": "Princess Yue",
+          "actor": "Johanna Braddy"
+        },
+        {
+          "name": "Suki",
+          "actor": "Jennie Kwan"
+        },
+        {
+          "name": "Fire Lord Ozai",
+          "actor": "Mark Hamill"
+        },
+        {
+          "name": "Monk Gyatso",
+          "actor": "Sab Shimono"
+        }
+      ]
+    },
+    {
+      "key": "atla-book-2",
+      "tmdb": 246,
+      "imdb": "tt0417299",
+      "tvdb": 74852,
+      "type": "tv",
+      "seasons": [
+        2
+      ],
+      "title": "Avatar: The Last Airbender (Book Two: Earth)",
+      "year": 2006,
+      "group": "Aang's era",
+      "introduces": [
+        {
+          "name": "Toph Beifong",
+          "actor": "Michaela Jill Murphy"
+        },
+        {
+          "name": "Mai",
+          "actor": "Cricket Leigh"
+        },
+        {
+          "name": "Ty Lee",
+          "actor": "Olivia Hack"
+        },
+        {
+          "name": "Azula",
+          "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Avatar Kyoshi",
+          "actor": "Jennifer Hale"
+        },
+        {
+          "name": "Ursa",
+          "actor": "Jen Cohn"
+        },
+        {
+          "name": "Long Feng",
+          "actor": "Clancy Brown"
+        },
+        {
+          "name": "Hakoda",
+          "actor": "André Sogliuzzo"
+        }
+      ]
+    },
+    {
+      "key": "atla-book-3",
+      "tmdb": 246,
+      "imdb": "tt0417299",
+      "tvdb": 74852,
+      "type": "tv",
+      "seasons": [
+        3
+      ],
+      "title": "Avatar: The Last Airbender (Book Three: Fire)",
+      "year": 2007,
+      "group": "Aang's era",
+      "introduces": [
+        {
+          "name": "Master Piandao",
+          "actor": "Robert Patrick"
+        },
+        {
+          "name": "Hama",
+          "actor": "Tress MacNeille"
+        },
+        {
+          "name": "Fire Lord Sozin",
+          "actor": "Ron Perlman"
+        },
+        {
+          "name": "Lion Turtle",
+          "actor": "Kevin Michael Richardson"
+        }
+      ]
+    },
+    {
+      "key": "the-last-airbender",
+      "tmdb": 10196,
+      "imdb": "tt0938283",
+      "type": "movie",
+      "title": "The Last Airbender",
+      "year": 2010,
+      "group": "Aang's era"
+    },
+    {
+      "key": "korra-book-1",
+      "tmdb": 33880,
+      "imdb": "tt1695360",
+      "tvdb": 251085,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "The Legend of Korra (Book One: Air)",
+      "year": 2012,
+      "group": "Korra's era",
+      "introduces": [
+        {
+          "name": "Korra",
+          "actor": "Janet Varney"
+        },
+        {
+          "name": "Mako",
+          "actor": "David Faustino"
+        },
+        {
+          "name": "Bolin",
+          "actor": "P.J. Byrne"
+        },
+        {
+          "name": "Asami Sato",
+          "actor": "Seychelle Gabriel"
+        },
+        {
+          "name": "Lin Beifong",
+          "actor": "Mindy Sterling"
+        },
+        {
+          "name": "Amon",
+          "actor": "Steve Blum"
+        },
+        {
+          "name": "Tenzin",
+          "actor": "J.K. Simmons"
+        },
+        {
+          "name": "Tarrlok",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Naga",
+          "actor": "Dee Bradley Baker"
+        },
+        {
+          "name": "Jinora",
+          "actor": "Kiernan Shipka"
+        },
+        {
+          "name": "Pema",
+          "actor": "Maria Bamford"
+        },
+        {
+          "name": "Ikki",
+          "actor": "Darcy Rose Byrnes"
+        },
+        {
+          "name": "Meelo",
+          "actor": "Logan Wells"
+        },
+        {
+          "name": "Hiroshi Sato",
+          "actor": "Daniel Dae Kim"
+        },
+        {
+          "name": "Tonraq",
+          "actor": "Carlos Alazraqui"
+        },
+        {
+          "name": "General Iroh",
+          "actor": "Dante Basco"
+        }
+      ]
+    },
+    {
+      "key": "korra-book-2",
+      "tmdb": 33880,
+      "imdb": "tt1695360",
+      "tvdb": 251085,
+      "type": "tv",
+      "seasons": [
+        2
+      ],
+      "title": "The Legend of Korra (Book Two: Spirits)",
+      "year": 2013,
+      "group": "Korra's era",
+      "introduces": [
+        {
+          "name": "Unalaq",
+          "actor": "Adrian LaTourelle"
+        },
+        {
+          "name": "Varrick",
+          "actor": "John Michael Higgins"
+        },
+        {
+          "name": "Kya",
+          "actor": "Lisa Edelstein"
+        },
+        {
+          "name": "Bumi",
+          "actor": "Richard Riehle"
+        },
+        {
+          "name": "Desna",
+          "actor": "Aaron Himelstein"
+        },
+        {
+          "name": "Zhu Li",
+          "actor": "Stephanie Sheh"
+        },
+        {
+          "name": "Eska",
+          "actor": "Aubrey Plaza"
+        },
+        {
+          "name": "President Raiko",
+          "actor": "Spencer Garrett"
+        },
+        {
+          "name": "Avatar Wan",
+          "actor": "Steven Yeun"
+        },
+        {
+          "name": "Raava",
+          "actor": "April Stewart"
+        },
+        {
+          "name": "Vaatu",
+          "actor": "Jonathan Adams"
+        }
+      ]
+    },
+    {
+      "key": "korra-book-3",
+      "tmdb": 33880,
+      "imdb": "tt1695360",
+      "tvdb": 251085,
+      "type": "tv",
+      "seasons": [
+        3
+      ],
+      "title": "The Legend of Korra (Book Three: Change)",
+      "year": 2014,
+      "group": "Korra's era",
+      "introduces": [
+        {
+          "name": "Zaheer",
+          "actor": "Henry Rollins"
+        },
+        {
+          "name": "Kai",
+          "actor": "Skyler Brigmann"
+        },
+        {
+          "name": "Kuvira",
+          "actor": "Zelda Williams"
+        },
+        {
+          "name": "Ghazan",
+          "actor": "Peter Giles"
+        },
+        {
+          "name": "P'Li",
+          "actor": "Kristy Wu"
+        },
+        {
+          "name": "Suyin Beifong",
+          "actor": "Anne Heche"
+        },
+        {
+          "name": "Opal",
+          "actor": "Alyson Stoner"
+        },
+        {
+          "name": "Ming-Hua",
+          "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Baatar Jr.",
+          "actor": "Todd Haberkorn"
+        }
+      ]
+    },
+    {
+      "key": "korra-book-4",
+      "tmdb": 33880,
+      "imdb": "tt1695360",
+      "tvdb": 251085,
+      "type": "tv",
+      "seasons": [
+        4
+      ],
+      "title": "The Legend of Korra (Book Four: Balance)",
+      "year": 2014,
+      "group": "Korra's era",
+      "introduces": [
+        {
+          "name": "Prince Wu",
+          "actor": "Sunil Malhotra"
+        }
+      ]
+    },
+    {
+      "key": "live-action-s1",
+      "tmdb": 82452,
+      "imdb": "tt9018736",
+      "tvdb": 385925,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Avatar: The Last Airbender (Live Action, Season 1)",
+      "year": 2024,
+      "group": "Aang's era"
+    },
+    {
+      "key": "live-action-s2",
+      "tmdb": 82452,
+      "imdb": "tt9018736",
+      "tvdb": 385925,
+      "type": "tv",
+      "seasons": [
+        2
+      ],
+      "title": "Avatar: The Last Airbender (Live Action, Season 2)",
+      "year": 2026,
+      "group": "Aang's era"
+    },
+    {
+      "key": "avatar-aang",
+      "tmdb": 980431,
+      "imdb": "tt18259538",
+      "type": "movie",
+      "title": "Avatar Aang: The Last Airbender",
+      "year": 2026,
+      "group": "Aang's era",
+      "introduces": [
+        {
+          "name": "Tagah",
+          "actor": "Dave Bautista"
+        },
+        {
+          "name": "Avatar Sonam",
+          "actor": "Freida Pinto"
+        },
+        {
+          "name": "Avatar Xian",
+          "actor": "Ke Huy Quan"
+        },
+        {
+          "name": "Gorillavark",
+          "actor": "Taika Waititi"
+        },
+        {
+          "name": "Kallik",
+          "actor": "Geraldine Viswanathan"
+        }
+      ]
+    },
+    {
+      "key": "seven-havens-book-1",
+      "tmdb": 284833,
+      "imdb": "tt35854736",
+      "tvdb": 460458,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Avatar: Seven Havens (Book One: Survival)",
+      "year": 2026,
+      "group": "Seven Havens",
+      "introduces": [
+        {
+          "name": "Pavi",
+          "actor": "Saheli Khan"
+        },
+        {
+          "name": "Nisha",
+          "actor": "Aishwarya 'Aishu' Devan"
+        },
+        {
+          "name": "Jae",
+          "actor": "Major Curda"
+        },
+        {
+          "name": "Karthik",
+          "actor": "Akshay Khanna"
+        },
+        {
+          "name": "Agam",
+          "actor": "Sakina Jaffrey"
+        },
+        {
+          "name": "Kayoko",
+          "actor": "Jennifer Sun Bell"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every series, season and film as it came out, from the original animated series through Korra, the 2010 film, the live-action series, Avatar Aang and Seven Havens.",
+      "keys": [
+        "atla-book-1",
+        "atla-book-2",
+        "atla-book-3",
+        "the-last-airbender",
+        "korra-book-1",
+        "korra-book-2",
+        "korra-book-3",
+        "korra-book-4",
+        "live-action-s1",
+        "live-action-s2",
+        "avatar-aang",
+        "seven-havens-book-1"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "The animated story in world order: Aang's three books, the Avatar Aang film after the war, Korra's four books 70 years later, then Seven Havens. The 2010 film and the live-action series retell Aang's story, so they're on release order only.",
+      "keys": [
+        "atla-book-1",
+        "atla-book-2",
+        "atla-book-3",
+        "avatar-aang",
+        "korra-book-1",
+        "korra-book-2",
+        "korra-book-3",
+        "korra-book-4",
+        "seven-havens-book-1"
+      ]
+    }
+  }
+}

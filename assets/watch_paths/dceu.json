@@ -1,0 +1,667 @@
+{
+  "$schema": "./schema.json",
+  "id": "dceu",
+  "name": "DC Extended Universe",
+  "shortName": "DCEU",
+  "version": 1,
+  "category": "superheroes",
+  "popularity": 60,
+  "theme": {
+    "accent": "#c9a43a",
+    "emblem": "steelwing-emblem"
+  },
+  "nodes": [
+    {
+      "key": "man-of-steel",
+      "tmdb": 49521,
+      "imdb": "tt0770828",
+      "type": "movie",
+      "title": "Man of Steel",
+      "year": 2013,
+      "group": "The Snyder era",
+      "introduces": [
+        {
+          "name": "Superman",
+          "actor": "Henry Cavill"
+        },
+        {
+          "name": "Lois Lane",
+          "actor": "Amy Adams"
+        },
+        {
+          "name": "General Zod",
+          "actor": "Michael Shannon"
+        },
+        {
+          "name": "Jonathan Kent",
+          "actor": "Kevin Costner"
+        },
+        {
+          "name": "Martha Kent",
+          "actor": "Diane Lane"
+        },
+        {
+          "name": "Perry White",
+          "actor": "Laurence Fishburne"
+        },
+        {
+          "name": "Faora-Ul",
+          "actor": "Antje Traue"
+        },
+        {
+          "name": "Jor-El",
+          "actor": "Russell Crowe"
+        },
+        {
+          "name": "Calvin Swanwick",
+          "actor": "Harry Lennix"
+        }
+      ]
+    },
+    {
+      "key": "batman-v-superman",
+      "tmdb": 209112,
+      "imdb": "tt2975590",
+      "type": "movie",
+      "title": "Batman v Superman: Dawn of Justice",
+      "year": 2016,
+      "group": "The Snyder era",
+      "introduces": [
+        {
+          "name": "Batman",
+          "actor": "Ben Affleck"
+        },
+        {
+          "name": "Lex Luthor",
+          "actor": "Jesse Eisenberg"
+        },
+        {
+          "name": "Alfred Pennyworth",
+          "actor": "Jeremy Irons"
+        },
+        {
+          "name": "Wonder Woman",
+          "actor": "Gal Gadot"
+        },
+        {
+          "name": "Doomsday",
+          "actor": "Robin Atkin Downes"
+        },
+        {
+          "name": "The Flash",
+          "actor": "Ezra Miller"
+        },
+        {
+          "name": "Aquaman",
+          "actor": "Jason Momoa"
+        },
+        {
+          "name": "Cyborg",
+          "actor": "Ray Fisher"
+        }
+      ]
+    },
+    {
+      "key": "suicide-squad",
+      "tmdb": 297761,
+      "imdb": "tt1386697",
+      "type": "movie",
+      "title": "Suicide Squad",
+      "year": 2016,
+      "group": "The Snyder era",
+      "introduces": [
+        {
+          "name": "Deadshot",
+          "actor": "Will Smith"
+        },
+        {
+          "name": "The Joker",
+          "actor": "Jared Leto"
+        },
+        {
+          "name": "Harley Quinn",
+          "actor": "Margot Robbie"
+        },
+        {
+          "name": "Rick Flag",
+          "actor": "Joel Kinnaman"
+        },
+        {
+          "name": "Amanda Waller",
+          "actor": "Viola Davis"
+        },
+        {
+          "name": "Captain Boomerang",
+          "actor": "Jai Courtney"
+        },
+        {
+          "name": "El Diablo",
+          "actor": "Jay Hernandez"
+        },
+        {
+          "name": "Killer Croc",
+          "actor": "Adewale Akinnuoye-Agbaje"
+        },
+        {
+          "name": "Enchantress",
+          "actor": "Cara Delevingne"
+        },
+        {
+          "name": "Katana",
+          "actor": "Karen Fukuhara"
+        }
+      ]
+    },
+    {
+      "key": "wonder-woman",
+      "tmdb": 297762,
+      "imdb": "tt0451279",
+      "type": "movie",
+      "title": "Wonder Woman",
+      "year": 2017,
+      "group": "The Snyder era",
+      "introduces": [
+        {
+          "name": "Steve Trevor",
+          "actor": "Chris Pine"
+        },
+        {
+          "name": "Antiope",
+          "actor": "Robin Wright"
+        },
+        {
+          "name": "Hippolyta",
+          "actor": "Connie Nielsen"
+        },
+        {
+          "name": "Ares",
+          "actor": "David Thewlis"
+        },
+        {
+          "name": "Doctor Poison",
+          "actor": "Elena Anaya"
+        },
+        {
+          "name": "Etta Candy",
+          "actor": "Lucy Davis"
+        },
+        {
+          "name": "Erich Ludendorff",
+          "actor": "Danny Huston"
+        }
+      ]
+    },
+    {
+      "key": "justice-league",
+      "tmdb": 141052,
+      "imdb": "tt0974015",
+      "type": "movie",
+      "title": "Justice League",
+      "year": 2017,
+      "group": "The Snyder era",
+      "introduces": [
+        {
+          "name": "Steppenwolf",
+          "actor": "Ciarán Hinds"
+        },
+        {
+          "name": "Commissioner Gordon",
+          "actor": "J. K. Simmons"
+        },
+        {
+          "name": "Mera",
+          "actor": "Amber Heard"
+        },
+        {
+          "name": "Henry Allen",
+          "actor": "Billy Crudup"
+        },
+        {
+          "name": "Deathstroke",
+          "actor": "Joe Manganiello"
+        }
+      ]
+    },
+    {
+      "key": "aquaman",
+      "tmdb": 297802,
+      "imdb": "tt1477834",
+      "type": "movie",
+      "title": "Aquaman",
+      "year": 2018,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Ocean Master",
+          "actor": "Patrick Wilson"
+        },
+        {
+          "name": "Black Manta",
+          "actor": "Yahya Abdul-Mateen II"
+        },
+        {
+          "name": "Atlanna",
+          "actor": "Nicole Kidman"
+        },
+        {
+          "name": "Vulko",
+          "actor": "Willem Dafoe"
+        },
+        {
+          "name": "King Nereus",
+          "actor": "Dolph Lundgren"
+        },
+        {
+          "name": "Tom Curry",
+          "actor": "Temuera Morrison"
+        }
+      ]
+    },
+    {
+      "key": "shazam",
+      "tmdb": 287947,
+      "imdb": "tt0448115",
+      "type": "movie",
+      "title": "Shazam!",
+      "year": 2019,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Shazam",
+          "actor": "Zachary Levi"
+        },
+        {
+          "name": "Billy Batson",
+          "actor": "Asher Angel"
+        },
+        {
+          "name": "Freddy Freeman",
+          "actor": "Jack Dylan Grazer"
+        },
+        {
+          "name": "Doctor Sivana",
+          "actor": "Mark Strong"
+        },
+        {
+          "name": "The Wizard",
+          "actor": "Djimon Hounsou"
+        },
+        {
+          "name": "Mary Bromfield",
+          "actor": "Grace Caroline Currey"
+        }
+      ]
+    },
+    {
+      "key": "birds-of-prey",
+      "tmdb": 495764,
+      "imdb": "tt7713068",
+      "type": "movie",
+      "title": "Birds of Prey",
+      "year": 2020,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Huntress",
+          "actor": "Mary Elizabeth Winstead"
+        },
+        {
+          "name": "Black Canary",
+          "actor": "Jurnee Smollett"
+        },
+        {
+          "name": "Renee Montoya",
+          "actor": "Rosie Perez"
+        },
+        {
+          "name": "Cassandra Cain",
+          "actor": "Ella Jay Basco"
+        },
+        {
+          "name": "Black Mask",
+          "actor": "Ewan McGregor"
+        },
+        {
+          "name": "Victor Zsasz",
+          "actor": "Chris Messina"
+        }
+      ]
+    },
+    {
+      "key": "wonder-woman-1984",
+      "tmdb": 464052,
+      "imdb": "tt7126948",
+      "type": "movie",
+      "title": "Wonder Woman 1984",
+      "year": 2020,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Cheetah",
+          "actor": "Kristen Wiig"
+        },
+        {
+          "name": "Maxwell Lord",
+          "actor": "Pedro Pascal"
+        },
+        {
+          "name": "Asteria",
+          "actor": "Lynda Carter"
+        }
+      ]
+    },
+    {
+      "key": "zack-snyders-justice-league",
+      "tmdb": 791373,
+      "imdb": "tt12361974",
+      "type": "movie",
+      "title": "Zack Snyder's Justice League",
+      "year": 2021,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Darkseid",
+          "actor": "Ray Porter"
+        },
+        {
+          "name": "Martian Manhunter",
+          "actor": "Harry Lennix"
+        },
+        {
+          "name": "DeSaad",
+          "actor": "Peter Guinness"
+        },
+        {
+          "name": "Iris West",
+          "actor": "Kiersey Clemons"
+        },
+        {
+          "name": "Ryan Choi",
+          "actor": "Zheng Kai"
+        }
+      ]
+    },
+    {
+      "key": "the-suicide-squad",
+      "tmdb": 436969,
+      "imdb": "tt6334354",
+      "type": "movie",
+      "title": "The Suicide Squad",
+      "year": 2021,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Bloodsport",
+          "actor": "Idris Elba"
+        },
+        {
+          "name": "Peacemaker",
+          "actor": "John Cena"
+        },
+        {
+          "name": "Ratcatcher 2",
+          "actor": "Daniela Melchior"
+        },
+        {
+          "name": "King Shark",
+          "actor": "Sylvester Stallone"
+        },
+        {
+          "name": "Polka-Dot Man",
+          "actor": "David Dastmalchian"
+        },
+        {
+          "name": "The Thinker",
+          "actor": "Peter Capaldi"
+        },
+        {
+          "name": "Emilia Harcourt",
+          "actor": "Jennifer Holland"
+        },
+        {
+          "name": "John Economos",
+          "actor": "Steve Agee"
+        }
+      ]
+    },
+    {
+      "key": "peacemaker-s1",
+      "tmdb": 110492,
+      "imdb": "tt13146488",
+      "tvdb": 391153,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Peacemaker (Season 1)",
+      "year": 2022,
+      "group": "A bigger world",
+      "introduces": [
+        {
+          "name": "Leota Adebayo",
+          "actor": "Danielle Brooks"
+        },
+        {
+          "name": "Vigilante",
+          "actor": "Freddie Stroma"
+        },
+        {
+          "name": "Clemson Murn",
+          "actor": "Chukwudi Iwuji"
+        },
+        {
+          "name": "Auggie Smith",
+          "actor": "Robert Patrick"
+        },
+        {
+          "name": "Eagly",
+          "actor": "Dee Bradley Baker"
+        }
+      ]
+    },
+    {
+      "key": "black-adam",
+      "tmdb": 436270,
+      "imdb": "tt6443346",
+      "type": "movie",
+      "title": "Black Adam",
+      "year": 2022,
+      "group": "The last chapter",
+      "introduces": [
+        {
+          "name": "Black Adam",
+          "actor": "Dwayne Johnson"
+        },
+        {
+          "name": "Hawkman",
+          "actor": "Aldis Hodge"
+        },
+        {
+          "name": "Doctor Fate",
+          "actor": "Pierce Brosnan"
+        },
+        {
+          "name": "Atom Smasher",
+          "actor": "Noah Centineo"
+        },
+        {
+          "name": "Cyclone",
+          "actor": "Quintessa Swindell"
+        },
+        {
+          "name": "Adrianna Tomaz",
+          "actor": "Sarah Shahi"
+        },
+        {
+          "name": "Sabbac",
+          "actor": "Marwan Kenzari"
+        }
+      ]
+    },
+    {
+      "key": "shazam-fury-of-the-gods",
+      "tmdb": 594767,
+      "imdb": "tt10151854",
+      "type": "movie",
+      "title": "Shazam! Fury of the Gods",
+      "year": 2023,
+      "group": "The last chapter",
+      "introduces": [
+        {
+          "name": "Hespera",
+          "actor": "Helen Mirren"
+        },
+        {
+          "name": "Kalypso",
+          "actor": "Lucy Liu"
+        },
+        {
+          "name": "Anthea",
+          "actor": "Rachel Zegler"
+        }
+      ]
+    },
+    {
+      "key": "the-flash",
+      "tmdb": 298618,
+      "imdb": "tt0439572",
+      "type": "movie",
+      "title": "The Flash",
+      "year": 2023,
+      "group": "The last chapter",
+      "introduces": [
+        {
+          "name": "Supergirl",
+          "actor": "Sasha Calle"
+        },
+        {
+          "name": "Alternate Batman",
+          "actor": "Michael Keaton"
+        },
+        {
+          "name": "Nora Allen",
+          "actor": "Maribel Verdú"
+        }
+      ]
+    },
+    {
+      "key": "blue-beetle",
+      "tmdb": 565770,
+      "imdb": "tt9362930",
+      "type": "movie",
+      "title": "Blue Beetle",
+      "year": 2023,
+      "group": "The last chapter",
+      "introduces": [
+        {
+          "name": "Blue Beetle",
+          "actor": "Xolo Maridueña"
+        },
+        {
+          "name": "Victoria Kord",
+          "actor": "Susan Sarandon"
+        },
+        {
+          "name": "Jenny Kord",
+          "actor": "Bruna Marquezine"
+        },
+        {
+          "name": "Carapax",
+          "actor": "Raoul Max Trujillo"
+        },
+        {
+          "name": "Nana",
+          "actor": "Adriana Barraza"
+        },
+        {
+          "name": "Rudy Reyes",
+          "actor": "George Lopez"
+        },
+        {
+          "name": "Khaji-Da",
+          "actor": "Becky G"
+        }
+      ]
+    },
+    {
+      "key": "aquaman-and-the-lost-kingdom",
+      "tmdb": 572802,
+      "imdb": "tt9663764",
+      "type": "movie",
+      "title": "Aquaman and the Lost Kingdom",
+      "year": 2023,
+      "group": "The last chapter",
+      "introduces": [
+        {
+          "name": "King Kordax",
+          "actor": "Pilou Asbæk"
+        },
+        {
+          "name": "Kingfish",
+          "actor": "Martin Short"
+        },
+        {
+          "name": "Stingray",
+          "actor": "Jani Zhao"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "All fifteen films and Peacemaker's first season as they came out, from Man of Steel in 2013 to Aquaman and the Lost Kingdom in 2023, with both cuts of Justice League.",
+      "keys": [
+        "man-of-steel",
+        "batman-v-superman",
+        "suicide-squad",
+        "wonder-woman",
+        "justice-league",
+        "aquaman",
+        "shazam",
+        "birds-of-prey",
+        "wonder-woman-1984",
+        "zack-snyders-justice-league",
+        "the-suicide-squad",
+        "peacemaker-s1",
+        "black-adam",
+        "shazam-fury-of-the-gods",
+        "the-flash",
+        "blue-beetle",
+        "aquaman-and-the-lost-kingdom"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Diana's 1918 and 1984 first, then Superman's arrival and the League, then the world after it. Uses the theatrical Justice League, the cut the later films follow; the Snyder cut is on its own route.",
+      "keys": [
+        "wonder-woman",
+        "wonder-woman-1984",
+        "man-of-steel",
+        "batman-v-superman",
+        "suicide-squad",
+        "justice-league",
+        "aquaman",
+        "shazam",
+        "birds-of-prey",
+        "the-suicide-squad",
+        "peacemaker-s1",
+        "black-adam",
+        "shazam-fury-of-the-gods",
+        "the-flash",
+        "blue-beetle",
+        "aquaman-and-the-lost-kingdom"
+      ]
+    },
+    "snyderverse": {
+      "name": "Snyderverse",
+      "tagline": "Snyder's trilogy",
+      "description": "Zack Snyder's own arc: Man of Steel, Batman v Superman and Zack Snyder's Justice League, the director's cut fans campaigned for.",
+      "keys": [
+        "man-of-steel",
+        "batman-v-superman",
+        "zack-snyders-justice-league"
+      ]
+    }
+  }
+}

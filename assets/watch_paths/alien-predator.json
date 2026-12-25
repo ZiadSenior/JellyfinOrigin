@@ -1,0 +1,582 @@
+{
+  "$schema": "./schema.json",
+  "id": "alien-predator",
+  "name": "Alien & Predator",
+  "shortName": "Alien & Predator",
+  "version": 1,
+  "category": "sci-fi",
+  "popularity": 55,
+  "theme": {
+    "accent": "#9bd22e",
+    "emblem": "alien-skull"
+  },
+  "nodes": [
+    {
+      "key": "alien",
+      "tmdb": 348,
+      "imdb": "tt0078748",
+      "type": "movie",
+      "title": "Alien",
+      "year": 1979,
+      "group": "The Ripley saga",
+      "introduces": [
+        {
+          "name": "Ellen Ripley",
+          "actor": "Sigourney Weaver"
+        },
+        {
+          "name": "Dallas",
+          "actor": "Tom Skerritt"
+        },
+        {
+          "name": "Ash",
+          "actor": "Ian Holm"
+        },
+        {
+          "name": "Kane",
+          "actor": "John Hurt"
+        },
+        {
+          "name": "Parker",
+          "actor": "Yaphet Kotto"
+        },
+        {
+          "name": "Lambert",
+          "actor": "Veronica Cartwright"
+        },
+        {
+          "name": "The Xenomorph",
+          "actor": "Bolaji Badejo"
+        }
+      ]
+    },
+    {
+      "key": "aliens",
+      "tmdb": 679,
+      "imdb": "tt0090605",
+      "type": "movie",
+      "title": "Aliens",
+      "year": 1986,
+      "group": "The Ripley saga",
+      "introduces": [
+        {
+          "name": "Corporal Hicks",
+          "actor": "Michael Biehn"
+        },
+        {
+          "name": "Bishop",
+          "actor": "Lance Henriksen"
+        },
+        {
+          "name": "Newt",
+          "actor": "Carrie Henn"
+        },
+        {
+          "name": "Carter Burke",
+          "actor": "Paul Reiser"
+        },
+        {
+          "name": "Private Hudson",
+          "actor": "Bill Paxton"
+        },
+        {
+          "name": "Private Vasquez",
+          "actor": "Jenette Goldstein"
+        }
+      ]
+    },
+    {
+      "key": "predator",
+      "tmdb": 106,
+      "imdb": "tt0093773",
+      "type": "movie",
+      "title": "Predator",
+      "year": 1987,
+      "group": "Predators on Earth",
+      "introduces": [
+        {
+          "name": "Dutch",
+          "actor": "Arnold Schwarzenegger"
+        },
+        {
+          "name": "Dillon",
+          "actor": "Carl Weathers"
+        },
+        {
+          "name": "Anna",
+          "actor": "Elpidia Carrillo"
+        },
+        {
+          "name": "Mac",
+          "actor": "Bill Duke"
+        },
+        {
+          "name": "Blain",
+          "actor": "Jesse Ventura"
+        },
+        {
+          "name": "The Predator",
+          "actor": "Kevin Peter Hall"
+        }
+      ]
+    },
+    {
+      "key": "predator-2",
+      "tmdb": 169,
+      "imdb": "tt0100403",
+      "type": "movie",
+      "title": "Predator 2",
+      "year": 1990,
+      "group": "Predators on Earth",
+      "introduces": [
+        {
+          "name": "Mike Harrigan",
+          "actor": "Danny Glover"
+        },
+        {
+          "name": "Peter Keyes",
+          "actor": "Gary Busey"
+        },
+        {
+          "name": "Leona Cantrell",
+          "actor": "María Conchita Alonso"
+        },
+        {
+          "name": "Jerry Lambert",
+          "actor": "Bill Paxton"
+        }
+      ]
+    },
+    {
+      "key": "alien-3",
+      "tmdb": 8077,
+      "imdb": "tt0103644",
+      "type": "movie",
+      "title": "Alien³",
+      "year": 1992,
+      "group": "The Ripley saga",
+      "introduces": [
+        {
+          "name": "Leonard Dillon",
+          "actor": "Charles S. Dutton"
+        },
+        {
+          "name": "Clemens",
+          "actor": "Charles Dance"
+        },
+        {
+          "name": "Superintendent Andrews",
+          "actor": "Brian Glover"
+        }
+      ]
+    },
+    {
+      "key": "alien-resurrection",
+      "tmdb": 8078,
+      "imdb": "tt0118583",
+      "type": "movie",
+      "title": "Alien Resurrection",
+      "year": 1997,
+      "group": "The Ripley saga",
+      "introduces": [
+        {
+          "name": "Annalee Call",
+          "actor": "Winona Ryder"
+        },
+        {
+          "name": "Johner",
+          "actor": "Ron Perlman"
+        },
+        {
+          "name": "Vriess",
+          "actor": "Dominique Pinon"
+        },
+        {
+          "name": "Elgyn",
+          "actor": "Michael Wincott"
+        },
+        {
+          "name": "Dr. Wren",
+          "actor": "J.E. Freeman"
+        }
+      ]
+    },
+    {
+      "key": "avp",
+      "tmdb": 395,
+      "imdb": "tt0370263",
+      "type": "movie",
+      "title": "AVP: Alien vs. Predator",
+      "year": 2004,
+      "group": "Alien vs. Predator",
+      "introduces": [
+        {
+          "name": "Alexa Woods",
+          "actor": "Sanaa Lathan"
+        },
+        {
+          "name": "Charles Bishop Weyland",
+          "actor": "Lance Henriksen"
+        },
+        {
+          "name": "Sebastian de Rosa",
+          "actor": "Raoul Bova"
+        },
+        {
+          "name": "Scar",
+          "actor": "Ian Whyte"
+        }
+      ]
+    },
+    {
+      "key": "avp-requiem",
+      "tmdb": 440,
+      "imdb": "tt0758730",
+      "type": "movie",
+      "title": "Aliens vs Predator: Requiem",
+      "year": 2007,
+      "group": "Alien vs. Predator",
+      "introduces": [
+        {
+          "name": "Dallas Howard",
+          "actor": "Steven Pasquale"
+        },
+        {
+          "name": "Kelly O'Brien",
+          "actor": "Reiko Aylesworth"
+        },
+        {
+          "name": "Eddie Morales",
+          "actor": "John Ortiz"
+        },
+        {
+          "name": "Wolf",
+          "actor": "Ian Whyte"
+        },
+        {
+          "name": "The Predalien",
+          "actor": "Tom Woodruff Jr."
+        }
+      ]
+    },
+    {
+      "key": "predators",
+      "tmdb": 34851,
+      "imdb": "tt1424381",
+      "type": "movie",
+      "title": "Predators",
+      "year": 2010,
+      "group": "Predators on Earth",
+      "introduces": [
+        {
+          "name": "Royce",
+          "actor": "Adrien Brody"
+        },
+        {
+          "name": "Isabelle",
+          "actor": "Alice Braga"
+        },
+        {
+          "name": "Edwin",
+          "actor": "Topher Grace"
+        },
+        {
+          "name": "Noland",
+          "actor": "Laurence Fishburne"
+        },
+        {
+          "name": "Cuchillo",
+          "actor": "Danny Trejo"
+        },
+        {
+          "name": "Stans",
+          "actor": "Walton Goggins"
+        }
+      ]
+    },
+    {
+      "key": "prometheus",
+      "tmdb": 70981,
+      "imdb": "tt1446714",
+      "type": "movie",
+      "title": "Prometheus",
+      "year": 2012,
+      "group": "Weyland-Yutani origins",
+      "introduces": [
+        {
+          "name": "Elizabeth Shaw",
+          "actor": "Noomi Rapace"
+        },
+        {
+          "name": "David",
+          "actor": "Michael Fassbender"
+        },
+        {
+          "name": "Meredith Vickers",
+          "actor": "Charlize Theron"
+        },
+        {
+          "name": "Janek",
+          "actor": "Idris Elba"
+        },
+        {
+          "name": "Peter Weyland",
+          "actor": "Guy Pearce"
+        },
+        {
+          "name": "Charlie Holloway",
+          "actor": "Logan Marshall-Green"
+        }
+      ]
+    },
+    {
+      "key": "alien-covenant",
+      "tmdb": 126889,
+      "imdb": "tt2316204",
+      "type": "movie",
+      "title": "Alien: Covenant",
+      "year": 2017,
+      "group": "Weyland-Yutani origins",
+      "introduces": [
+        {
+          "name": "Daniels",
+          "actor": "Katherine Waterston"
+        },
+        {
+          "name": "Walter",
+          "actor": "Michael Fassbender"
+        },
+        {
+          "name": "Oram",
+          "actor": "Billy Crudup"
+        },
+        {
+          "name": "Tennessee",
+          "actor": "Danny McBride"
+        }
+      ]
+    },
+    {
+      "key": "the-predator",
+      "tmdb": 346910,
+      "imdb": "tt3829266",
+      "type": "movie",
+      "title": "The Predator",
+      "year": 2018,
+      "group": "Predators on Earth",
+      "introduces": [
+        {
+          "name": "Quinn McKenna",
+          "actor": "Boyd Holbrook"
+        },
+        {
+          "name": "Rory McKenna",
+          "actor": "Jacob Tremblay"
+        },
+        {
+          "name": "Casey Bracket",
+          "actor": "Olivia Munn"
+        },
+        {
+          "name": "Will Traeger",
+          "actor": "Sterling K. Brown"
+        },
+        {
+          "name": "Nebraska Williams",
+          "actor": "Trevante Rhodes"
+        }
+      ]
+    },
+    {
+      "key": "prey",
+      "tmdb": 766507,
+      "imdb": "tt11866324",
+      "type": "movie",
+      "title": "Prey",
+      "year": 2022,
+      "group": "Hunts through history",
+      "introduces": [
+        {
+          "name": "Naru",
+          "actor": "Amber Midthunder"
+        },
+        {
+          "name": "Taabe",
+          "actor": "Dakota Beavers"
+        },
+        {
+          "name": "The Feral Predator",
+          "actor": "Dane DiLiegro"
+        }
+      ]
+    },
+    {
+      "key": "alien-romulus",
+      "tmdb": 945961,
+      "imdb": "tt18412256",
+      "type": "movie",
+      "title": "Alien: Romulus",
+      "year": 2024,
+      "group": "The Ripley saga",
+      "introduces": [
+        {
+          "name": "Rain Carradine",
+          "actor": "Cailee Spaeny"
+        },
+        {
+          "name": "Andy",
+          "actor": "David Jonsson"
+        },
+        {
+          "name": "Tyler",
+          "actor": "Archie Renaux"
+        },
+        {
+          "name": "Kay",
+          "actor": "Isabela Merced"
+        },
+        {
+          "name": "Bjorn",
+          "actor": "Spike Fearn"
+        },
+        {
+          "name": "Navarro",
+          "actor": "Aileen Wu"
+        }
+      ]
+    },
+    {
+      "key": "predator-killer-of-killers",
+      "tmdb": 1376434,
+      "imdb": "tt36463894",
+      "type": "movie",
+      "title": "Predator: Killer of Killers",
+      "year": 2025,
+      "group": "Hunts through history",
+      "introduces": [
+        {
+          "name": "Ursa",
+          "actor": "Lindsay LaVanchy"
+        },
+        {
+          "name": "Kenji",
+          "actor": "Louis Ozawa Changchien"
+        },
+        {
+          "name": "Torres",
+          "actor": "Rick Gonzalez"
+        }
+      ]
+    },
+    {
+      "key": "alien-earth",
+      "tmdb": 157239,
+      "imdb": "tt13623632",
+      "tvdb": 458912,
+      "type": "tv",
+      "seasons": [
+        1
+      ],
+      "title": "Alien: Earth",
+      "year": 2025,
+      "group": "Weyland-Yutani origins",
+      "introduces": [
+        {
+          "name": "Wendy",
+          "actor": "Sydney Chandler"
+        },
+        {
+          "name": "Kirsh",
+          "actor": "Timothy Olyphant"
+        },
+        {
+          "name": "Joe Hermit",
+          "actor": "Alex Lawther"
+        },
+        {
+          "name": "Boy Kavalier",
+          "actor": "Samuel Blenkin"
+        },
+        {
+          "name": "Morrow",
+          "actor": "Babou Ceesay"
+        },
+        {
+          "name": "Dame Sylvia",
+          "actor": "Essie Davis"
+        },
+        {
+          "name": "Slightly",
+          "actor": "Adarsh Gourav"
+        }
+      ]
+    },
+    {
+      "key": "predator-badlands",
+      "tmdb": 1242898,
+      "imdb": "tt31227572",
+      "type": "movie",
+      "title": "Predator: Badlands",
+      "year": 2025,
+      "group": "The far future",
+      "introduces": [
+        {
+          "name": "Dek",
+          "actor": "Dimitrius Schuster-Koloamatangi"
+        },
+        {
+          "name": "Thia",
+          "actor": "Elle Fanning"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every Alien and Predator film in the order it came out, crossovers and Alien: Earth included.",
+      "keys": [
+        "alien",
+        "aliens",
+        "predator",
+        "predator-2",
+        "alien-3",
+        "alien-resurrection",
+        "avp",
+        "avp-requiem",
+        "predators",
+        "prometheus",
+        "alien-covenant",
+        "the-predator",
+        "prey",
+        "alien-romulus",
+        "predator-killer-of-killers",
+        "alien-earth",
+        "predator-badlands"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "One shared timeline: the Predators' hunts through history, their visits to modern Earth, then Weyland-Yutani's centuries of xenomorph trouble.",
+      "keys": [
+        "predator-killer-of-killers",
+        "prey",
+        "predator",
+        "predator-2",
+        "avp",
+        "avp-requiem",
+        "predators",
+        "the-predator",
+        "prometheus",
+        "alien-covenant",
+        "alien-earth",
+        "alien",
+        "alien-romulus",
+        "aliens",
+        "alien-3",
+        "alien-resurrection",
+        "predator-badlands"
+      ]
+    }
+  }
+}

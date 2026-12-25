@@ -1,0 +1,17 @@
+{
+  "id": "tv.prism.app",
+  "version": "0.7.0",
+  "vendor": "Prism",
+  "type": "native",
+  "main": "prism",
+  "title": "Prism",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgImage": "bgImage.png",
+  "imageForRecents": "imageForRecents.png",
+  "bgColor": "#0c0b11",
+  "iconColor": "#0d0d14",
+  "resolution": "1920x1080",
+  "requiredPermissions": ["all", "settings.query", "systemconfig.query", "application.launcher", "physicaldevice.query"],
+  "nativeLifeCycleInterfaceVersion": 2
+}

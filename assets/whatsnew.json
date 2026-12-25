@@ -1,0 +1,41 @@
+{
+  "version": "0.7.0",
+  "items": [
+    {
+      "icon": "wn_lib",
+      "title": "Rebranded to Prism",
+      "text": "New name (Prism), original liquid-glass logo, TMDB API key QR setting in Settings > Jellyfin for written reviews, and screensaver 12-hour clock spacing fix."
+    },
+    {
+      "icon": "wn_lib",
+      "title": "Watch Paths",
+      "text": "Follow 20 major franchises (MCU, Star Wars, Middle-earth, Harry Potter, and more) in Release, Chronological, or custom watch orders from Home."
+    },
+    {
+      "icon": "p_subs",
+      "title": "Built-in PGS Subtitles & OpenSubtitles",
+      "text": "Play Blu-ray PGS picture subtitles natively, browse Jellyfin external subtitles alongside embedded tracks, or download from OpenSubtitles."
+    },
+    {
+      "icon": "wn_people",
+      "title": "SyncPlay",
+      "text": "Watch together in sync with other Jellyfin clients from the player tray or Settings > Jellyfin."
+    },
+    {
+      "icon": "pf_lock",
+      "title": "Lock Controls",
+      "text": "Lock player controls including accidental Home presses, and hold OK to unlock."
+    },
+    {
+      "icon": "reviews",
+      "title": "IMDb, Critic & TMDB Reviews",
+      "text": "Hold OK on any movie, series, or episode to view IMDb, Rotten Tomatoes, Metacritic, and TMDB ratings and reviews."
+    }
+  ],
+  "support": {
+    "title": "Prism",
+    "message": "Open-source Jellyfin client for LG webOS",
+    "url": "https://ko-fi.com/ziadsenior",
+    "github": "https://github.com/ZiadSenior/Prism"
+  }
+}

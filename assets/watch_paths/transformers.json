@@ -1,0 +1,405 @@
+{
+  "$schema": "./schema.json",
+  "id": "transformers",
+  "name": "Transformers",
+  "shortName": "Transformers",
+  "version": 1,
+  "category": "sci-fi",
+  "popularity": 62,
+  "theme": {
+    "accent": "#22b8e8",
+    "emblem": "mecha-mask"
+  },
+  "nodes": [
+    {
+      "key": "transformers",
+      "tmdb": 1858,
+      "imdb": "tt0418279",
+      "type": "movie",
+      "title": "Transformers",
+      "year": 2007,
+      "group": "The Witwicky years",
+      "introduces": [
+        {
+          "name": "Sam Witwicky",
+          "actor": "Shia LaBeouf"
+        },
+        {
+          "name": "Mikaela Banes",
+          "actor": "Megan Fox"
+        },
+        {
+          "name": "William Lennox",
+          "actor": "Josh Duhamel"
+        },
+        {
+          "name": "Robert Epps",
+          "actor": "Tyrese Gibson"
+        },
+        {
+          "name": "Agent Simmons",
+          "actor": "John Turturro"
+        },
+        {
+          "name": "Optimus Prime",
+          "actor": "Peter Cullen"
+        },
+        {
+          "name": "Megatron",
+          "actor": "Hugo Weaving"
+        },
+        {
+          "name": "Bumblebee",
+          "actor": "Mark Ryan"
+        },
+        {
+          "name": "Jazz",
+          "actor": "Darius McCrary"
+        },
+        {
+          "name": "Ratchet",
+          "actor": "Robert Foxworth"
+        },
+        {
+          "name": "Ironhide",
+          "actor": "Jess Harnell"
+        },
+        {
+          "name": "Starscream",
+          "actor": "Charlie Adler"
+        }
+      ]
+    },
+    {
+      "key": "revenge-of-the-fallen",
+      "tmdb": 8373,
+      "imdb": "tt1055369",
+      "type": "movie",
+      "title": "Transformers: Revenge of the Fallen",
+      "year": 2009,
+      "group": "The Witwicky years",
+      "introduces": [
+        {
+          "name": "Leo Spitz",
+          "actor": "Ramon Rodriguez"
+        },
+        {
+          "name": "The Fallen",
+          "actor": "Tony Todd"
+        },
+        {
+          "name": "Jetfire",
+          "actor": "Mark Ryan"
+        },
+        {
+          "name": "Soundwave",
+          "actor": "Frank Welker"
+        },
+        {
+          "name": "Devastator",
+          "actor": "Frank Welker"
+        },
+        {
+          "name": "Sideswipe",
+          "actor": "André Sogliuzzo"
+        },
+        {
+          "name": "Arcee",
+          "actor": "Grey DeLisle"
+        },
+        {
+          "name": "Wheelie",
+          "actor": "Tom Kenny"
+        }
+      ]
+    },
+    {
+      "key": "dark-of-the-moon",
+      "tmdb": 38356,
+      "imdb": "tt1399103",
+      "type": "movie",
+      "title": "Transformers: Dark of the Moon",
+      "year": 2011,
+      "group": "The Witwicky years",
+      "introduces": [
+        {
+          "name": "Carly Spencer",
+          "actor": "Rosie Huntington-Whiteley"
+        },
+        {
+          "name": "Dylan Gould",
+          "actor": "Patrick Dempsey"
+        },
+        {
+          "name": "Charlotte Mearing",
+          "actor": "Frances McDormand"
+        },
+        {
+          "name": "Sentinel Prime",
+          "actor": "Leonard Nimoy"
+        },
+        {
+          "name": "Shockwave",
+          "actor": "Frank Welker"
+        },
+        {
+          "name": "Laserbeak",
+          "actor": "Keith Szarabajka"
+        },
+        {
+          "name": "Wheeljack",
+          "actor": "George Coe"
+        },
+        {
+          "name": "Mirage",
+          "actor": "Francesco Quinn"
+        }
+      ]
+    },
+    {
+      "key": "age-of-extinction",
+      "tmdb": 91314,
+      "imdb": "tt2109248",
+      "type": "movie",
+      "title": "Transformers: Age of Extinction",
+      "year": 2014,
+      "group": "The Yeager years",
+      "introduces": [
+        {
+          "name": "Cade Yeager",
+          "actor": "Mark Wahlberg"
+        },
+        {
+          "name": "Tessa Yeager",
+          "actor": "Nicola Peltz"
+        },
+        {
+          "name": "Joshua Joyce",
+          "actor": "Stanley Tucci"
+        },
+        {
+          "name": "Harold Attinger",
+          "actor": "Kelsey Grammer"
+        },
+        {
+          "name": "Shane Dyson",
+          "actor": "Jack Reynor"
+        },
+        {
+          "name": "Hound",
+          "actor": "John Goodman"
+        },
+        {
+          "name": "Drift",
+          "actor": "Ken Watanabe"
+        },
+        {
+          "name": "Crosshairs",
+          "actor": "John DiMaggio"
+        },
+        {
+          "name": "Lockdown",
+          "actor": "Mark Ryan"
+        },
+        {
+          "name": "Galvatron",
+          "actor": "Frank Welker"
+        }
+      ]
+    },
+    {
+      "key": "the-last-knight",
+      "tmdb": 335988,
+      "imdb": "tt3371366",
+      "type": "movie",
+      "title": "Transformers: The Last Knight",
+      "year": 2017,
+      "group": "The Yeager years",
+      "introduces": [
+        {
+          "name": "Sir Edmund Burton",
+          "actor": "Anthony Hopkins"
+        },
+        {
+          "name": "Viviane Wembly",
+          "actor": "Laura Haddock"
+        },
+        {
+          "name": "Izabella",
+          "actor": "Isabela Merced"
+        },
+        {
+          "name": "Jimmy",
+          "actor": "Jerrod Carmichael"
+        },
+        {
+          "name": "Quintessa",
+          "actor": "Gemma Chan"
+        },
+        {
+          "name": "Cogman",
+          "actor": "Jim Carter"
+        },
+        {
+          "name": "Hot Rod",
+          "actor": "Omar Sy"
+        },
+        {
+          "name": "Daytrader",
+          "actor": "Steve Buscemi"
+        }
+      ]
+    },
+    {
+      "key": "bumblebee",
+      "tmdb": 424783,
+      "imdb": "tt4701182",
+      "type": "movie",
+      "title": "Bumblebee",
+      "year": 2018,
+      "group": "Bumblebee and the Beasts",
+      "introduces": [
+        {
+          "name": "Charlie Watson",
+          "actor": "Hailee Steinfeld"
+        },
+        {
+          "name": "Jack Burns",
+          "actor": "John Cena"
+        },
+        {
+          "name": "Memo",
+          "actor": "Jorge Lendeborg Jr."
+        },
+        {
+          "name": "Dr. Powell",
+          "actor": "John Ortiz"
+        },
+        {
+          "name": "Shatter",
+          "actor": "Angela Bassett"
+        },
+        {
+          "name": "Dropkick",
+          "actor": "Justin Theroux"
+        },
+        {
+          "name": "Cliffjumper",
+          "actor": "Andrew Morgado"
+        },
+        {
+          "name": "Blitzwing",
+          "actor": "David Sobolov"
+        }
+      ]
+    },
+    {
+      "key": "rise-of-the-beasts",
+      "tmdb": 667538,
+      "imdb": "tt5090568",
+      "type": "movie",
+      "title": "Transformers: Rise of the Beasts",
+      "year": 2023,
+      "group": "Bumblebee and the Beasts",
+      "introduces": [
+        {
+          "name": "Noah Diaz",
+          "actor": "Anthony Ramos"
+        },
+        {
+          "name": "Elena Wallace",
+          "actor": "Dominique Fishback"
+        },
+        {
+          "name": "Reek",
+          "actor": "Tobe Nwigwe"
+        },
+        {
+          "name": "Kris Diaz",
+          "actor": "Dean Scott Vazquez"
+        },
+        {
+          "name": "Optimus Primal",
+          "actor": "Ron Perlman"
+        },
+        {
+          "name": "Scourge",
+          "actor": "Peter Dinklage"
+        },
+        {
+          "name": "Airazor",
+          "actor": "Michelle Yeoh"
+        },
+        {
+          "name": "Unicron",
+          "actor": "Colman Domingo"
+        },
+        {
+          "name": "Cheetor",
+          "actor": "Tongayi Chirisa"
+        }
+      ]
+    },
+    {
+      "key": "transformers-one",
+      "tmdb": 698687,
+      "imdb": "tt8864596",
+      "type": "movie",
+      "title": "Transformers One",
+      "year": 2024,
+      "group": "Cybertron",
+      "introduces": [
+        {
+          "name": "Orion Pax",
+          "actor": "Chris Hemsworth"
+        },
+        {
+          "name": "D-16",
+          "actor": "Brian Tyree Henry"
+        },
+        {
+          "name": "Elita-1",
+          "actor": "Scarlett Johansson"
+        },
+        {
+          "name": "B-127",
+          "actor": "Keegan-Michael Key"
+        },
+        {
+          "name": "Alpha Trion",
+          "actor": "Laurence Fishburne"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every film as it came out: Michael Bay's five, then Bumblebee and Rise of the Beasts, then the animated Transformers One.",
+      "keys": [
+        "transformers",
+        "revenge-of-the-fallen",
+        "dark-of-the-moon",
+        "age-of-extinction",
+        "the-last-knight",
+        "bumblebee",
+        "rise-of-the-beasts",
+        "transformers-one"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Cybertron first with Transformers One, then Bumblebee's 1987 and the Maximals' 1994, then Sam Witwicky's war and the Yeager years.",
+      "keys": [
+        "transformers-one",
+        "bumblebee",
+        "rise-of-the-beasts",
+        "transformers",
+        "revenge-of-the-fallen",
+        "dark-of-the-moon",
+        "age-of-extinction",
+        "the-last-knight"
+      ]
+    }
+  }
+}

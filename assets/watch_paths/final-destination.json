@@ -1,0 +1,243 @@
+{
+  "$schema": "./schema.json",
+  "id": "final-destination",
+  "name": "Final Destination",
+  "shortName": "FD",
+  "version": 1,
+  "category": "horror",
+  "popularity": 68,
+  "theme": {
+    "accent": "#1b56e1",
+    "emblem": "skull-crack"
+  },
+  "nodes": [
+    {
+      "key": "final-destination",
+      "tmdb": 9532,
+      "imdb": "tt0195714",
+      "type": "movie",
+      "title": "Final Destination",
+      "year": 2000,
+      "group": "Flight 180",
+      "introduces": [
+        {
+          "name": "Alex Browning",
+          "actor": "Devon Sawa"
+        },
+        {
+          "name": "Clear Rivers",
+          "actor": "Ali Larter"
+        },
+        {
+          "name": "Carter Horton",
+          "actor": "Kerr Smith"
+        },
+        {
+          "name": "Billy Hitchcock",
+          "actor": "Seann William Scott"
+        },
+        {
+          "name": "Valerie Lewton",
+          "actor": "Kristen Cloke"
+        },
+        {
+          "name": "William Bludworth",
+          "actor": "Tony Todd"
+        }
+      ]
+    },
+    {
+      "key": "final-destination-2",
+      "tmdb": 9358,
+      "imdb": "tt0309593",
+      "type": "movie",
+      "title": "Final Destination 2",
+      "year": 2003,
+      "group": "Route 23",
+      "introduces": [
+        {
+          "name": "Kimberly Corman",
+          "actor": "A.J. Cook"
+        },
+        {
+          "name": "Thomas Burke",
+          "actor": "Michael Landes"
+        },
+        {
+          "name": "Rory Peters",
+          "actor": "Jonathan Cherry"
+        },
+        {
+          "name": "Kat Jennings",
+          "actor": "Keegan Connor Tracy"
+        },
+        {
+          "name": "Eugene Dix",
+          "actor": "T.C. Carson"
+        }
+      ]
+    },
+    {
+      "key": "final-destination-3",
+      "tmdb": 9286,
+      "imdb": "tt0414982",
+      "type": "movie",
+      "title": "Final Destination 3",
+      "year": 2006,
+      "group": "Devil's Flight",
+      "introduces": [
+        {
+          "name": "Wendy Christensen",
+          "actor": "Mary Elizabeth Winstead"
+        },
+        {
+          "name": "Kevin Fischer",
+          "actor": "Ryan Merriman"
+        },
+        {
+          "name": "Ian McKinley",
+          "actor": "Kris Lemche"
+        },
+        {
+          "name": "Erin Ulmer",
+          "actor": "Alexz Johnson"
+        },
+        {
+          "name": "Julie Christensen",
+          "actor": "Amanda Crew"
+        }
+      ]
+    },
+    {
+      "key": "the-final-destination",
+      "tmdb": 19912,
+      "imdb": "tt1144884",
+      "type": "movie",
+      "title": "The Final Destination",
+      "year": 2009,
+      "group": "McKinley Speedway",
+      "introduces": [
+        {
+          "name": "Nick O'Bannon",
+          "actor": "Bobby Campo"
+        },
+        {
+          "name": "Lori Milligan",
+          "actor": "Shantel VanSanten"
+        },
+        {
+          "name": "Hunt Wynorski",
+          "actor": "Nick Zano"
+        },
+        {
+          "name": "Janet Cunningham",
+          "actor": "Haley Webb"
+        },
+        {
+          "name": "George Lanter",
+          "actor": "Mykelti Williamson"
+        }
+      ]
+    },
+    {
+      "key": "final-destination-5",
+      "tmdb": 55779,
+      "imdb": "tt1622979",
+      "type": "movie",
+      "title": "Final Destination 5",
+      "year": 2011,
+      "group": "North Bay Bridge",
+      "introduces": [
+        {
+          "name": "Sam Lawton",
+          "actor": "Nicholas D'Agosto"
+        },
+        {
+          "name": "Molly Harper",
+          "actor": "Emma Bell"
+        },
+        {
+          "name": "Peter Friedkin",
+          "actor": "Miles Fisher"
+        },
+        {
+          "name": "Candice Hooper",
+          "actor": "Ellen Wroe"
+        },
+        {
+          "name": "Olivia Castle",
+          "actor": "Jacqueline MacInnes Wood"
+        },
+        {
+          "name": "Isaac Palmer",
+          "actor": "P.J. Byrne"
+        },
+        {
+          "name": "Nathan Sears",
+          "actor": "Arlen Escarpeta"
+        }
+      ]
+    },
+    {
+      "key": "final-destination-bloodlines",
+      "tmdb": 574475,
+      "imdb": "tt9619824",
+      "type": "movie",
+      "title": "Final Destination Bloodlines",
+      "year": 2025,
+      "group": "Bloodlines",
+      "introduces": [
+        {
+          "name": "Stefani Reyes",
+          "actor": "Kaitlyn Santa Juana"
+        },
+        {
+          "name": "Charlie Reyes",
+          "actor": "Teo Briones"
+        },
+        {
+          "name": "Erik Campbell",
+          "actor": "Richard Harmon"
+        },
+        {
+          "name": "Julia Campbell",
+          "actor": "Anna Lore"
+        },
+        {
+          "name": "Bobby Campbell",
+          "actor": "Owen Patrick Joyner"
+        },
+        {
+          "name": "Iris Campbell",
+          "actor": "Gabrielle Rose"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every Final Destination movie in the order it hit theaters, preserving Final Destination 5's twist ending.",
+      "keys": [
+        "final-destination",
+        "final-destination-2",
+        "final-destination-3",
+        "the-final-destination",
+        "final-destination-5",
+        "final-destination-bloodlines"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "Follows Death's design in timeline order, starting with the North Bay Bridge collapse that leads directly into Flight 180.",
+      "keys": [
+        "final-destination-5",
+        "final-destination",
+        "final-destination-2",
+        "final-destination-3",
+        "the-final-destination",
+        "final-destination-bloodlines"
+      ]
+    }
+  }
+}

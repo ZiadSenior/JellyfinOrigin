@@ -1,0 +1,43 @@
+{
+  "$schema": "./schema.json",
+  "id": "hunger-games",
+  "name": "The Hunger Games",
+  "shortName": "Hunger Games",
+  "version": 1,
+  "category": "fantasy",
+  "popularity": 60,
+  "theme": { "accent": "#f06e28", "emblem": "sparrow" },
+  "nodes": [
+    { "key": "ballad-of-songbirds-and-snakes", "tmdb": 695721, "imdb": "tt10545296", "type": "movie", "title": "The Hunger Games: The Ballad of Songbirds & Snakes", "year": 2023, "group": "The Early Games",
+      "introduces": [{ "name": "Lucy Gray Baird", "actor": "Rachel Zegler" }, { "name": "Dean Casca Highbottom", "actor": "Peter Dinklage" }, { "name": "Lucky Flickerman", "actor": "Jason Schwartzman" }, { "name": "Sejanus Plinth", "actor": "Josh Rivera" }, { "name": "Dr. Volumnia Gaul", "actor": "Viola Davis" }] },
+    { "key": "sunrise-on-the-reaping", "tmdb": 1300968, "imdb": "tt32558705", "type": "movie", "title": "The Hunger Games: Sunrise on the Reaping", "year": 2026, "group": "The Early Games",
+      "introduces": [{ "name": "Lenore Dove Baird", "actor": "Whitney Peak" }, { "name": "Maysilee Donner", "actor": "Mckenna Grace" }, { "name": "Drusilla Sickle", "actor": "Glenn Close" }, { "name": "Wyatt Callow", "actor": "Ben Wang" }, { "name": "Magno Stift", "actor": "Billy Porter" }] },
+
+    { "key": "hunger-games", "tmdb": 70160, "imdb": "tt1392170", "type": "movie", "title": "The Hunger Games", "year": 2012, "group": "The Original Saga",
+      "introduces": [{ "name": "Katniss Everdeen", "actor": "Jennifer Lawrence" }, { "name": "Peeta Mellark", "actor": "Josh Hutcherson" }, { "name": "Haymitch Abernathy", "actor": "Woody Harrelson" }, { "name": "Effie Trinket", "actor": "Elizabeth Banks" }, { "name": "Gale Hawthorne", "actor": "Liam Hemsworth" }, { "name": "President Snow", "actor": "Donald Sutherland" }] },
+    { "key": "catching-fire", "tmdb": 101299, "imdb": "tt1951264", "type": "movie", "title": "The Hunger Games: Catching Fire", "year": 2013, "group": "The Original Saga",
+      "introduces": [{ "name": "Plutarch Heavensbee", "actor": "Philip Seymour Hoffman" }, { "name": "Beetee", "actor": "Jeffrey Wright" }, { "name": "Finnick Odair", "actor": "Sam Claflin" }, { "name": "Mags", "actor": "Lynn Cohen" }, { "name": "Johanna Mason", "actor": "Jena Malone" }] },
+    { "key": "mockingjay-part-1", "tmdb": 131631, "imdb": "tt1951265", "type": "movie", "title": "The Hunger Games: Mockingjay - Part 1", "year": 2014, "group": "The Original Saga",
+      "introduces": [{ "name": "President Alma Coin", "actor": "Julianne Moore" }, { "name": "Boggs", "actor": "Mahershala Ali" }, { "name": "Cressida", "actor": "Natalie Dormer" }] },
+    { "key": "mockingjay-part-2", "tmdb": 131634, "imdb": "tt1951266", "type": "movie", "title": "The Hunger Games: Mockingjay - Part 2", "year": 2015, "group": "The Original Saga",
+      "introduces": [{ "name": "Tigris", "actor": "Eugenie Bondurant" }, { "name": "Commander Lyme", "actor": "Gwendoline Christie" }, { "name": "Lieutenant Jackson", "actor": "Michelle Forbes" }] }
+  ],
+  "routes": {
+    "release": {
+      "name": "Release order",
+      "description": "Every film in the order it came out: Katniss's story first, then the prequels exploring the 10th and 50th Hunger Games.",
+      "keys": [
+        "hunger-games", "catching-fire", "mockingjay-part-1", "mockingjay-part-2",
+        "ballad-of-songbirds-and-snakes", "sunrise-on-the-reaping"
+      ]
+    },
+    "chronological": {
+      "name": "Chronological",
+      "description": "In-universe story order, from the 10th Hunger Games and young Coriolanus Snow through Haymitch's Quarter Quell to the fall of the Capitol.",
+      "keys": [
+        "ballad-of-songbirds-and-snakes", "sunrise-on-the-reaping",
+        "hunger-games", "catching-fire", "mockingjay-part-1", "mockingjay-part-2"
+      ]
+    }
+  }
+}
