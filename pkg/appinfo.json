@@ -1,6 +1,6 @@
 {
   "id": "tv.prism.app",
-  "version": "0.7.10",
+  "version": "0.8.0",
   "vendor": "Prism",
   "type": "native",
   "main": "prism",

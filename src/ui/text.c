@@ -403,8 +403,11 @@ static int strong_script(hb_script_t sc) { return sc && sc != HB_SCRIPT_COMMON &
 static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int weight, float tracking) {
   int rw = weight & 0xfff, sl = (weight >> 12) & 31, sa = (weight >> 17) & 31, it = (weight & TEXT_SUB_ITALIC) != 0; /* (the weight itself; the subtitle fonts and italic flag it carries) */
   if (n <= 0) return 0;
-  FriBidiCharType *types = malloc(n * sizeof *types); FriBidiBracketType *brk = malloc(n * sizeof *brk);
-  FriBidiLevel *levels = malloc(n * sizeof *levels);
+  FriBidiCharType typesS[256]; FriBidiBracketType brkS[256]; FriBidiLevel levelsS[256];
+  int useHeap = n > 256;
+  FriBidiCharType *types = useHeap ? malloc((size_t)n * sizeof *types) : typesS;
+  FriBidiBracketType *brk = useHeap ? malloc((size_t)n * sizeof *brk) : brkS;
+  FriBidiLevel *levels = useHeap ? malloc((size_t)n * sizeof *levels) : levelsS;
   FriBidiParType base = shapeRtl ? FRIBIDI_PAR_RTL : FRIBIDI_PAR_LTR;
   fribidi_get_bidi_types((const FriBidiChar *)cps, n, types);
   /* Arabic UI: a line with no right-to-left letter at all (an addon's stream name, a Latin title) is laid out left to
@@ -415,7 +418,7 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
   if (!fribidi_get_par_embedding_levels_ex(types, brk, n, &base, levels)) { for (int i = 0; i < n; i++) levels[i] = 0; }
   /* runs: same level, same font, and (for fallback fonts) one script; a Latin line is one cluster per letter, all Inter */
   typedef struct { int a, b, fid; hb_script_t sc; FriBidiLevel lv; } Run;
-  Run *runs = malloc(n * sizeof *runs); int nr = 0;
+  Run runsS[256]; Run *runs = useHeap ? malloc((size_t)n * sizeof *runs) : runsS; int nr = 0;
   for (int i = 0; i < n;) {
     int j = cluster_end(cps, n, i), fid = pick_font(cps, i, j); uint32_t c = cps[i]; hb_script_t sc = 0;
     /* spaces and punctuation join the run before them, so words don't split fonts at every space (not after emoji or flags) */
@@ -434,7 +437,9 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
     runs[nr].a = i; runs[nr].b = j; runs[nr].fid = fid; runs[nr].sc = sc; runs[nr].lv = levels[i]; nr++; i = j;
   }
   /* visual order of the runs: reorder an index list by the runs' levels */
-  FriBidiLevel *rl = malloc((nr + 1) * sizeof *rl); FriBidiStrIndex *map = malloc((nr + 1) * sizeof *map);
+  FriBidiLevel rlS[257]; FriBidiStrIndex mapS[257];
+  FriBidiLevel *rl = nr > 256 ? malloc((size_t)(nr + 1) * sizeof *rl) : rlS;
+  FriBidiStrIndex *map = nr > 256 ? malloc((size_t)(nr + 1) * sizeof *map) : mapS;
   for (int r = 0; r < nr; r++) { rl[r] = runs[r].lv; map[r] = r; }
   if (nr && !fribidi_reorder_line(0, types, nr, 0, base, rl, NULL, map)) for (int r = 0; r < nr; r++) map[r] = r;
   float pen = 0;
@@ -479,7 +484,8 @@ static float shape_line(Shaped *out, const uint32_t *cps, int n, int px, int wei
     int embolden = (((f->fam >= FAM_FB && rw >= 600) || (f->fam >= FAM_SUB && f->fam < FAM_SUB + TEXT_SUBFONTS && !f->isVar && rw >= 650)) ? 1 : 0) | (it ? 2 : 0);
     pen += shape_run(out, f, cps, r->a, r->b, r->lv & 1, px, tracking, pen, r->sc, embolden);
   }
-  free(types); free(brk); free(levels); free(runs); free(rl); free(map);
+  if (useHeap) { free(types); free(brk); free(levels); free(runs); }
+  if (nr > 256) { free(rl); free(map); }
   out->width = pen;
   return pen;
 }

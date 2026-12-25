@@ -72,6 +72,7 @@ typedef struct Img {
   unsigned lastUse;
   int fails; double failAt; int gone;           /* failed loads so far, and when the last one failed: asked again, it tries once more after a wait; gone: the host said it does not exist (never asked again) */
   double askAt, evictAt, readyAt; int shown; int pfOnly; unsigned seq; int saveLater; /* readyAt: when its decode was done (an on-screen one may wait a moment for the ones before it) */ /* saveLater: its small copy is written once the decode slot is free (corners after) */ /* pfOnly: only a look-ahead asked for it so far (nothing draws it yet); seq: when it was last queued */             /* askAt: when it was first asked for (the wait until it shows is measured); evictAt: when it was last let go; shown: it has been on screen once (no fade again) */
+  char protA[40], protB[40]; int protReady; /* cached disk-cache basenames for img_frame protection */
   struct Img *next;
 } Img;
 #define BUCKETS 1024
@@ -135,7 +136,7 @@ static void small_save(const Img *im, const unsigned char *px, int w, int h) {
   if (!strncmp(im->src, "file://", 7) || w * h > 1280 * 720) return;
   int opaque = 1; for (long i = 3, n = (long)w * h * 4; i < n; i += 4) if (px[i] != 255) { opaque = 0; break; }
   WBuf b = { 0 }; int ok;
-  if (opaque) { unsigned char *rgb = malloc((size_t)w * h * 3); for (long i = 0, n = (long)w * h; i < n; i++) { rgb[i * 3] = px[i * 4]; rgb[i * 3 + 1] = px[i * 4 + 1]; rgb[i * 3 + 2] = px[i * 4 + 2]; }
+  if (opaque) { unsigned char *rgb = malloc((size_t)w * h * 3); if (!rgb) return; for (long i = 0, n = (long)w * h; i < n; i++) { rgb[i * 3] = px[i * 4]; rgb[i * 3 + 1] = px[i * 4 + 1]; rgb[i * 3 + 2] = px[i * 4 + 2]; }
     ok = stbi_write_jpg_to_func(wbuf_put, &b, w, h, 3, rgb, 90); free(rgb); }
   else ok = stbi_write_png_to_func(wbuf_put, &b, w, h, 4, px, w * 4);
   if (ok && b.n) { char key[2400]; snprintf(key, sizeof key, "sm:%dx%d:%s", im->w, im->h, im->url); cache_write(key, b.b, b.n); }
@@ -285,12 +286,14 @@ int img_budget_mb(void) { return (int)(budgetBytes / (1024 * 1024)); }
 void img_queue_stats(int *queued, int *waiting) { pthread_mutex_lock(&mu); *queued = qn; *waiting = dn; pthread_mutex_unlock(&mu); }
 int img_used_mb(void) { return (int)(usedBytes / 1048576); }
 void img_frame(void) { frameNo++;
-  if (frameNo % 60 == 0) { /* the pictures drawn in the last few seconds (and the pinned ones): their files are never pruned */
-    static char (*nm)[40]; static int cap; int n = 0;
+  if (frameNo % 180 == 0) { /* the pictures drawn in the last few seconds (and the pinned ones): their files are never pruned */
+    static char (*nm)[40]; static int cap, prevN; static unsigned prevH; int n = 0; unsigned h = 2166136261u;
     for (int b = 0; b < BUCKETS; b++) for (Img *i = table[b]; i; i = i->next) { if (!(i->pin || (i->tex && frameNo - i->lastUse < 240))) continue;
       if (n + 2 > cap) { int nc = cap ? cap * 2 : 256; void *g = realloc(nm, sizeof *nm * (size_t)nc); if (!g) break; nm = g; cap = nc; }
-      char k[2400]; snprintf(k, sizeof k, "img:%s", i->src); cache_basename(k, nm[n++], 40); snprintf(k, sizeof k, "sm:%dx%d:%s", i->w, i->h, i->url); cache_basename(k, nm[n++], 40); }
-    cache_protect_set((const char (*)[40])nm, n); } }
+      if (!i->protReady) { char k[2400]; snprintf(k, sizeof k, "img:%s", i->src); cache_basename(k, i->protA, 40); snprintf(k, sizeof k, "sm:%dx%d:%s", i->w, i->h, i->url); cache_basename(k, i->protB, 40); i->protReady = 1; }
+      memcpy(nm[n++], i->protA, 40); memcpy(nm[n++], i->protB, 40);
+      h = (h ^ (unsigned)(uintptr_t)i) * 16777619u; }
+    if (n != prevN || h != prevH) { prevN = n; prevH = h; cache_protect_set((const char (*)[40])nm, n); } } }
 
 /* a full queue leaves the picture waiting (state 5), asked again on its next request, never failed for good */
 static void enqueue_at(Img *im, int front) { pthread_mutex_lock(&mu);

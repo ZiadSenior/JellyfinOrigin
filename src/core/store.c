@@ -21,8 +21,11 @@ static cJSON *root; /* (R.j: kept by this name for the code below) */
 
 static char *read_all(const char *p, size_t *len) {
   FILE *f = fopen(p, "rb"); if (!f) return NULL;
-  fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
-  char *b = malloc(n + 1); size_t got = fread(b, 1, n, f); fclose(f); b[got] = 0; if (len) *len = got; return b;
+  if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+  long n = ftell(f); if (n < 0) { fclose(f); return NULL; }
+  fseek(f, 0, SEEK_SET);
+  char *b = malloc((size_t)n + 1); if (!b) { fclose(f); return NULL; }
+  size_t got = n > 0 ? fread(b, 1, (size_t)n, f) : 0; fclose(f); b[got] = 0; if (len) *len = got; return b;
 }
 static int write_all(const char *p, const void *data, size_t len) {
   static unsigned seq; char tmp[1240]; snprintf(tmp, sizeof tmp, "%s.%u.tmp", p, __sync_add_and_fetch(&seq, 1)); /* the writer thread and the exit flush never share one */

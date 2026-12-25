@@ -224,7 +224,7 @@ static void tint_settle(TintJob *j) {
   if (cl && cl->s >= .3f) { accent_of(cl, NULL, c); arr = cJSON_CreateArray(); for (int i = 0; i < 4; i++) cJSON_AddItemToArray(arr, cJSON_CreateNumber(c[i])); cJSON_AddItemToObject(e, "logo", arr); } /* a logo in white or grey says nothing: the artwork then */
   cJSON *m = tint_mem(); cJSON_DeleteItemFromObject(m, j->id); cJSON_AddItemToObject(m, j->id, e);
   while (cJSON_GetArraySize(m) > 200) cJSON_DeleteItemFromArray(m, 0); /* oldest out */
-  store_set_node("tintMem2", cJSON_Duplicate(m, 1));
+  store_set_node("tintMem2", m);
   char id[SB_ID]; snprintf(id, sizeof id, "%s", j->id); j->id[0] = 0;
   if (scopeId[0] && !strcmp(scopeId, id)) accent_scope(scopeId, scopePoster, scopeLogo); /* the page waiting for it */
 }

@@ -1956,41 +1956,48 @@ void lib_set_progress(const char *id, const Item *it, const char *vid, double to
   }
 }
 
-void jf_reset_progress(const char *id, const char *vid) {
-  if (!id || !*id) return;
-  cJSON *l = lib_get(id);
-  if (l) {
-    cJSON *s = cJSON_GetObjectItemCaseSensitive(l, "state");
-    if (s) {
-      set_num(s, "timeOffset", 0);
-      set_num(s, "duration", 0);
-      set_str(s, "video_id", "");
-    }
-    lib_save(l);
-    store_flush();
-  }
+static void on_jf_reset_legacy(int st, const unsigned char *b, size_t n, void *ud) {
+  (void)b; (void)n;
+  char *tid = ud;
+  fprintf(stderr, "[jf] reset userdata (legacy) HTTP %d for %s\n", st, tid ? tid : "?");
+  free(tid);
+}
 
-  const char *targetId = (vid && *vid) ? vid : id;
-  for (int i = 0; i < META_CAP; i++) {
-    cJSON *m = metaMem[i].meta;
-    if (!m) continue;
-    if (!strcmp(js_str(m, "id", ""), id)) set_num(m, "_jfPosTicks", 0);
-    const cJSON *v;
-    cJSON_ArrayForEach(v, js_arr(m, "videos")) {
-      if (!strcmp(js_str(v, "id", ""), targetId)) {
-        set_num((cJSON *)v, "_jfPosTicks", 0);
-      }
-    }
+static void on_jf_reset_ud(int st, const unsigned char *b, size_t n, void *ud) {
+  (void)b; (void)n;
+  char *tid = ud;
+  if (st >= 200 && st < 300) {
+    fprintf(stderr, "[jf] reset userdata ok (HTTP %d) for %s\n", st, tid ? tid : "?");
+    free(tid);
+    return;
   }
-
+  fprintf(stderr, "[jf] reset userdata HTTP %d for %s, trying legacy route\n", st, tid ? tid : "?");
   const char *srv = jf_server_url();
   const char *uid = sb_user_id();
-  if (!srv[0] || !uid[0] || !sb_auth_key()) return;
+  if (tid && *tid && srv[0] && uid[0] && sb_auth_key()) {
+    char url[512], hdr[512];
+    jf_auth_header(hdr, sizeof hdr);
+    snprintf(url, sizeof url, "%s/Users/%s/Items/%s/UserData", srv, uid, tid);
+    net_post_hdr_t(url, "{\"PlaybackPositionTicks\":0}", "application/json", hdr, 8000, on_jf_reset_legacy, tid);
+    return;
+  }
+  free(tid);
+}
 
-  char url[512], hdr[512];
-  jf_auth_header(hdr, sizeof hdr);
+static void on_jf_reset_stop(int st, const unsigned char *b, size_t n, void *ud) {
+  (void)b; (void)n;
+  char *tid = ud;
+  if (st < 200 || st >= 300) {
+    fprintf(stderr, "[jf] reset stopped HTTP %d for %s\n", st, tid ? tid : "?");
+  }
+  free(tid);
+}
+
+static void jf_push_reset_id(const char *srv, const char *uid, const char *hdr, const char *targetId) {
+  if (!targetId || !*targetId) return;
+  char url[512];
   snprintf(url, sizeof url, "%s/UserItems/%s/UserData?userId=%s", srv, targetId, uid);
-  net_post_hdr_t(url, "{\"PlaybackPositionTicks\":0}", "application/json", hdr, 8000, NULL, NULL);
+  net_post_hdr_t(url, "{\"PlaybackPositionTicks\":0}", "application/json", hdr, 8000, on_jf_reset_ud, strdup(targetId));
 
   snprintf(url, sizeof url, "%s/Sessions/Playing/Stopped", srv);
   cJSON *o = cJSON_CreateObject();
@@ -1999,8 +2006,91 @@ void jf_reset_progress(const char *id, const char *vid) {
   cJSON_AddNumberToObject(o, "PositionTicks", 0);
   char *body = cJSON_PrintUnformatted(o);
   cJSON_Delete(o);
-  net_post_hdr_t(url, body, "application/json", hdr, 8000, NULL, NULL);
+  net_post_hdr_t(url, body, "application/json", hdr, 8000, on_jf_reset_stop, strdup(targetId));
   free(body);
+}
+
+void jf_reset_progress(const char *id, const char *vid) {
+  if (!id || !*id) return;
+  /* Copy both IDs before modifying lib JSON: vid often points straight into state.video_id! */
+  char idBuf[SB_ID], targetBuf[SB_VID];
+  copy_str(idBuf, sizeof idBuf, id);
+  copy_str(targetBuf, sizeof targetBuf, (vid && *vid) ? vid : id);
+
+  /* Cancel any in-flight/pending playback reports for this item so stale ticks never overwrite the reset */
+  if (progReq && (!strcmp(progVid, idBuf) || !strcmp(progVid, targetBuf))) {
+    net_cancel(progReq);
+    progReq = 0;
+  }
+  if (activePlayVid[0] && (!strcmp(activePlayVid, idBuf) || !strcmp(activePlayVid, targetBuf))) {
+    activePlayVid[0] = 0;
+    activePlayPosMs = 0;
+    activePlayPaused = 0;
+  }
+  if (stopPending && (!strcmp(lastStopVid, idBuf) || !strcmp(lastStopVid, targetBuf))) {
+    stopPending = 0;
+    lastStopVid[0] = 0;
+    lastStopTicks = 0;
+  }
+
+  cJSON *l = lib_get(idBuf);
+  if (l) {
+    cJSON *s = cJSON_GetObjectItemCaseSensitive(l, "state");
+    if (s) {
+      set_num(s, "timeOffset", 0);
+      set_num(s, "duration", 0);
+      set_str(s, "video_id", "");
+    }
+    lib_save(l);
+  }
+  if (strcmp(targetBuf, idBuf)) {
+    cJSON *lt = lib_get(targetBuf);
+    if (lt) {
+      cJSON *s = cJSON_GetObjectItemCaseSensitive(lt, "state");
+      if (s) {
+        set_num(s, "timeOffset", 0);
+        set_num(s, "duration", 0);
+        set_str(s, "video_id", "");
+      }
+      lib_save(lt);
+    }
+  }
+  store_writes_wait();
+  store_flush();
+
+  const char *srv = jf_server_url();
+  const char *uid = sb_user_id();
+  char hdr[512] = "";
+  int canPush = srv[0] && uid[0] && sb_auth_key();
+  if (canPush) jf_auth_header(hdr, sizeof hdr);
+
+  int sameId = !strcmp(targetBuf, idBuf);
+  int pushedTarget = 0;
+  for (int i = 0; i < META_CAP; i++) {
+    cJSON *m = metaMem[i].meta;
+    if (!m) continue;
+    int matchMeta = !strcmp(js_str(m, "id", ""), idBuf);
+    if (matchMeta) set_num(m, "_jfPosTicks", 0);
+    const cJSON *v;
+    cJSON_ArrayForEach(v, js_arr(m, "videos")) {
+      const char *eid = js_str(v, "id", "");
+      if (!*eid) continue;
+      if (!strcmp(eid, targetBuf)) {
+        set_num((cJSON *)v, "_jfPosTicks", 0);
+        if (canPush && !pushedTarget) {
+          jf_push_reset_id(srv, uid, hdr, targetBuf);
+          pushedTarget = 1;
+        }
+      } else if (matchMeta && sameId && js_num(v, "_jfPosTicks", 0) > 0) {
+        set_num((cJSON *)v, "_jfPosTicks", 0);
+        if (canPush) jf_push_reset_id(srv, uid, hdr, eid);
+      }
+    }
+  }
+
+  if (canPush && !pushedTarget) {
+    jf_push_reset_id(srv, uid, hdr, targetBuf);
+  }
 }
 
 /* Watched state helpers (driven by Jellyfin _jfPlayed + local lib state) */

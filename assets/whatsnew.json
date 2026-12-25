@@ -1,6 +1,16 @@
 {
-  "version": "0.7.10",
+  "version": "0.8.0",
   "items": [
+    {
+      "icon": "restart",
+      "title": "Fix Reset Progress",
+      "text": "Fixed a use-after-free bug that prevented Reset progress from sending the real item ID to Jellyfin, cleared episode resume bars and stale pending playback reports immediately, and added fallback and status logging."
+    },
+    {
+      "icon": "g_bolt",
+      "title": "Code Cleanup & Performance",
+      "text": "Reduced heap churn during text shaping, eliminated redundant image cache hashing and full-tree JSON cloning on accent updates, removed dead subtitle probing and update code, and achieved a warning-free build."
+    },
     {
       "icon": "p_subs",
       "title": "Italic Subtitles Support",

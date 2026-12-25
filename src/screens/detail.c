@@ -233,7 +233,25 @@ static int eye_ep(const char **lbl, const char **icon, float *w) {
 static void eye_toggle(void) { Item ep; if (revpanel_page_episode(&ep)) { sound_play(SND_TOGGLE); lib_toggle_watched(&ep, js_arr(D.meta, "videos")); app_refresh_boards(); detail_refresh_watched(); } else toggle_watched_all(); } /* (in an episode's reviews: that episode) */
 static void btn_act(int kind) {
   if (kind == B_PLAY) { if (best_on()) play_best(); else { char vid[SB_VID]; if (play_target(vid, sizeof vid)) detail_open_streams(vid); } }
-  else if (kind == B_RESET) { cJSON *lb = lib_get(ID()); const char *vid = js_str(js_obj(lb, "state"), "video_id", ID()); sound_play(SND_TOGGLE); jf_reset_progress(ID(), vid && *vid ? vid : ID()); make_btns(); D.ver++; app_refresh_boards(); toast(T("Progress reset"), 2200, NULL); }
+  else if (kind == B_RESET) {
+    cJSON *lb = lib_get(ID());
+    char vid[SB_VID]; snprintf(vid, sizeof vid, "%s", js_str(js_obj(lb, "state"), "video_id", ID()));
+    if (!vid[0]) snprintf(vid, sizeof vid, "%s", ID());
+    sound_play(SND_TOGGLE);
+    jf_reset_progress(ID(), vid);
+    if (D.meta) {
+      cJSON *pt = cJSON_GetObjectItemCaseSensitive(D.meta, "_jfPosTicks");
+      if (pt) cJSON_SetNumberValue(pt, 0);
+      const cJSON *v;
+      cJSON_ArrayForEach(v, js_arr(D.meta, "videos")) {
+        if (!strcmp(js_str(v, "id", ""), vid) || !strcmp(vid, ID())) {
+          cJSON *vp = cJSON_GetObjectItemCaseSensitive((cJSON *)v, "_jfPosTicks");
+          if (vp) cJSON_SetNumberValue(vp, 0);
+        }
+      }
+    }
+    load_watched(); make_btns(); D.ver++; app_refresh_boards(); toast(T("Progress reset"), 2200, NULL);
+  }
   else if (kind == B_TRAILER) detail_trailer(D.p.it.type, ID(), mname());
   else if (kind == B_SIMILAR) { DetailParams p; memset(&p, 0, sizeof p); p.it = meta_item(); app_go(SCR_SIM, &p, 0); }
   else if (kind == B_COLL) { DetailParams p; memset(&p, 0, sizeof p); snprintf(p.it.type, sizeof p.it.type, "collection"); snprintf(p.it.id, sizeof p.it.id, "coll:%s", D.collKey); snprintf(p.it.name, sizeof p.it.name, "%s", D.collName); snprintf(p.it.videoId, sizeof p.it.videoId, "%s", ID()); app_go(SCR_SIM, &p, 0); } /* (videoId: the film it was opened from) */

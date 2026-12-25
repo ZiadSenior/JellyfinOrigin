@@ -528,7 +528,8 @@ void gfx_blur_pass(GfxTarget *dst, GLuint src, int w, int h, int vertical, float
 int gfx_mid_switches(void) { int n = midSwitch; midSwitch = 0; return n; }
 void gfx_target_begin(GfxTarget *t, uint32_t c) {
   gfx_flush();
-  if (scrDirty && !sd) { midSwitch++; if (getenv("SB_MIDLOG")) fprintf(stderr, "[mid] %ux%u at frame %u\n", t->w, t->h, frameCounter); }
+  static int midLog = -1; if (midLog < 0) midLog = getenv("SB_MIDLOG") != NULL;
+  if (scrDirty && !sd) { midSwitch++; if (midLog) fprintf(stderr, "[mid] %ux%u at frame %u\n", t->w, t->h, frameCounter); }
   if (sd >= 4) { fprintf(stderr, "[gfx] targets nested too deep\n"); sd = 3; }
   #define saved savedS[sd]
   tgtOn = 1; saved.on = 1; saved.fbo = curFbo; saved.surfW = surfW; saved.surfH = surfH; saved.scl = scl; saved.nclip = nclip; saved.nopac = nopac; saved.noff = noff; saved.nsc = nsc;
