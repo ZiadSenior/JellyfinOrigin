@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prism — Native Jellyfin Client for LG webOS</title>
+  <meta name="description" content="A native C11 / SDL2 / OpenGL ES 2.0 Jellyfin client for LG webOS TVs. Zero Chromium overhead, styled ASS/PGS subtitles, automatic HLS remux fallback, SyncPlay, and Watch Paths." />
+  <meta property="og:title" content="Prism — Native Jellyfin Client for LG webOS" />
+  <meta property="og:description" content="Smooth 60/48 Hz native OpenGL ES 2.0 Jellyfin client for LG webOS TVs. Free and open source (GPL-3.0)." />
+  <meta property="og:image" content="https://ziadsenior.github.io/Prism/screenshots/detail.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#07080d" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto:ital,wght@0,400;0,700;1,500&family=Playfair+Display:ital,wght@0,600;1,600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle ambient refraction backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-violet"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-gold"></div>
+    <div class="grid-sheen"></div>
+  </div>
+
+  <!-- Sticky Frosted Pill Navbar (inspired by Prism's TV top bar) -->
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Primary">
+      <a class="brand-pill glass-pill" href="#top">
+        <img src="logo.png" alt="" class="brand-logo" width="28" height="28" />
+        <span class="brand-name">Prism</span>
+        <span class="brand-tag">webOS</span>
+      </a>
+
+      <div class="nav-center glass-pill" role="navigation">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#playground" class="nav-link">Playground</a>
+        <a href="#screenshots" class="nav-link">Screenshots</a>
+        <a href="#install" class="nav-link">Install</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="nav-btn glass-pill" href="https://github.com/ZiadSenior/Prism" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+          <span>GitHub</span>
+          <span class="badge-chip" id="navStars" hidden>★ —</span>
+        </a>
+        <a class="nav-btn btn-primary" href="https://github.com/ZiadSenior/Prism/releases/latest" target="_blank" rel="noopener" id="navReleaseBtn">
+          <span id="navVersion">v0.8.0</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          <span>Open-source native Jellyfin client for LG webOS</span>
+          <img src="platform-lg.svg" alt="LG webOS" class="eyebrow-lg" height="14" />
+        </div>
+
+        <h1 class="hero-title">
+          Jellyfin on LG TVs,<br />
+          <span class="prism-gradient">refracted to 60&nbsp;fps.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Built in native <strong>C11</strong>, <strong>SDL2</strong>, and <strong>OpenGL ES 2.0</strong> — zero Chromium overhead. Instant browsing, hardware-accelerated ASS &amp; Blu-ray PGS subtitles, automatic HLS remux fallback, SyncPlay, and 20 Watch Paths.
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn btn-cta-primary" href="https://github.com/ZiadSenior/Prism/releases/latest" target="_blank" rel="noopener" id="heroDownloadBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span id="heroDownloadLabel">Download Latest .ipk</span>
+          </a>
+          <a class="btn btn-cta-glass" href="https://github.com/ZiadSenior/Prism" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+            <span>View on GitHub</span>
+          </a>
+        </div>
+
+        <button class="repo-copy-pill" type="button" data-copy="https://raw.githubusercontent.com/ZiadSenior/Prism/main/apps.json" aria-label="Copy Homebrew Channel repository URL">
+          <span class="repo-pill-label">Homebrew repo</span>
+          <code class="repo-pill-url">ZiadSenior/Prism/main/apps.json</code>
+          <span class="repo-pill-action">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="copy-text">Copy</span>
+          </span>
+        </button>
+
+        <div class="spec-strip">
+          <span>C11 · SDL2 · GLES2</span>
+          <span class="dot">·</span>
+          <span>webOS 3+ ARMv7</span>
+          <span class="dot">·</span>
+          <span>Zero Chromium</span>
+          <span class="dot">·</span>
+          <span>GPL-3.0</span>
+        </div>
+      </div>
+
+      <!-- Interactive LG TV Frame -->
+      <div class="hero-stage">
+        <div class="tv-glow" id="tvGlow" aria-hidden="true"></div>
+        <div class="tv-tilt" id="tvTilt">
+          <div class="tv-bezel">
+            <div class="tv-screen">
+              <img src="screenshots/detail.jpg" alt="Prism Title Details and Cast screen on LG webOS" class="tv-img active" data-screen="detail" />
+              <img src="screenshots/profiles.jpg" alt="Prism Multi-User Profiles screen on LG webOS" class="tv-img" data-screen="profiles" />
+              <div class="tv-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="tv-chin" aria-hidden="true">
+              <span class="tv-led"></span>
+            </div>
+          </div>
+          <div class="tv-stand" aria-hidden="true"></div>
+        </div>
+
+        <div class="tv-switcher glass-pill" role="tablist" aria-label="TV Preview Screen">
+          <button type="button" class="tv-tab active" role="tab" aria-selected="true" data-tv-target="detail">Title Details &amp; Cast</button>
+          <button type="button" class="tv-tab" role="tab" aria-selected="false" data-tv-target="profiles">Multi-User Profiles</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Playground -->
+    <section id="playground" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Playground</span>
+        <h2 class="section-title">Try Prism's core features right here.</h2>
+        <p class="section-desc">Test the subtitle engine presets, explore the simplified stream picker, or flip Watch Paths between release and chronological viewing orders.</p>
+      </div>
+
+      <div class="playground-tabs glass-pill" role="tablist" aria-label="Interactive feature tabs">
+        <button type="button" class="pg-tab active" role="tab" aria-selected="true" data-pg-tab="subs">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>
+          <span>Subtitle Studio</span>
+        </button>
+        <button type="button" class="pg-tab" role="tab" aria-selected="false" data-pg-tab="playback">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span>Stream Picker</span>
+        </button>
+        <button type="button" class="pg-tab" role="tab" aria-selected="false" data-pg-tab="paths">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          <span>Watch Paths</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Subtitle Studio -->
+      <div class="pg-panel glass-panel active" data-pg-panel="subs">
+        <div class="sub-preview-stage">
+          <div class="sub-cinema-bg" aria-hidden="true"></div>
+          <div class="sub-cinema-vignette" aria-hidden="true"></div>
+          <div class="sub-hud-top">
+            <span class="sub-hud-chip">4K · HEVC · 10-bit</span>
+            <span class="sub-hud-chip" id="subHudPreset">Preset: Crunchyroll</span>
+          </div>
+          <div class="sub-line-wrap">
+            <div class="sub-cue" id="subCue">
+              <span id="subCueLine1">Every frame stays crisp at sixty hertz.</span><br />
+              <span id="subCueLine2" class="sub-italic-demo"><i>— Even italic SRT &amp; WebVTT cues.</i></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-controls">
+          <div class="control-block">
+            <label class="control-label">Streaming Presets <span class="label-meta">8 built-in</span></label>
+            <div class="preset-grid" id="subPresets">
+              <button type="button" class="chip-btn" data-preset="default">Default</button>
+              <button type="button" class="chip-btn" data-preset="netflix">Netflix</button>
+              <button type="button" class="chip-btn active" data-preset="crunchyroll">Crunchyroll</button>
+              <button type="button" class="chip-btn" data-preset="cinema">Cinema</button>
+              <button type="button" class="chip-btn" data-preset="softbox">Soft Box</button>
+              <button type="button" class="chip-btn" data-preset="broadcast">Broadcast</button>
+              <button type="button" class="chip-btn" data-preset="retro">Retro</button>
+              <button type="button" class="chip-btn" data-preset="crisp">Crisp</button>
+            </div>
+          </div>
+
+          <div class="control-row-split">
+            <div class="control-block">
+              <label class="control-label" for="subFont">Font <span class="label-meta">35 in app</span></label>
+              <select id="subFont" class="glass-select">
+                <option value="'Inter', system-ui, sans-serif">Inter</option>
+                <option value="'Roboto', system-ui, sans-serif">Roboto</option>
+                <option value="'Plus Jakarta Sans', system-ui, sans-serif">Plus Jakarta Sans</option>
+                <option value="'Space Grotesk', system-ui, sans-serif">Space Grotesk</option>
+                <option value="'Playfair Display', Georgia, serif">Serif Cinema</option>
+                <option value="'JetBrains Mono', monospace">Monospace Retro</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label" for="subEdge">Edge Style <span class="label-meta">7 options</span></label>
+              <select id="subEdge" class="glass-select">
+                <option value="none">None</option>
+                <option value="shadow">Drop Shadow</option>
+                <option value="raised">Raised</option>
+                <option value="depressed">Depressed</option>
+                <option value="thin">Thin Outline</option>
+                <option value="medium">Medium Outline</option>
+                <option value="thick" selected>Thick Outline</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-row-split">
+            <div class="control-block">
+              <label class="control-label" for="subSize">Size <span class="label-meta" id="subSizeVal">100%</span></label>
+              <input id="subSize" type="range" min="70" max="140" value="100" class="glass-range" />
+            </div>
+
+            <div class="control-block toggle-group">
+              <label class="control-label">Style Toggles</label>
+              <div class="toggle-pills">
+                <button type="button" class="toggle-pill" id="subBoldBtn" aria-pressed="false"><strong>B</strong> Bold</button>
+                <button type="button" class="toggle-pill active" id="subItalicBtn" aria-pressed="true"><em>I</em> Italic cues</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Smart Playback & Stream Picker -->
+      <div class="pg-panel glass-panel" data-pg-panel="playback">
+        <div class="playback-layout">
+          <div class="picker-mock">
+            <div class="picker-header">
+              <span class="picker-title">Choose playback stream</span>
+              <span class="picker-badge">No redundant tabs</span>
+            </div>
+            <div class="picker-list" id="streamList">
+              <button type="button" class="stream-item active" data-stream="direct">
+                <div class="stream-main">
+                  <span class="stream-name">Direct Play</span>
+                  <span class="stream-tag tag-best">Original</span>
+                </div>
+                <span class="stream-sub">4K HDR MKV · HEVC Main 10 · 42.6 Mbps</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="remux">
+                <div class="stream-main">
+                  <span class="stream-name">Remux (HLS)</span>
+                  <span class="stream-tag tag-auto">Auto-fallback</span>
+                </div>
+                <span class="stream-sub">Lossless video copy · Audio track switch</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="t20">
+                <div class="stream-main"><span class="stream-name">Transcode — 20 Mbps</span></div>
+                <span class="stream-sub">1080p / 4K HLS · Smooth Wi-Fi ceiling</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="t10">
+                <div class="stream-main"><span class="stream-name">Transcode — 10 Mbps</span></div>
+                <span class="stream-sub">1080p HLS · Balanced streaming</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="t8">
+                <div class="stream-main"><span class="stream-name">Transcode — 8 Mbps</span></div>
+                <span class="stream-sub">1080p HLS · Remote friendly</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="t4">
+                <div class="stream-main"><span class="stream-name">Transcode — 4 Mbps</span></div>
+                <span class="stream-sub">720p HLS · Low bandwidth</span>
+              </button>
+              <button type="button" class="stream-item" data-stream="t2">
+                <div class="stream-main"><span class="stream-name">Transcode — 2 Mbps</span></div>
+                <span class="stream-sub">480p / 720p HLS · Cellular fallback</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pipeline-card">
+            <div class="pipeline-status">
+              <span class="status-dot" id="pipeDot"></span>
+              <span id="pipeMode">Direct Play · Zero Server Load</span>
+            </div>
+            <h3 class="pipeline-heading" id="pipeTitle">Original codecs straight to webOS hardware</h3>
+            <p class="pipeline-copy" id="pipeDesc">Prism plays original MKV/MP4 streams directly whenever the TV supports them. If a high-track-count MKV container is rejected by webOS, Prism automatically falls back to lossless Remux (HLS).</p>
+            <div class="pipeline-specs">
+              <div class="spec-box">
+                <span class="spec-k">Video</span>
+                <span class="spec-v" id="pipeVideo">Copy (HEVC 10-bit)</span>
+              </div>
+              <div class="spec-box">
+                <span class="spec-k">Audio</span>
+                <span class="spec-v" id="pipeAudio">Direct / Passthrough</span>
+              </div>
+              <div class="spec-box">
+                <span class="spec-k">Container</span>
+                <span class="spec-v" id="pipeContainer">MKV (Original)</span>
+              </div>
+              <div class="spec-box">
+                <span class="spec-k">Max Bitrate</span>
+                <span class="spec-v" id="pipeBitrate">42.6 Mbps</span>
+              </div>
+            </div>
+            <p class="pipeline-note">Only transcode tiers lower than the source bitrate appear in the real app.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Watch Paths Explorer -->
+      <div class="pg-panel glass-panel" data-pg-panel="paths">
+        <div class="paths-toolbar">
+          <div class="franchise-pills" id="franchisePills">
+            <button type="button" class="chip-btn active" data-franchise="mcu">MCU</button>
+            <button type="button" class="chip-btn" data-franchise="starwars">Star Wars</button>
+            <button type="button" class="chip-btn" data-franchise="middle-earth">Middle-earth</button>
+            <button type="button" class="chip-btn" data-franchise="harry-potter">Harry Potter</button>
+            <button type="button" class="chip-btn" data-franchise="dcau">DCAU</button>
+          </div>
+          <div class="order-toggle glass-pill" role="tablist" aria-label="Viewing order">
+            <button type="button" class="order-btn active" role="tab" aria-selected="true" data-order="release">Release</button>
+            <button type="button" class="order-btn" role="tab" aria-selected="false" data-order="chronological">Chronological</button>
+          </div>
+        </div>
+
+        <div class="paths-meta">
+          <span id="pathsTitle">Marvel Cinematic Universe</span>
+          <span class="paths-count" id="pathsCount">62 entries · showing first 6</span>
+        </div>
+
+        <ol class="paths-list" id="pathsList"></ol>
+
+        <p class="paths-footnote">Prism ships with <strong>20 curated franchise packs</strong> integrated right into your Home row — including James Bond, Star Trek, X-Men, DCEU, John Wick, and more.</p>
+      </div>
+    </section>
+
+    <!-- Bento Highlights -->
+    <section id="features" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Built for the Living Room</span>
+        <h2 class="section-title">Everything you expect, minus the bloat.</h2>
+        <p class="section-desc">Designed specifically for older and newer LG webOS TVs — fast D-pad navigation, native decoding, and tight Jellyfin server sync.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-wide glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Native 60/48 Hz Engine</h3>
+          <p>Compiled C11 with SDL2 and OpenGL ES 2.0 — zero browser or Chromium runtime overhead. Snappy scrolling, frosted overlays, and instant wake on webOS 3+ ARMv7 TVs.</p>
+          <div class="bento-tags">
+            <span>C11</span><span>OpenGL ES 2.0</span><span>webOS 3+</span><span>Zero Warnings</span>
+          </div>
+        </article>
+
+        <article class="bento-card glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>
+          </div>
+          <h3>ASS, PGS &amp; OpenSubtitles</h3>
+          <p>Hardware-accelerated <code>libass</code> with embedded fonts, native C11 Blu-ray PGS picture subtitles, italic SRT/WebVTT rendering, 35 fonts, and in-player OpenSubtitles search.</p>
+        </article>
+
+        <article class="bento-card glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+          </div>
+          <h3>QWERTY On-Screen Keyboard</h3>
+          <p>Proper 5-row QWERTY layouts in Search, Sign-in, and Profile creation with a dedicated number row, URL symbols, sticky symbols layer, and smart Up/Down navigation.</p>
+        </article>
+
+        <article class="bento-card glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Jellyfin SyncPlay</h3>
+          <p>Create, join, refresh, and leave watch-party groups directly from the player tray or Settings with synchronized play/pause, seek, queue changes, and readiness handshakes.</p>
+        </article>
+
+        <article class="bento-card glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </div>
+          <h3>Trickplay &amp; Skip Segments</h3>
+          <p>Smooth thumbnail strip previews while scrubbing via <code>/Trickplay</code> tiles, plus automatic Skip Intro, Recap, and Credits prompts powered by <code>/MediaSegments</code>.</p>
+        </article>
+
+        <article class="bento-card glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3>Ratings &amp; TMDB Reviews</h3>
+          <p>Hold <strong>OK</strong> on any movie, series, or episode for IMDb, Rotten Tomatoes, Metacritic, and TMDB ratings and written reviews — plus Reset Progress to start over cleanly.</p>
+        </article>
+
+        <article class="bento-card bento-wide glass-card">
+          <div class="bento-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Multi-User &amp; Lock Controls</h3>
+          <p>Sign in with Quick Connect or password, save multiple profiles with avatars, lock player controls against accidental Home presses (hold OK to unlock), and monitor live MB/s download speed above the seek bar.</p>
+          <div class="bento-tags">
+            <span>Quick Connect</span><span>Profile PINs</span><span>Child Lock</span><span>Live MB/s</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Screenshots Gallery -->
+    <section id="screenshots" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Real Hardware Captures</span>
+        <h2 class="section-title">Captured straight from LG webOS.</h2>
+        <p class="section-desc">Click either screenshot to inspect full resolution.</p>
+      </div>
+
+      <div class="shots-grid">
+        <figure class="shot-card glass-card">
+          <button type="button" class="shot-trigger" data-lightbox="screenshots/detail.jpg" data-caption="Title Details & Cast — full backdrop, translucent pills, cast avatars, ratings, and season picker.">
+            <img src="screenshots/detail.jpg" alt="Prism Title Details and Cast screen" loading="lazy" />
+            <span class="shot-zoom-badge">Zoom</span>
+          </button>
+          <figcaption>
+            <strong>Title Details &amp; Cast</strong>
+            <span>Translucent navigation pills, episode/season progress, cast row, and backdrop theming.</span>
+          </figcaption>
+        </figure>
+
+        <figure class="shot-card glass-card">
+          <button type="button" class="shot-trigger" data-lightbox="screenshots/profiles.jpg" data-caption="Multi-User Profiles — save and switch between Jellyfin accounts with profile avatars and PIN locks.">
+            <img src="screenshots/profiles.jpg" alt="Prism Multi-User Profiles screen" loading="lazy" />
+            <span class="shot-zoom-badge">Zoom</span>
+          </button>
+          <figcaption>
+            <strong>Multi-User Profiles</strong>
+            <span>Quick Connect or password sign-in with saved Jellyfin accounts and avatars.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Install & Latest Release -->
+    <section id="install" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Get Prism on Your TV</span>
+        <h2 class="section-title">Install in under two minutes.</h2>
+        <p class="section-desc">Recommended via Homebrew Channel / Glasshouse for automatic in-app updates, or manually with an <code>.ipk</code> file.</p>
+      </div>
+
+      <div class="install-layout">
+        <div class="install-card glass-panel">
+          <div class="install-tabs" role="tablist" aria-label="Install method">
+            <button type="button" class="inst-tab active" role="tab" aria-selected="true" data-inst-tab="hb">Homebrew Channel <span class="rec-tag">Recommended</span></button>
+            <button type="button" class="inst-tab" role="tab" aria-selected="false" data-inst-tab="ipk">Manual .ipk</button>
+          </div>
+
+          <div class="inst-panel active" data-inst-panel="hb">
+            <ol class="steps-list">
+              <li>Open <strong>Homebrew Channel</strong> or <strong>Glasshouse</strong> on your LG webOS TV.</li>
+              <li>
+                Go to <strong>Settings → Repositories</strong> and add this URL:
+                <div class="code-copy-box">
+                  <code>https://raw.githubusercontent.com/ZiadSenior/Prism/main/apps.json</code>
+                  <button type="button" class="mini-copy-btn" data-copy="https://raw.githubusercontent.com/ZiadSenior/Prism/main/apps.json">
+                    <span class="copy-text">Copy</span>
+                  </button>
+                </div>
+              </li>
+              <li>Find <strong>Prism</strong> in the catalog and select <strong>Install</strong>.</li>
+              <li>Launch <strong>Prism</strong> and sign in via <strong>Quick Connect</strong> or your Jellyfin password.</li>
+            </ol>
+          </div>
+
+          <div class="inst-panel" data-inst-panel="ipk">
+            <ol class="steps-list">
+              <li>Install <strong>Developer Mode</strong> from the LG Content Store on your TV.</li>
+              <li>Sign in with a free LG developer account, enable <strong>Dev Mode Status</strong> (TV restarts), then enable <strong>Key Server</strong>.</li>
+              <li>Open <a href="https://github.com/webosbrew/dev-manager-desktop/releases" target="_blank" rel="noopener">webOS Dev Manager</a> on a computer on the same network and connect using the TV's IP and passphrase.</li>
+              <li>Download <code id="manualIpkName">tv.prism.app_0.8.0_arm.ipk</code> from <a href="https://github.com/ZiadSenior/Prism/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and install it onto the TV.</li>
+            </ol>
+          </div>
+        </div>
+
+        <aside class="release-card glass-panel" id="releaseCard">
+          <div class="release-top">
+            <span class="release-kicker">Latest Release</span>
+            <span class="release-tag" id="releaseTag">v0.8.0</span>
+          </div>
+          <h3 class="release-title" id="releaseName">Prism v0.8.0</h3>
+          <p class="release-meta" id="releaseMeta">ARMv7 .ipk · LG webOS 3+ · Tested on webOS 4.4.0</p>
+
+          <ul class="release-highlights" id="releaseHighlights">
+            <li>Proper 5-row QWERTY on-screen keyboards in Search, Sign-in, and Profiles</li>
+            <li>Fixed Reset Progress persistence and stale playback report clearing</li>
+            <li>Reduced heap churn and image-cache overhead; 0 compiler warnings</li>
+          </ul>
+
+          <div class="release-actions">
+            <a class="btn btn-cta-primary btn-full" href="https://github.com/ZiadSenior/Prism/releases/latest" target="_blank" rel="noopener" id="releaseDownloadBtn">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span id="releaseDownloadLabel">Download .ipk</span>
+            </a>
+            <a class="btn btn-cta-glass btn-full" href="https://github.com/ZiadSenior/Prism/releases" target="_blank" rel="noopener">
+              <span>All Releases &amp; Changelogs</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Prism logo" width="32" height="32" />
+        <div>
+          <strong>Prism for LG webOS</strong>
+          <p>Free &amp; open-source native Jellyfin client under GPL-3.0.</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/ZiadSenior/Prism" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ZiadSenior/Prism/releases/latest" target="_blank" rel="noopener">Latest Release</a>
+        <a href="https://ko-fi.com/ziadsenior" target="_blank" rel="noopener">Support on Ko-fi</a>
+        <a href="https://github.com/ZiadSenior/Prism/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0 License</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        UI &amp; native SDL2/GLES2 engine derived from <a href="https://github.com/stremio-origin/webos" target="_blank" rel="noopener">stremio-origin/webos</a> ·
+        Watch Paths adapted from <a href="https://github.com/MakD/AFinity" target="_blank" rel="noopener">AFinity</a> &amp; <a href="https://github.com/tjklint/jellyfin-doomsday" target="_blank" rel="noopener">jellyfin-doomsday</a> ·
+        Playback inspired by <a href="https://github.com/MoazSalem/litefin" target="_blank" rel="noopener">Litefin</a>.
+      </p>
+      <p class="trademark">
+        Jellyfin is a trademark of the Jellyfin contributors. LG is a trademark of LG Electronics. Prism is an independent, unofficial open-source project.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-content">
+      <button type="button" class="lightbox-close" data-close-lightbox aria-label="Close preview">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
