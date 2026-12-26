@@ -843,13 +843,14 @@ static int wrap_lines(const char *utf8, float maxW, int maxLines, int px, int we
 }
 /* a paragraph is laid out once: wrapped text is drawn (and its lines counted) every frame */
 #define WR_N 512
+#define WR_MAXL 80
 typedef struct { unsigned hash; char *key; int nl, ell; char *buf; } WrEnt;
 static WrEnt wrcache[WR_N];
 static int wrap_cached(const char *utf8, float maxW, int maxLines, int px, int weight, float tracking, const char **lines, int *ell) {
-  static char k[4300]; char *q = k; q = key_int(q, maxLines); *q++ = '/'; build_key(q, sizeof k - (size_t)(q - k), utf8, px, weight, tracking, maxW);
+  static char k[4600]; char *q = k; q = key_int(q, maxLines); *q++ = '/'; build_key(q, sizeof k - (size_t)(q - k), utf8, px, weight, tracking, maxW);
   unsigned h = fnv(k); WrEnt *w = &wrcache[h & (WR_N - 1)];
   if (!(w->key && w->hash == h && !strcmp(w->key, k))) {
-    static char tmp[12][1024]; int e = 0, nl = wrap_lines(utf8, maxW, maxLines, px, weight, tracking, tmp, &e);
+    static char tmp[WR_MAXL][1024]; int e = 0, nl = wrap_lines(utf8, maxW, maxLines, px, weight, tracking, tmp, &e);
     size_t total = 0; for (int i = 0; i < nl; i++) total += strlen(tmp[i]) + 1;
     free(w->key); free(w->buf); w->key = strdup(k); w->hash = h; w->nl = nl; w->ell = e; w->buf = malloc(total ? total : 1);
     char *b = w->buf; for (int i = 0; i < nl; i++) { size_t L = strlen(tmp[i]) + 1; memcpy(b, tmp[i], L); b += L; } }
@@ -857,18 +858,18 @@ static int wrap_cached(const char *utf8, float maxW, int maxLines, int px, int w
   *ell = w->ell; return w->nl;
 }
 int text_wrap_count(const char *utf8, float maxW, int maxLines, int px, int weight, float tracking) {
-  const char *lines[12]; int ell; if (!utf8 || !*utf8) return 0;
-  return wrap_cached(utf8, maxW, maxLines > 12 ? 12 : maxLines, px, weight, tracking, lines, &ell);
+  const char *lines[WR_MAXL]; int ell; if (!utf8 || !*utf8) return 0;
+  return wrap_cached(utf8, maxW, maxLines > WR_MAXL ? WR_MAXL : maxLines, px, weight, tracking, lines, &ell);
 }
 int text_wrapped_ready(const char *utf8, float maxW, int maxLines, int px, int weight, float tracking) {
-  const char *lines[12]; int ell, ok = 1; if (!utf8 || !*utf8) return 1;
-  int nl = wrap_cached(utf8, maxW, maxLines > 12 ? 12 : maxLines, px, weight, tracking, lines, &ell);
+  const char *lines[WR_MAXL]; int ell, ok = 1; if (!utf8 || !*utf8) return 1;
+  int nl = wrap_cached(utf8, maxW, maxLines > WR_MAXL ? WR_MAXL : maxLines, px, weight, tracking, lines, &ell);
   for (int i = 0; i < nl; i++) if (!text_line(lines[i], px, weight, tracking, (i == nl - 1 && ell) ? maxW : 0)) ok = 0; /* asks for every missing one */
   return ok;
 }
 int text_draw_wrapped(const char *utf8, float x, float y, float maxW, int maxLines, int px, int weight, uint32_t color, float tracking, int align, float lineHeight) {
-  const char *lines[12]; int ell; if (!utf8 || !*utf8) return 0;
-  int nl = wrap_cached(utf8, maxW, maxLines > 12 ? 12 : maxLines, px, weight, tracking, lines, &ell);
+  const char *lines[WR_MAXL]; int ell; if (!utf8 || !*utf8) return 0;
+  int nl = wrap_cached(utf8, maxW, maxLines > WR_MAXL ? WR_MAXL : maxLines, px, weight, tracking, lines, &ell);
   /* a paragraph shows whole: lines past the frame's budget come from the text thread a frame or two later, and a
      first line drawn alone made the rest pop in under it; nothing is drawn until every line is in */
   int miss = 0; for (int i = 0; i < nl; i++) if (!text_line(lines[i], px, weight, tracking, (i == nl - 1 && ell) ? maxW : 0)) miss = 1;

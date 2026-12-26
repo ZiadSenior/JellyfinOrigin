@@ -1,6 +1,16 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "items": [
+    {
+      "icon": "reviews",
+      "title": "Cleaner Reviews Panel",
+      "text": "Removed the redundant All / TMDB filter tabs in the Reviews panel so written reviews open directly as a single list."
+    },
+    {
+      "icon": "reviews",
+      "title": "Full-Length Reviews",
+      "text": "Raised review text and line limits so pressing OK expands full reviews without cutting off with ellipses, with smooth Up/Down scrolling inside tall reviews."
+    },
     {
       "icon": "kbd",
       "title": "QWERTY On-Screen Keyboards",
