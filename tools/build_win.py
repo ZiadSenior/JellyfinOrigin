@@ -385,7 +385,7 @@ def make_ar_member(name: str, body: bytes, mtime: int) -> bytes:
 
 def package_ipk(bin_path: Path) -> Path:
     version = load_version()
-    app_prefix = f"./usr/palm/applications/{APPID}"
+    app_prefix = f"usr/palm/applications/{APPID}"
     mtime = int(time.time())
 
     # Collect files as (rel_path_under_app, bytes, mode)
@@ -431,7 +431,7 @@ def package_ipk(bin_path: Path) -> Path:
     seen_dirs: set[str] = set()
     with tarfile.open(fileobj=data_buf, mode="w:gz", format=tarfile.GNU_FORMAT) as tf:
         # Ensure directory hierarchy exists cleanly
-        base_parts = ["./usr", "./usr/palm", "./usr/palm/applications", app_prefix]
+        base_parts = ["usr", "usr/palm", "usr/palm/applications", app_prefix]
         for d in base_parts:
             if d not in seen_dirs:
                 add_tar_dir(tf, d, mtime)
@@ -465,7 +465,7 @@ def package_ipk(bin_path: Path) -> Path:
 
     ctrl_buf = io.BytesIO()
     with tarfile.open(fileobj=ctrl_buf, mode="w:gz", format=tarfile.GNU_FORMAT) as tf:
-        add_tar_bytes(tf, "./control", control_text, 0o644, mtime)
+        add_tar_bytes(tf, "control", control_text, 0o644, mtime)
     ctrl_tgz = ctrl_buf.getvalue()
 
     dist_dir = ROOT / "dist"
